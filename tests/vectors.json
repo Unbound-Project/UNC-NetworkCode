@@ -1,0 +1,1211 @@
+{
+ "revision": 5,
+ "written": "2026-11-30",
+ "byte_order": "every multi-byte field of UMS1, UMR1 and the UNCF prefix is little-endian on every platform",
+ "inputs": {
+  "session": "5e55100155aa0102",
+  "key": "000102030405060708090a0b0c0d0e0f",
+  "epoch": 7,
+  "host": 0,
+  "electorate_mask": 6,
+  "participant_mask": 15,
+  "order": [
+   1
+  ],
+  "election_epoch": 3,
+  "successor": 1,
+  "slots": {
+   "0": {
+    "xuid": "0110000100000aaa",
+    "family": 1,
+    "role": 3,
+    "ip": "192.168.1.10",
+    "port": 4976
+   },
+   "1": {
+    "xuid": "0110000100000bbb",
+    "family": 1,
+    "role": 3,
+    "ip": "192.168.1.11",
+    "port": 4976
+   },
+   "2": {
+    "xuid": "0009000080000007",
+    "family": 2,
+    "role": 2,
+    "ip": "192.168.1.12",
+    "port": 51200
+   },
+   "3": {
+    "xuid": "0110000100000ccc",
+    "family": 0,
+    "role": 0,
+    "ip": "192.168.1.13",
+    "port": 4976
+   }
+  }
+ },
+ "tag": "HMAC-SHA256(key, header + payload), first 16 bytes; the key is the 16 bytes above (HMAC pads it with zeros)",
+ "ums1": [
+  {
+   "name": "Hello from a candidate (slot 1) to the host: checkpoint serial 41, the electorate, score 65000, ping token 0x01020304",
+   "accept": true,
+   "bytes": "554d53315e55100155aa0102010000ff2900000006000000e8fd000004030201bb0b00000100100100000000000000005e039e167870f559dbf3419d7e718fd6"
+  },
+  {
+   "name": "Hello from the follower (slot 2): serial 0 and score 0 (it holds no checkpoint)",
+   "accept": true,
+   "bytes": "554d53315e55100155aa0102020000ff0000000006000000000000000d0c0b0a070000800000090000000000000000002c1c6193d7fc1d8e9bc11c6f5c764278"
+  },
+  {
+   "name": "Chunk from the host to slot 1: publish serial 42, total 16 + 0x480 + 2048 bytes, offset 1024, a whole 1024-byte payload",
+   "accept": true,
+   "bytes": "554d53315e55100155aa0102000101ff2a00000006000000900c000000040000aa0a0000010010010000000000000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeffc18b26a68a03fa80dc0df5c76eb343c5"
+  },
+  {
+   "name": "Ack from slot 1 for serial 42",
+   "accept": true,
+   "bytes": "554d53315e55100155aa0102010002ff2a000000000000000000000000000000bb0b0000010010010000000000000000952ac5a86cd8b5fbc0f7ab7b4731ed45"
+  },
+  {
+   "name": "Offer from the host to the follower: slot 1, an exit (total 0); serial = the committed election epoch, offset 0",
+   "accept": true,
+   "bytes": "554d53315e55100155aa01020002030103000000060000000000000000000000aa0a000001001001bb0b000001001001301fa219860bdac94af42f1272aecebb"
+  },
+  {
+   "name": "Vote from the follower for slot 1: serial = the committed election epoch, mask = the frozen voters, total = round 0, offset 0",
+   "accept": true,
+   "bytes": "554d53315e55100155aa010202010401030000000600000000000000000000000700008000000900bb0b0000010010012e58f395f545aff0affc781e27d80c57"
+  },
+  {
+   "name": "Claim (opcode 9) from slot 1 to the follower, sent when it has its strict majority and before it restores: the same fields",
+   "accept": true,
+   "bytes": "554d53315e55100155aa01020102090103000000060000000000000000000000bb0b000001001001bb0b000001001001b6206971dde45f089c44477714c1c88a"
+  },
+  {
+   "name": "Ready from the successor (slot 1) to the follower: the same fields; it has restored and can accept players",
+   "accept": true,
+   "bytes": "554d53315e55100155aa01020102050103000000060000000000000000000000bb0b000001001001bb0b0000010010014342cf7b2e7d4a096215e40b11ac658a"
+  },
+  {
+   "name": "Echo from the host to slot 2, returning its ping token",
+   "accept": true,
+   "bytes": "554d53315e55100155aa0102000206ff0000000000000000000000000d0c0b0aaa0a0000010010010000000000000000ec9ebc57086cdc1f6e2f5b2046370ef2"
+  },
+  {
+   "name": "Retire from the host: roster serial 7",
+   "accept": true,
+   "bytes": "554d53315e55100155aa0102000207ff07000000000000000000000000000000aa0a0000010010010000000000000000e8dcdf525dc8d5d08f185922fcdc1c30"
+  },
+  {
+   "name": "Reach (opcode 8) from the follower to the host: it has heard slots 0 and 1 within 30 s; serial is the roster epoch",
+   "accept": true,
+   "bytes": "554d53315e55100155aa0102020008ff07000000030000000000000000000000070000800000090000000000000000006ee51a822c23fb0b54095c539be12fe5"
+  }
+ ],
+ "ums1_refuse": [
+  {
+   "name": "a bad tag: the Vote above with its last byte changed",
+   "why": "tag",
+   "bytes": "554d53315e55100155aa010202010401000000000600000000000000000000000700008000000900bb0b000001001001184f0bfe457a42dedb5ba976db7f3800"
+  },
+  {
+   "name": "the wrong byte order: the Ack above with serial written big-endian and a tag made over those bytes (the tag is good; the serial reads as 0x2a000000, which is not the published one)",
+   "why": "serial",
+   "bytes": "554d53315e55100155aa0102010002ff0000002a000000000000000000000000bb0b0000010010010000000000000000a8c50f867509395ed24f4012dfb0ba7d"
+  },
+  {
+   "name": "another session: a Hello tagged with the right key under session id 00..00",
+   "why": "session",
+   "bytes": "554d53310000000000000000010000ff29000000060000000000000000000000bb0b000001001001000000000000000031de09e088a7b07604ca61b952bcc00a"
+  },
+  {
+   "name": "a sender whose XUID is not the roster's for its slot",
+   "why": "xuid",
+   "bytes": "554d53315e55100155aa0102010000ff29000000060000000000000000000000dd0d000001001001000000000000000065ac7b8501be5d8bd20f64b2c1bd2da4"
+  },
+  {
+   "name": "a Vote from the older build in slot 3, which is not in the electorate",
+   "why": "electorate",
+   "bytes": "554d53315e55100155aa01020301040103000000060000000000000000000000cc0c000001001001bb0b00000100100181c89d951700c0cc5f6ff0d859e26244"
+  },
+  {
+   "name": "a stale epoch: a Retire for roster serial 6 when 7 is installed",
+   "why": "epoch",
+   "bytes": "554d53315e55100155aa0102000207ff06000000000000000000000000000000aa0a00000100100100000000000000000ec4d84eedb2f06fae47a8a0c0a6eeed"
+  }
+ ],
+ "umr1": [
+  {
+   "name": "probe from slot 2 to slot 1, token 0x00c0ffee",
+   "bytes": "554d52315e55100155aa0102020100eeffc000"
+  },
+  {
+   "name": "the response from slot 1 to slot 2: ack 1, the same token",
+   "bytes": "554d52315e55100155aa0102010201eeffc000"
+  }
+ ],
+ "bootstrap": {
+  "note": "reliable server commands from the host to the follower in slot 2, in this order: T uncmig <protocol 2> <security 0> <session> <key> <host slot> <recipient slot> <participant mask> <epoch>. Security 0 = plaintext key, only when the LAN or loopback test mode is explicitly enabled (a private-looking address alone does not enable it); security 1 is reserved and refused. The roster is installed atomically when the epoch closes with the number of distinct expected slots.",
+  "commands": [
+   "T uncmig 2 0 5e55100155aa0102 000102030405060708090a0b0c0d0e0f 0 2 f 7",
+   "T uncmigs 7 0 0110000100000aaa 1 3 192.168.1.10 4976",
+   "T uncmigs 7 1 0110000100000bbb 1 3 192.168.1.11 4976",
+   "T uncmigs 7 2 0009000080000007 2 2 192.168.1.12 51200",
+   "T uncmigs 7 3 0110000100000ccc 0 0 192.168.1.13 4976",
+   "T uncmige 7 4",
+   "T uncmigt 7 2 a0a1a2a3a4a5a6a7a8a9aaabacadaeaf"
+  ],
+  "refuse": [
+   {
+    "name": "an epoch closed with the wrong count: the roster is not installed",
+    "commands": [
+     "T uncmige 7 5"
+    ]
+   },
+   {
+    "name": "an entry for an epoch other than the open one",
+    "commands": [
+     "T uncmigs 8 1 0110000100000bbb 1 1 192.168.1.11 4976"
+    ]
+   },
+   {
+    "name": "security 0 when the LAN or loopback test mode was not explicitly enabled",
+    "commands": [
+     "T uncmig 2 0 5e55100155aa0102 000102030405060708090a0b0c0d0e0f 0 2 f 7"
+    ],
+    "condition": "test mode off"
+   },
+   {
+    "name": "security 1, reserved",
+    "commands": [
+     "T uncmig 2 1 5e55100155aa0102 000102030405060708090a0b0c0d0e0f 0 2 f 7"
+    ]
+   },
+   {
+    "name": "a duplicate entry standing in for a missing slot: slot 1 twice, slot 3 never, the count still 4",
+    "commands": [
+     "T uncmigs 7 0 0110000100000aaa 1 3 192.168.1.10 4976",
+     "T uncmigs 7 1 0110000100000bbb 1 3 192.168.1.11 4976",
+     "T uncmigs 7 1 0110000100000bbb 1 3 192.168.1.11 4976",
+     "T uncmigs 7 2 0009000080000007 2 2 192.168.1.12 51200",
+     "T uncmige 7 4"
+    ]
+   },
+   {
+    "name": "a conflicting XUID: slot 1 given twice with two XUIDs",
+    "commands": [
+     "T uncmigs 7 1 0110000100000bbb 1 3 192.168.1.11 4976",
+     "T uncmigs 7 1 0110000100000ccc 1 3 192.168.1.11 4976"
+    ]
+   },
+   {
+    "name": "a role with a reserved bit: 1, and 7",
+    "commands": [
+     "T uncmigs 7 1 0110000100000bbb 1 1 192.168.1.11 4976",
+     "T uncmigs 7 1 0110000100000bbb 1 7 192.168.1.11 4976"
+    ]
+   }
+  ]
+ },
+ "plan": {
+  "note": "revision 3, as the Windows lane froze it: one immutable plan for a host's tenure. T uncmigf <roster epoch> <election epoch> <voter mask, exactly 8 hex digits> <count> <slots, best first> goes to EVERY participant over the reliable channel (a participant whose bit is clear in the mask is excluded and knows it; no plan at all means unarmed). Each frozen voter answers over its reliable client-to-host connection with uncmigfa <roster epoch> <election epoch>; when all of them have, the host sends T uncmigfc <roster epoch> <election epoch>. A voter may vote only after that commit. A Hello alone installs, arms and replaces nothing.",
+  "commands": [
+   "T uncmigf 7 3 00000006 1 1"
+  ],
+  "acknowledgement": "uncmigfa 7 3",
+  "commit": "T uncmigfc 7 3",
+  "hello_armed": "554d53315e55100155aa0102000200012a0000000600000048ee000022222222aa0a000001001001bb0b000001001001c9ae4e899db24124ec1e245d187120c2",
+  "hello_unarmed": "554d53315e55100155aa0102000200ff2a0000000600000048ee000022222222aa0a00000100100100000000000000009fd00616c25000bd372d53b364106d4e",
+  "hello_note": "host Hello: serial = checkpoint serial, total = score, offset = echo token (their Windows meanings); mask = frozen voters; candidate = the first slot or 255 when unarmed; candidateXuid = that candidate's XUID or 0",
+  "refuse": [
+   {
+    "name": "a second, different plan under the same epochs",
+    "command": "T uncmigf 7 3 00000002 1 1",
+    "why": "conflict"
+   },
+   {
+    "name": "a slot that is not in the voter mask",
+    "command": "T uncmigf 7 4 00000006 1 3",
+    "why": "slot"
+   },
+   {
+    "name": "a slot twice",
+    "command": "T uncmigf 7 4 00000006 2 1 1",
+    "why": "slot"
+   },
+   {
+    "name": "a slot above 17",
+    "command": "T uncmigf 7 4 00000006 1 18",
+    "why": "slot"
+   },
+   {
+    "name": "an empty list: it cannot arm migration",
+    "command": "T uncmigf 7 4 00000006 0",
+    "why": "empty"
+   },
+   {
+    "name": "a count that is not the number of slots given",
+    "command": "T uncmigf 7 4 00000006 2 1",
+    "why": "count"
+   },
+   {
+    "name": "a mask that is not exactly eight hex digits",
+    "command": "T uncmigf 7 4 6 1 1",
+    "why": "mask"
+   },
+   {
+    "name": "an election epoch of zero",
+    "command": "T uncmigf 7 0 00000006 1 1",
+    "why": "epoch"
+   },
+   {
+    "name": "a plan for a roster epoch that is not the installed one",
+    "command": "T uncmigf 8 4 00000006 1 1",
+    "why": "roster"
+   }
+  ]
+ },
+ "election": {
+  "note": "Vote (4), Claim (9) and Ready (5) carry: serial = the committed election epoch, mask = the frozen voters, total = round 0 (the only round in this revision), candidate and candidateXuid = the first entry, offset 0, no payload. One binding vote for a voter in an election epoch; a retransmission repeats it. Claim and Ready come from the candidate itself. Claim never lets a player reconnect; Ready does, and only from the locally certified candidate.",
+  "datagrams": [
+   {
+    "name": "Offer from the host (the donor) to slot 2 when it leaves: total 0",
+    "bytes": "554d53315e55100155aa01020002030103000000060000000000000000000000aa0a000001001001bb0b000001001001301fa219860bdac94af42f1272aecebb"
+   },
+   {
+    "name": "Offer from the host to slot 2 when it stays as a player (a better-ping takeover): total 1",
+    "bytes": "554d53315e55100155aa01020002030103000000060000000100000000000000aa0a000001001001bb0b0000010010012346ae1b544428a462782b69669bd56c"
+   },
+   {
+    "name": "Vote from the follower (slot 2) to slot 1",
+    "bytes": "554d53315e55100155aa010202010401030000000600000000000000000000000700008000000900bb0b0000010010012e58f395f545aff0affc781e27d80c57"
+   },
+   {
+    "name": "Vote from slot 1, for itself, to slot 2",
+    "bytes": "554d53315e55100155aa01020102040103000000060000000000000000000000bb0b000001001001bb0b0000010010016850357ac1cad936ca46a20e078ab61b"
+   },
+   {
+    "name": "Claim from slot 1 to slot 2",
+    "bytes": "554d53315e55100155aa01020102090103000000060000000000000000000000bb0b000001001001bb0b000001001001b6206971dde45f089c44477714c1c88a"
+   },
+   {
+    "name": "Ready from slot 1 to slot 2",
+    "bytes": "554d53315e55100155aa01020102050103000000060000000000000000000000bb0b000001001001bb0b0000010010014342cf7b2e7d4a096215e40b11ac658a"
+   }
+  ],
+  "refuse": [
+   {
+    "name": "a Vote for slot 2, which is not the plan's first entry",
+    "bytes": "554d53315e55100155aa0102020104020300000006000000000000000000000007000080000009000700008000000900ff1423dd4bd235ca887d04e5be7004d5",
+    "why": "candidate"
+   },
+   {
+    "name": "a Vote naming slot 1 with another XUID",
+    "bytes": "554d53315e55100155aa010202010401030000000600000000000000000000000700008000000900070000800000090097de342ab9dfb70d7d76a39c08b11b2f",
+    "why": "candidate"
+   },
+   {
+    "name": "a Vote under an election epoch that is not the committed one",
+    "bytes": "554d53315e55100155aa010202010401020000000600000000000000000000000700008000000900bb0b0000010010010b6766b7fcbdaee949d620f24616cb6b",
+    "why": "election epoch"
+   },
+   {
+    "name": "a Vote whose mask is not the frozen voters",
+    "bytes": "554d53315e55100155aa010202010401030000000f00000000000000000000000700008000000900bb0b0000010010013ad6a07dbdbfa7254c85ede3d7c39318",
+    "why": "mask"
+   },
+   {
+    "name": "a Vote in round 1: there is no second round in this revision",
+    "bytes": "554d53315e55100155aa010202010401030000000600000001000000000000000700008000000900bb0b0000010010018479a2b194b088678d689ea2a720dbdb",
+    "why": "round"
+   },
+   {
+    "name": "a Ready with a non-zero offset",
+    "bytes": "554d53315e55100155aa01020102050103000000060000000000000004000000bb0b000001001001bb0b000001001001b65169fc237509b5acfcb103d2f731ab",
+    "why": "offset"
+   },
+   {
+    "name": "a Claim for slot 1 sent by slot 2",
+    "bytes": "554d53315e55100155aa010202010901030000000600000000000000000000000700008000000900bb0b000001001001d6ba43e1f1360ccaa61efea196eab811",
+    "why": "sender"
+   },
+   {
+    "name": "an Offer under an election epoch that is not the committed one (revisions 1 to 3 sent 0 here)",
+    "bytes": "554d53315e55100155aa01020002030100000000060000000000000000000000aa0a000001001001bb0b00000100100109534e72f40b1faee02f36fba8146438",
+    "why": "election epoch"
+   },
+   {
+    "name": "an Offer with a non-zero offset",
+    "bytes": "554d53315e55100155aa01020002030103000000060000000000000001000000aa0a000001001001bb0b0000010010010d6be33c7e7c25a0adf216922ab35c33",
+    "why": "offset"
+   },
+   {
+    "name": "an Offer whose total is neither 0 (the donor leaves) nor 1 (it stays)",
+    "bytes": "554d53315e55100155aa01020002030103000000060000000200000000000000aa0a000001001001bb0b0000010010019f6c856f436c5495717cc75d03eb05c0",
+    "why": "round"
+   },
+   {
+    "name": "an Offer that does not come from the host",
+    "bytes": "554d53315e55100155aa01020102030103000000060000000000000000000000bb0b000001001001bb0b000001001001aab443af9dd8c526b1e65c179bf1dabd",
+    "why": "sender"
+   },
+   {
+    "name": "an Offer for a slot that is not the first entry of the plan",
+    "bytes": "554d53315e55100155aa01020001030203000000060000000000000000000000aa0a00000100100107000080000009008a5cc90ab0854b07be999b79d2fd37dd",
+    "why": "candidate"
+   }
+  ]
+ },
+ "scenarios": {
+  "note": "what a player or a candidate does, as ordered events with the time in seconds; each lane's state machine must reach the stated end. Voters are slots 1 and 2, the candidate is slot 1, so the strict majority is both. An election after the host goes quiet with no Offer runs only when the crash-test switch is explicitly on (the Windows lane: promotion after a partition stays off until a quorum lease or another fence exists).",
+  "cases": [
+   {
+    "name": "an orderly hand-over",
+    "crash_test": false,
+    "events": [
+     [
+      0,
+      "plan"
+     ],
+     [
+      0.1,
+      "ack 1"
+     ],
+     [
+      0.1,
+      "ack 2"
+     ],
+     [
+      0.2,
+      "commit 1"
+     ],
+     [
+      0.2,
+      "commit 2"
+     ],
+     [
+      5,
+      "offer"
+     ],
+     [
+      5.1,
+      "vote 1"
+     ],
+     [
+      5.1,
+      "vote 2"
+     ],
+     [
+      5.2,
+      "claim"
+     ],
+     [
+      8,
+      "ready"
+     ]
+    ],
+    "end": {
+     "successor": 1,
+     "slot_2": "reconnected to slot 1",
+     "election": "completed"
+    }
+   },
+   {
+    "name": "the successor dies while restoring: a clean end",
+    "crash_test": false,
+    "events": [
+     [
+      0,
+      "plan"
+     ],
+     [
+      0.1,
+      "ack 1"
+     ],
+     [
+      0.1,
+      "ack 2"
+     ],
+     [
+      0.2,
+      "commit 1"
+     ],
+     [
+      0.2,
+      "commit 2"
+     ],
+     [
+      5,
+      "offer"
+     ],
+     [
+      5.1,
+      "vote 1"
+     ],
+     [
+      5.1,
+      "vote 2"
+     ],
+     [
+      5.2,
+      "claim"
+     ],
+     [
+      5.7,
+      "claim"
+     ]
+    ],
+    "end": {
+     "successor": null,
+     "slot_2": "menu at 15.2 (ten seconds from the first claim; the second claim did not extend it)",
+     "election": "expired"
+    }
+   },
+   {
+    "name": "a delayed round-0 Ready after the timeout: it must not revive the election",
+    "crash_test": false,
+    "events": [
+     [
+      0,
+      "plan"
+     ],
+     [
+      0.1,
+      "ack 1"
+     ],
+     [
+      0.1,
+      "ack 2"
+     ],
+     [
+      0.2,
+      "commit 1"
+     ],
+     [
+      0.2,
+      "commit 2"
+     ],
+     [
+      5,
+      "offer"
+     ],
+     [
+      5.1,
+      "vote 1"
+     ],
+     [
+      5.1,
+      "vote 2"
+     ],
+     [
+      5.2,
+      "claim"
+     ],
+     [
+      16,
+      "ready"
+     ]
+    ],
+    "end": {
+     "successor": null,
+     "slot_2": "menu at 15.2; the Ready at 16 is ignored",
+     "election": "expired"
+    }
+   },
+   {
+    "name": "the donor crashes halfway through delivering the commit",
+    "crash_test": true,
+    "events": [
+     [
+      0,
+      "plan"
+     ],
+     [
+      0.1,
+      "ack 1"
+     ],
+     [
+      0.1,
+      "ack 2"
+     ],
+     [
+      0.2,
+      "commit 1"
+     ],
+     [
+      0.3,
+      "host gone"
+     ],
+     [
+      7.2,
+      "vote 1"
+     ]
+    ],
+    "end": {
+     "successor": null,
+     "slot_2": "no vote (it never received the commit); menu",
+     "election": "not certified: one vote of two"
+    }
+   },
+   {
+    "name": "an isolated donor that still serves one player",
+    "crash_test": false,
+    "events": [
+     [
+      0,
+      "plan"
+     ],
+     [
+      0.1,
+      "ack 1"
+     ],
+     [
+      0.1,
+      "ack 2"
+     ],
+     [
+      0.2,
+      "commit 1"
+     ],
+     [
+      0.2,
+      "commit 2"
+     ],
+     [
+      5,
+      "slot 1 loses the host"
+     ]
+    ],
+    "end": {
+     "successor": null,
+     "slot_2": "still playing on the donor",
+     "election": "none: slot 1 starts no election without the crash-test switch and returns to the menu"
+    }
+   },
+   {
+    "name": "the same with the crash-test switch on",
+    "crash_test": true,
+    "events": [
+     [
+      0,
+      "plan"
+     ],
+     [
+      0.1,
+      "ack 1"
+     ],
+     [
+      0.1,
+      "ack 2"
+     ],
+     [
+      0.2,
+      "commit 1"
+     ],
+     [
+      0.2,
+      "commit 2"
+     ],
+     [
+      5,
+      "slot 1 loses the host"
+     ],
+     [
+      11.9,
+      "vote 1"
+     ]
+    ],
+    "end": {
+     "successor": null,
+     "slot_2": "still playing on the donor",
+     "election": "not certified: one vote of two"
+    }
+   },
+   {
+    "name": "a controlled crash with the switch on and the commit delivered to both",
+    "crash_test": true,
+    "events": [
+     [
+      0,
+      "plan"
+     ],
+     [
+      0.1,
+      "ack 1"
+     ],
+     [
+      0.1,
+      "ack 2"
+     ],
+     [
+      0.2,
+      "commit 1"
+     ],
+     [
+      0.2,
+      "commit 2"
+     ],
+     [
+      5,
+      "host gone"
+     ],
+     [
+      11.9,
+      "vote 1"
+     ],
+     [
+      11.9,
+      "vote 2"
+     ],
+     [
+      12,
+      "claim"
+     ],
+     [
+      15,
+      "ready"
+     ]
+    ],
+    "end": {
+     "successor": 1,
+     "slot_2": "reconnected to slot 1",
+     "election": "completed"
+    }
+   },
+   {
+    "name": "a player joins after the plan was committed: migration is disarmed for the rest of the tenure of this host",
+    "crash_test": false,
+    "events": [
+     [
+      0,
+      "plan"
+     ],
+     [
+      0.1,
+      "ack 1"
+     ],
+     [
+      0.1,
+      "ack 2"
+     ],
+     [
+      0.2,
+      "commit 1"
+     ],
+     [
+      0.2,
+      "commit 2"
+     ],
+     [
+      3,
+      "roster change"
+     ],
+     [
+      4,
+      "plan"
+     ],
+     [
+      4.2,
+      "commit 1"
+     ],
+     [
+      4.2,
+      "commit 2"
+     ],
+     [
+      5,
+      "offer"
+     ],
+     [
+      5.1,
+      "vote 1"
+     ]
+    ],
+    "end": {
+     "successor": null,
+     "slot_2": "still playing; it takes no further roster, plan, commit or Offer from this host",
+     "election": "disarmed: one plan for a tenure; nothing after the roster change counts"
+    }
+   }
+  ]
+ },
+ "prefix": {
+  "layout": "\"UNCF\", u8 family, u8 byte order of the enclosed save (1 little, 2 big), u16 layout revision, u32 struct signature, u32 zero; in front of the native SaveHeader; counted in Chunk total",
+  "signature": "CRC-32/ISO-HDLC (check value cbf43926 for the ASCII digits 123456789) over the little-endian u32 sizes of gentity_t, gclient_t, actor_t, sentient_t, vehicle_t, TurretInfo, bot_t, the HUD element array, SpawnPoint",
+  "crc_check": "cbf43926",
+  "transfer": "Chunk offsets count from the \"U\" of UNCF; the Windows ceiling for total is 0x180490 (16 + 0x480 + 0x180000); the 16 bytes are stripped before the image goes to the native loader",
+  "windows": {
+   "sizes": [
+    "0x31c",
+    "0x5808",
+    "0x2720",
+    "0x8c",
+    "0x2260",
+    "0x11c",
+    "0x510",
+    "0x250e0",
+    "0xc0"
+   ],
+   "signature": "f0ad5003",
+   "revision": 1,
+   "bytes": "554e4346010101000350adf000000000"
+  },
+  "wiiu": {
+   "note": "the console's sizes are not all measured yet (its gclient_t is 0x5880); this vector uses the signature value 0x57494955 as a stand-in until they are",
+   "revision": 1,
+   "bytes": "554e4346020201005549495700000000"
+  },
+  "refuse": [
+   {
+    "name": "the wrong family for a Windows successor",
+    "bytes": "554e4346020201000350adf000000000",
+    "why": "family"
+   },
+   {
+    "name": "the right family with the byte order marked big",
+    "bytes": "554e4346010201000350adf000000000",
+    "why": "byte order"
+   },
+   {
+    "name": "another layout revision",
+    "bytes": "554e4346010102000350adf000000000",
+    "why": "revision"
+   },
+   {
+    "name": "another struct signature",
+    "bytes": "554e4346010101000250adf000000000",
+    "why": "signature"
+   },
+   {
+    "name": "the last four bytes not zero",
+    "bytes": "554e4346010101000350adf001000000",
+    "why": "reserved"
+   }
+  ]
+ },
+ "reconnect": {
+  "formula": "uncMigToken in userinfo = 32 hex digits of the first 16 bytes of HMAC-SHA256(token, \"uncmig1\" (7 ASCII bytes, no NUL) + session (8, wire order) + epoch (u32 LE) + slot (u8) + xuid (u64 LE) + challenge (u32 LE) + successor xuid (u64 LE)); every reconnecting participant has a token of its own, a candidate that lost included; the 60 seconds run from the first Ready of the successor for that election and a repeated Ready does not extend them",
+  "token": "a0a1a2a3a4a5a6a7a8a9aaabacadaeaf",
+  "slot": 2,
+  "challenge": "1234abcd",
+  "successor": 1,
+  "proof": "f1038578d280daf685d812d59f36445e",
+  "retry": {
+   "name": "the acceptance reply was lost: the same proof again, from the same endpoint, for the challenge the successor still holds for it, is answered again and takes no second seat",
+   "proof": "f1038578d280daf685d812d59f36445e",
+   "same_endpoint": true,
+   "accept": true,
+   "seats": 1
+  },
+  "refuse": [
+   {
+    "name": "the same proof after admission from another endpoint (the token is consumed)",
+    "proof": "f1038578d280daf685d812d59f36445e",
+    "why": "reused"
+   },
+   {
+    "name": "a proof made for another successor (slot 0 as the successor)",
+    "proof": "423a9d4e80a90dd386f6906c74c20dba",
+    "why": "successor"
+   },
+   {
+    "name": "a proof made for another challenge",
+    "proof": "78182cba99e3777d25f867c1e50a7c78",
+    "why": "challenge"
+   },
+   {
+    "name": "a proof made for the previous epoch",
+    "proof": "c53befde003ec78866bb14432e6ddefa",
+    "why": "epoch"
+   },
+   {
+    "name": "slot 2's proof presented for slot 1",
+    "proof": "f1038578d280daf685d812d59f36445e",
+    "slot": 1,
+    "why": "slot"
+   }
+  ]
+ },
+ "capability": {
+  "note": "How the host learns what a player's build can do: the userinfo key uncMigCap in the ORIGINAL game connect (and in the reconnect to a successor, which is a connect to a new host). Its value is exactly three canonical decimal numbers (digits only, no sign, no leading zero, no spaces) joined by periods: protocol, checkpoint family, role. Protocol 2 is this wire protocol and promises the revision 4 behaviour. Families 1 to 4 are recognized (1 Windows, 2 Wii U, 3 Switch, 4 Android); family 0 grants nothing. Roles 2 and 3 are the only ones that grant anything; 0 opts out, 1 is reserved. A missing, malformed or unsupported value gives role 0 and the player is admitted to the game as usual. The announced role is a ceiling: a role 3 player of another checkpoint family than the host's is a role 2 follower, and a candidate still needs a validated checkpoint and a direct path. The role is bound to the connection, its slot and the admitted XUID: if the requested XUID was zero or the host replaced it, role 0. Later userinfo changes do not raise it; a disconnect clears it.",
+  "key": "uncMigCap",
+  "protocol": 2,
+  "families": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "wiiu_enabled": "2.2.2",
+  "windows_enabled": "2.1.3",
+  "cases": [
+   {
+    "name": "an enabled Wii U follower on a Windows host",
+    "value": "2.2.2",
+    "host_family": 1,
+    "requested_xuid": "0009000080000007",
+    "admitted_xuid": "0009000080000007",
+    "role": 2
+   },
+   {
+    "name": "an enabled Windows build on a Windows host",
+    "value": "2.1.3",
+    "host_family": 1,
+    "requested_xuid": "0110000100000bbb",
+    "admitted_xuid": "0110000100000bbb",
+    "role": 3
+   },
+   {
+    "name": "the same Windows build on a Wii U host: another checkpoint family, so a follower",
+    "value": "2.1.3",
+    "host_family": 2,
+    "requested_xuid": "0110000100000bbb",
+    "admitted_xuid": "0110000100000bbb",
+    "role": 2
+   },
+   {
+    "name": "a successor-capable Wii U build on a Windows host: a follower there",
+    "value": "2.2.3",
+    "host_family": 1,
+    "requested_xuid": "0009000080000007",
+    "admitted_xuid": "0009000080000007",
+    "role": 2
+   },
+   {
+    "name": "the key absent (an older build, or migration switched off)",
+    "value": null,
+    "host_family": 1,
+    "requested_xuid": "0009000080000007",
+    "admitted_xuid": "0009000080000007",
+    "role": 0
+   },
+   {
+    "name": "an empty value",
+    "value": "",
+    "host_family": 1,
+    "requested_xuid": "0009000080000007",
+    "admitted_xuid": "0009000080000007",
+    "role": 0
+   },
+   {
+    "name": "two components",
+    "value": "2.2",
+    "host_family": 1,
+    "requested_xuid": "0009000080000007",
+    "admitted_xuid": "0009000080000007",
+    "role": 0
+   },
+   {
+    "name": "four components",
+    "value": "2.2.2.2",
+    "host_family": 1,
+    "requested_xuid": "0009000080000007",
+    "admitted_xuid": "0009000080000007",
+    "role": 0
+   },
+   {
+    "name": "a component that is not a number",
+    "value": "2.2.x",
+    "host_family": 1,
+    "requested_xuid": "0009000080000007",
+    "admitted_xuid": "0009000080000007",
+    "role": 0
+   },
+   {
+    "name": "a leading zero",
+    "value": "02.2.2",
+    "host_family": 1,
+    "requested_xuid": "0009000080000007",
+    "admitted_xuid": "0009000080000007",
+    "role": 0
+   },
+   {
+    "name": "a leading space",
+    "value": " 2.2.2",
+    "host_family": 1,
+    "requested_xuid": "0009000080000007",
+    "admitted_xuid": "0009000080000007",
+    "role": 0
+   },
+   {
+    "name": "a trailing space",
+    "value": "2.2.2 ",
+    "host_family": 1,
+    "requested_xuid": "0009000080000007",
+    "admitted_xuid": "0009000080000007",
+    "role": 0
+   },
+   {
+    "name": "an empty component",
+    "value": "2..2",
+    "host_family": 1,
+    "requested_xuid": "0009000080000007",
+    "admitted_xuid": "0009000080000007",
+    "role": 0
+   },
+   {
+    "name": "a sign",
+    "value": "2.2.+2",
+    "host_family": 1,
+    "requested_xuid": "0009000080000007",
+    "admitted_xuid": "0009000080000007",
+    "role": 0
+   },
+   {
+    "name": "a number too long to be one of these",
+    "value": "2.2.20000000000",
+    "host_family": 1,
+    "requested_xuid": "0009000080000007",
+    "admitted_xuid": "0009000080000007",
+    "role": 0
+   },
+   {
+    "name": "another protocol",
+    "value": "3.2.2",
+    "host_family": 1,
+    "requested_xuid": "0009000080000007",
+    "admitted_xuid": "0009000080000007",
+    "role": 0
+   },
+   {
+    "name": "family 0",
+    "value": "2.0.2",
+    "host_family": 1,
+    "requested_xuid": "0009000080000007",
+    "admitted_xuid": "0009000080000007",
+    "role": 0
+   },
+   {
+    "name": "a family nobody knows",
+    "value": "2.9.3",
+    "host_family": 1,
+    "requested_xuid": "0009000080000007",
+    "admitted_xuid": "0009000080000007",
+    "role": 0
+   },
+   {
+    "name": "role 0: the player opts out",
+    "value": "2.2.0",
+    "host_family": 1,
+    "requested_xuid": "0009000080000007",
+    "admitted_xuid": "0009000080000007",
+    "role": 0
+   },
+   {
+    "name": "role 1, reserved",
+    "value": "2.2.1",
+    "host_family": 1,
+    "requested_xuid": "0009000080000007",
+    "admitted_xuid": "0009000080000007",
+    "role": 0
+   },
+   {
+    "name": "a role with another bit",
+    "value": "2.2.7",
+    "host_family": 1,
+    "requested_xuid": "0009000080000007",
+    "admitted_xuid": "0009000080000007",
+    "role": 0
+   },
+   {
+    "name": "an enabled follower whose requested XUID the host replaced",
+    "value": "2.2.2",
+    "host_family": 1,
+    "requested_xuid": "0009000080000007",
+    "admitted_xuid": "0110000100000ccc",
+    "role": 0
+   },
+   {
+    "name": "an enabled follower that asked for XUID zero",
+    "value": "2.2.2",
+    "host_family": 1,
+    "requested_xuid": "0000000000000000",
+    "admitted_xuid": "0110000100000ccc",
+    "role": 0
+   }
+  ]
+ },
+ "discovery": {
+  "note": "The host, on its own monotonic clock, in seconds from the start of the stable roster's bootstrap. From 20 s it takes planning reports: a valid Reach of the CURRENT roster epoch, received at or after 20 s, from each remote participant of effective role 2 or 3. A zero mask is a report. It may propose a plan as soon as every such participant has reported (a qualifying candidate is a separate condition, not modelled here). At 25 s it processes the reports already queued, then demotes those still silent, together, to role 0 for their current connections for this tenure, retires the roster and opens the next epoch, whose warm-up starts afresh. A report under the old epoch after that re-promotes nobody, and neither does one from a demoted player under the new epoch. There is no demotion once a plan was proposed.",
+  "epoch": 7,
+  "capable": [
+   1,
+   2
+  ],
+  "warm_up": 20,
+  "grace": 25,
+  "event": "[seconds, \"reach <slot> <roster epoch> <mask, hex>\"]",
+  "cases": [
+   {
+    "name": "everyone reports after the warm-up, one of them with an empty mask",
+    "events": [
+     [
+      19.5,
+      "reach 1 7 5"
+     ],
+     [
+      20.2,
+      "reach 1 7 5"
+     ],
+     [
+      20.6,
+      "reach 2 7 0"
+     ]
+    ],
+    "end": {
+     "all_reported_at": 20.6,
+     "demoted": [],
+     "epoch": 7
+    }
+   },
+   {
+    "name": "a report just before the 20 s boundary does not count; the same player reports again after it",
+    "events": [
+     [
+      19.9,
+      "reach 2 7 3"
+     ],
+     [
+      20.1,
+      "reach 1 7 4"
+     ],
+     [
+      20.9,
+      "reach 2 7 3"
+     ]
+    ],
+    "end": {
+     "all_reported_at": 20.9,
+     "demoted": [],
+     "epoch": 7
+    }
+   },
+   {
+    "name": "a report that arrives at 25 s exactly is processed before any demotion",
+    "events": [
+     [
+      20.1,
+      "reach 1 7 4"
+     ],
+     [
+      25.0,
+      "reach 2 7 0"
+     ]
+    ],
+    "end": {
+     "all_reported_at": 25.0,
+     "demoted": [],
+     "epoch": 7
+    }
+   },
+   {
+    "name": "slot 2 never reports: demoted at 25 s, and the roster epoch moves on",
+    "events": [
+     [
+      20.1,
+      "reach 1 7 4"
+     ]
+    ],
+    "end": {
+     "all_reported_at": null,
+     "demoted": [
+      2
+     ],
+     "epoch": 8
+    }
+   },
+   {
+    "name": "slot 2 reports only under another epoch: not a report",
+    "events": [
+     [
+      20.1,
+      "reach 1 7 4"
+     ],
+     [
+      21,
+      "reach 2 6 3"
+     ]
+    ],
+    "end": {
+     "all_reported_at": null,
+     "demoted": [
+      2
+     ],
+     "epoch": 8
+    }
+   },
+   {
+    "name": "late traffic of the previous epoch after the demotion, and a report of the demoted player under the new one: nobody is re-promoted",
+    "events": [
+     [
+      20.1,
+      "reach 1 7 4"
+     ],
+     [
+      25.4,
+      "reach 2 7 3"
+     ],
+     [
+      26,
+      "reach 2 8 3"
+     ]
+    ],
+    "end": {
+     "all_reported_at": null,
+     "demoted": [
+      2
+     ],
+     "epoch": 8
+    }
+   },
+   {
+    "name": "nobody reports: both are demoted, and nobody is left to migrate with",
+    "events": [],
+    "end": {
+     "all_reported_at": null,
+     "demoted": [
+      1,
+      2
+     ],
+     "epoch": 8
+    }
+   }
+  ]
+ },
+ "transition": {
+  "note": "After a completed election (the orderly hand-over scenario: slot 2 followed slot 1). A follower remembers the certified successor's slot and admitted XUID before it replaces the old roster. It takes the next bootstrap only over its new game connection to that successor, and when that roster closes its host entry must be that slot with that XUID. A different player in the successor's seat, or another seat as the host, cannot start the next tenure; the refusal leaves migration unarmed.",
+  "successor": 1,
+  "successor_xuid": "0110000100000bbb",
+  "commands": [
+   "T uncmig 2 0 5e55100155aa0103 000102030405060708090a0b0c0d0e0f 1 2 6 8",
+   "T uncmigs 8 1 0110000100000bbb 1 3 192.168.1.11 4976",
+   "T uncmigs 8 2 0009000080000007 2 2 192.168.1.12 51200",
+   "T uncmige 8 2",
+   "T uncmigt 8 2 b0b1b2b3b4b5b6b7b8b9babbbcbdbebf"
+  ],
+  "refuse": [
+   {
+    "name": "the successor's seat held by another XUID",
+    "why": "successor",
+    "commands": [
+     "T uncmig 2 0 5e55100155aa0103 000102030405060708090a0b0c0d0e0f 1 2 6 8",
+     "T uncmigs 8 1 0110000100000ccc 1 3 192.168.1.11 4976",
+     "T uncmigs 8 2 0009000080000007 2 2 192.168.1.12 51200",
+     "T uncmige 8 2"
+    ]
+   },
+   {
+    "name": "another seat as the host (the old host again)",
+    "why": "successor",
+    "commands": [
+     "T uncmig 2 0 5e55100155aa0103 000102030405060708090a0b0c0d0e0f 0 2 7 8",
+     "T uncmigs 8 0 0110000100000aaa 1 3 192.168.1.10 4976",
+     "T uncmigs 8 1 0110000100000bbb 1 3 192.168.1.11 4976",
+     "T uncmigs 8 2 0009000080000007 2 2 192.168.1.12 51200",
+     "T uncmige 8 3"
+    ]
+   }
+  ]
+ }
+}
