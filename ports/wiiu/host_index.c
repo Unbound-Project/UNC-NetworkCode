@@ -154,6 +154,7 @@ static int publishing(void){
     Never advertise from a request flag alone on initial entry. */
  return was_enabled&&(U32)(Sys_Milliseconds()-last_owned)<10000;
 }
+extern int unc_match_modified(void),unc_effective_unlock(void);
 static void make_info(int match){
  int zm=(session_modes&16)!=0;
  const char*map=get(match?"mapname":"ui_mapname"),*mode=get(match?"g_gametype":"ui_gametype");
@@ -179,6 +180,7 @@ static void make_info(int match){
  else {int members=host_party_count(native_lobby);count=members>0?(U32)members:0;}
  if(count>(U32)max)count=(U32)max;
  p=text(p,"\\players\\");p=decimal(p,count);p=text(p,"\\max\\");p=decimal(p,(U32)max);p=text(p,"\\plat\\wiiu");const char*pin=get("ub_unc_host_pin");if(pin_ok(pin)){p=text(p,"\\pin\\");text(p,pin);}
+ if(unc_match_modified()||(!zm&&unc_effective_unlock()))text(p,"\\modded\\1");
  Dvar_SetFromStringByName("ub_unc_host_listing_state",match?"match":"lobby");
 }
 static U32 info_at;

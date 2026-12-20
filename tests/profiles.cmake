@@ -1,0 +1,8 @@
+string(RANDOM LENGTH 16 id)
+set(folder "${CMAKE_CURRENT_BINARY_DIR}/profiles-${id}")
+file(MAKE_DIRECTORY "${folder}")
+set(ENV{LOCALAPPDATA} "${folder}")
+foreach(phase write read)
+  execute_process(COMMAND "${PROGRAM}" "${phase}" COMMAND_ERROR_IS_FATAL ANY)
+endforeach()
+file(REMOVE_RECURSE "${folder}")

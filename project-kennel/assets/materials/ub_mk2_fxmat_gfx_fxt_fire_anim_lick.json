@@ -1,0 +1,138 @@
+{
+  "$schema": "http://openassettools.dev/schema/material.v1.json",
+  "_game": "t6",
+  "_type": "material",
+  "_version": 1,
+  "cameraRegion": "emissiveFx",
+  "constants": [
+    {
+      "nameHash": 1300144692,
+      "nameFragment": "featherParms",
+      "literal": [
+        0.10000000149011612,
+        10.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "contents": 1,
+  "gameFlags": [
+    "100"
+  ],
+  "layeredSurfaceTypes": 536870912,
+  "sortKey": 48,
+  "stateBits": [
+    {
+      "alphaTest": "disabled",
+      "blendOpAlpha": "add",
+      "blendOpRgb": "add",
+      "colorWriteAlpha": true,
+      "colorWriteRgb": true,
+      "cullFace": "back",
+      "depthTest": "less_equal",
+      "depthWrite": false,
+      "dstBlendAlpha": "one",
+      "dstBlendRgb": "one",
+      "polygonOffset": "offset0",
+      "polymodeLine": false,
+      "srcBlendAlpha": "zero",
+      "srcBlendRgb": "invdestcolor"
+    },
+    {
+      "alphaTest": "disabled",
+      "blendOpAlpha": "disabled",
+      "blendOpRgb": "disabled",
+      "colorWriteAlpha": false,
+      "colorWriteRgb": true,
+      "cullFace": "back",
+      "depthTest": "less_equal",
+      "depthWrite": false,
+      "dstBlendAlpha": "zero",
+      "dstBlendRgb": "zero",
+      "polygonOffset": "offset2",
+      "polymodeLine": true,
+      "srcBlendAlpha": "one",
+      "srcBlendRgb": "one"
+    },
+    {
+      "alphaTest": "disabled",
+      "blendOpAlpha": "disabled",
+      "blendOpRgb": "add",
+      "colorWriteAlpha": true,
+      "colorWriteRgb": true,
+      "cullFace": "back",
+      "depthTest": "less_equal",
+      "depthWrite": false,
+      "dstBlendAlpha": "zero",
+      "dstBlendRgb": "one",
+      "polygonOffset": "offset0",
+      "polymodeLine": false,
+      "srcBlendAlpha": "one",
+      "srcBlendRgb": "one"
+    }
+  ],
+  "stateBitsEntry": [
+    -1,
+    -1,
+    0,
+    0,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    1,
+    -1,
+    -1,
+    2
+  ],
+  "stateFlags": 21,
+  "surfaceFlags": 0,
+  "surfaceTypeBits": 0,
+  "techniqueSet": "effect_z0z25860",
+  "textureAtlas": {
+    "rows": 4,
+    "columns": 8
+  },
+  "textures": [
+    {
+      "nameHash": 2695565377,
+      "nameStart": "c",
+      "nameEnd": "p",
+      "semantic": "colorMap",
+      "image": "fxt_fire_anim_lick",
+      "isMatureContent": false,
+      "samplerState": {
+        "filter": "linear",
+        "mipMap": "nearest",
+        "clampU": true,
+        "clampV": true,
+        "clampW": true
+      }
+    }
+  ]
+}

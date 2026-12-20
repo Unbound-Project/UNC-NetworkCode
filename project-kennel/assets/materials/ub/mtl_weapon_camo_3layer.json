@@ -1,0 +1,487 @@
+{
+  "$schema": "http://openassettools.dev/schema/material.v1.json",
+  "_game": "t6",
+  "_type": "material",
+  "_version": 1,
+  "cameraRegion": "litOpaque",
+  "constants": [
+    {
+      "nameHash": 114353733,
+      "nameFragment": "Layer2Origin",
+      "literal": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 128962428,
+      "nameFragment": "Layer2Offset",
+      "literal": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 211931156,
+      "nameFragment": "Reflection_A",
+      "literal": [
+        0.5,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 475721245,
+      "nameFragment": "Layer3Scroll",
+      "literal": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 996647064,
+      "nameFragment": "Emissive_Amo",
+      "literal": [
+        3.5,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 1339484996,
+      "nameFragment": "Layer3Rotati",
+      "literal": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 1519946245,
+      "nameFragment": "Layer2Rotati",
+      "literal": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 1550647684,
+      "nameFragment": "Layer3Origin",
+      "literal": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 1565193213,
+      "nameFragment": "Layer3Offset",
+      "literal": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 1732624492,
+      "nameFragment": "WarpScale",
+      "literal": [
+        1.0,
+        1.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 1886964550,
+      "nameFragment": "Layer1Rotati",
+      "literal": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 2065614284,
+      "nameFragment": "NormalHeight",
+      "literal": [
+        0.5,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 2196952607,
+      "nameFragment": "Layer1Scroll",
+      "literal": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 3272022534,
+      "nameFragment": "Layer1Origin",
+      "literal": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 3286424575,
+      "nameFragment": "Layer1Offset",
+      "literal": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 3320325482,
+      "nameFragment": "Layer1Scale",
+      "literal": [
+        1.0,
+        1.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 3332229724,
+      "nameFragment": "Layer2Scroll",
+      "literal": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 3337236870,
+      "nameFragment": "Layer1Alpha",
+      "literal": [
+        1.100000023841858,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 3342767871,
+      "nameFragment": "Layer1Depth",
+      "literal": [
+        0.07000000029802322,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 3354717129,
+      "nameFragment": "Layer2Scale",
+      "literal": [
+        1.5,
+        1.2000000476837158,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 3376302501,
+      "nameFragment": "Layer2Alpha",
+      "literal": [
+        4.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 3379389788,
+      "nameFragment": "Layer2Depth",
+      "literal": [
+        0.10000000149011612,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 3398313000,
+      "nameFragment": "Layer3Scale",
+      "literal": [
+        1.5,
+        0.75,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 3410903492,
+      "nameFragment": "Layer3Alpha",
+      "literal": [
+        4.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 3416155453,
+      "nameFragment": "Layer3Depth",
+      "literal": [
+        0.019999999552965164,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 3432544439,
+      "nameFragment": "Gloss_Amount",
+      "literal": [
+        1.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    }
+  ],
+  "contents": 1,
+  "gameFlags": [
+    "10",
+    "CASTS_SHADOW"
+  ],
+  "layeredSurfaceTypes": 536870925,
+  "sortKey": 4,
+  "stateBits": [
+    {
+      "alphaTest": "disabled",
+      "blendOpAlpha": "disabled",
+      "blendOpRgb": "disabled",
+      "colorWriteAlpha": false,
+      "colorWriteRgb": false,
+      "cullFace": "back",
+      "depthTest": "less_equal",
+      "depthWrite": true,
+      "dstBlendAlpha": "zero",
+      "dstBlendRgb": "zero",
+      "polygonOffset": "offset0",
+      "polymodeLine": false,
+      "srcBlendAlpha": "one",
+      "srcBlendRgb": "one",
+      "stencilFront": {
+        "fail": "keep",
+        "func": "equal",
+        "pass": "keep",
+        "zfail": "keep"
+      }
+    },
+    {
+      "alphaTest": "disabled",
+      "blendOpAlpha": "disabled",
+      "blendOpRgb": "disabled",
+      "colorWriteAlpha": false,
+      "colorWriteRgb": false,
+      "cullFace": "back",
+      "depthTest": "less_equal",
+      "depthWrite": true,
+      "dstBlendAlpha": "zero",
+      "dstBlendRgb": "zero",
+      "polygonOffset": "offsetShadowmap",
+      "polymodeLine": false,
+      "srcBlendAlpha": "one",
+      "srcBlendRgb": "one"
+    },
+    {
+      "alphaTest": "disabled",
+      "blendOpAlpha": "disabled",
+      "blendOpRgb": "disabled",
+      "colorWriteAlpha": true,
+      "colorWriteRgb": true,
+      "cullFace": "back",
+      "depthTest": "less_equal",
+      "depthWrite": true,
+      "dstBlendAlpha": "zero",
+      "dstBlendRgb": "zero",
+      "polygonOffset": "offset0",
+      "polymodeLine": false,
+      "srcBlendAlpha": "one",
+      "srcBlendRgb": "one"
+    },
+    {
+      "alphaTest": "disabled",
+      "blendOpAlpha": "disabled",
+      "blendOpRgb": "disabled",
+      "colorWriteAlpha": false,
+      "colorWriteRgb": true,
+      "cullFace": "back",
+      "depthTest": "less_equal",
+      "depthWrite": false,
+      "dstBlendAlpha": "zero",
+      "dstBlendRgb": "zero",
+      "polygonOffset": "offset2",
+      "polymodeLine": true,
+      "srcBlendAlpha": "one",
+      "srcBlendRgb": "one"
+    },
+    {
+      "alphaTest": "disabled",
+      "blendOpAlpha": "disabled",
+      "blendOpRgb": "add",
+      "colorWriteAlpha": true,
+      "colorWriteRgb": true,
+      "cullFace": "back",
+      "depthTest": "less_equal",
+      "depthWrite": true,
+      "dstBlendAlpha": "zero",
+      "dstBlendRgb": "one",
+      "polygonOffset": "offset0",
+      "polymodeLine": false,
+      "srcBlendAlpha": "one",
+      "srcBlendRgb": "one"
+    }
+  ],
+  "stateBitsEntry": [
+    0,
+    1,
+    2,
+    -1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    3,
+    -1,
+    -1,
+    4
+  ],
+  "stateFlags": 121,
+  "surfaceFlags": 13631488,
+  "surfaceTypeBits": 4096,
+  "techniqueSet": "mc_sw4_3d_weapon_camo_3layer_w1w78372",
+  "textureAtlas": {
+    "rows": 1,
+    "columns": 1
+  },
+  "textures": [
+    {
+      "nameHash": 1002983661,
+      "nameStart": "W",
+      "nameEnd": "p",
+      "semantic": "color1Map",
+      "image": "~-gcamo_zombies_col",
+      "isMatureContent": false,
+      "samplerState": {
+        "filter": "aniso4x",
+        "mipMap": "linear",
+        "clampU": false,
+        "clampV": false,
+        "clampW": false
+      }
+    },
+    {
+      "nameHash": 1507003663,
+      "nameStart": "N",
+      "nameEnd": "p",
+      "semantic": "normalMap",
+      "image": "mtl_t6_wpn_zmb_staff_crystal_nml",
+      "isMatureContent": false,
+      "samplerState": {
+        "filter": "aniso4x",
+        "mipMap": "linear",
+        "clampU": false,
+        "clampV": false,
+        "clampW": false
+      }
+    },
+    {
+      "nameHash": 1507458012,
+      "nameStart": "L",
+      "nameEnd": "f",
+      "semantic": "colorMap",
+      "image": "~-gmtl_t6_wpn_zmb_staff_crystal_camo_e",
+      "isMatureContent": false,
+      "samplerState": {
+        "filter": "aniso4x",
+        "mipMap": "linear",
+        "clampU": false,
+        "clampV": false,
+        "clampW": false
+      }
+    },
+    {
+      "nameHash": 3714339118,
+      "nameStart": "L",
+      "nameEnd": "p",
+      "semantic": "colorMap",
+      "image": "~-gmtl_t6_wpn_zmb_staff_cryst~95c3e639",
+      "isMatureContent": false,
+      "samplerState": {
+        "filter": "aniso4x",
+        "mipMap": "linear",
+        "clampU": false,
+        "clampV": false,
+        "clampW": false
+      }
+    },
+    {
+      "nameHash": 3714374925,
+      "nameStart": "L",
+      "nameEnd": "p",
+      "semantic": "colorMap",
+      "image": "~-gmtl_t6_wpn_zmb_staff_cryst~5094c494",
+      "isMatureContent": false,
+      "samplerState": {
+        "filter": "aniso4x",
+        "mipMap": "linear",
+        "clampU": false,
+        "clampV": false,
+        "clampW": false
+      }
+    }
+  ]
+}

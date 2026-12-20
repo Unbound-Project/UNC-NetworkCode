@@ -1,9 +1,9 @@
-/* F127: host migration, the follower's side in the game (the protocol is unc_migrate.c).
+/* F148: host migration, the follower's side in the game (the protocol is unc_migrate.c).
 
-   Only for a match this console joined on a Windows host (direct.c: active, stage 2). Everything here is off unless the
-   dvar ub_unc_migration is "1" (the LAN test mode) or "2" (the same, and an election may also open when the host is
-   lost without an Offer). With the dvar absent the host's first command is refused, no roster is ever installed, and
-   no datagram of the protocol is answered: the match behaves as it did in F126.
+   A direct private game connection with the negotiated UNC version can follow
+   a Windows donor. With no ub_unc_migration override both orderly leave and
+   committed-plan crash recovery are enabled. 0 disables them, 1 limits recovery
+   to an Offer, 2 enables both. No public or relayed routes.
 
    Where it stands in the game
    - unc_migrate_command   from unc_cg_deploy (unc_award.c), the client's server-command routine: T uncmig... commands
@@ -33,6 +33,7 @@
 #include "unc_migrate.h"
 typedef struct {U32 ip;unsigned short port,tag;U32 type,netid;unsigned short protocol,tag2;} Adr;
 enum{UI_STRIDE=0x464,UI_STATE=8,UI_MIGRATION=0x10,STATE_ACTIVE=10,MIGRATION_LIMBO=2,MIGRATION_MENU=0x16,TRAFFIC_MS=3000,HOLD_MS=60000};
+extern int unc_version_current(void),unc_join_relayed(void);
 extern volatile U32 active,stage;extern Adr peer;extern int join_local;
 extern U8 client_ui[];
 extern U32 Sys_Milliseconds(void);
@@ -52,16 +53,20 @@ static U64 told_xuid;                 /* the xuid this console put in its connec
 static U32 followed,not_followed,commands,published[7];
 static int screen;                    /* an election stands and this file put the game into "migrating" for it */
 static U32 screens,held_since,held,lobby;   /* lobby: 1 the party re-aimed, 2 the index return re-aimed, 4 the new host named its listing */
-static int in_match(void){return active&&stage==2;}
+static int in_match(void){return active&&stage==2&&(U32)join_local<4;}
 static U32 ui(int local,U32 at){return *(volatile U32*)(client_ui+(U32)local*UI_STRIDE+at);}
 static void set_ui(int local,U32 at,U32 v){*(volatile U32*)(client_ui+(U32)local*UI_STRIDE+at)=v;}
 static int mode(void){
- void*d=Dvar_FindVar("ub_unc_migration");const char*s=d?Dvar_GetString(d):0;
+ if(!active||peer.type!=3||!mig_private_ip(peer.ip)||!peer.port||unc_join_relayed())return 0;
+ void*d=Dvar_FindVar("ub_unc_migration");
+ if(!d)return 2;
+ const char*s=Dvar_GetString(d);
  return s&&(s[0]=='1'||s[0]=='2')&&!s[1]?s[0]-'0':0;
 }
-int mig_env_send(U32 ip,U32 port,const U8*b,int n){return in_match()?pc_raw_send(ip,port,b,n):0;}
+int mig_env_host(U32 ip,U32 port){return in_match()&&mode()&&unc_version_current()&&ip==peer.ip&&port==peer.port;}
+int mig_env_send(U32 ip,U32 port,const U8*b,int n){return in_match()&&mig_private_ip(ip)?pc_raw_send(ip,port,b,n):0;}
 void mig_env_reliable(const char*t){if(in_match())native_add_reliable(join_local,t);}
-int mig_env_test_mode(void){return mode()>=1;}
+int mig_env_test_mode(void){return mode()>=1&&unc_version_current();}
 int mig_env_crash_test(void){return mode()==2;}
 int mig_env_self(void){return -1;}     /* the roster's slot is the host's number for this player; the XUID is what this console can check */
 int mig_env_is_me(U64 xuid){
@@ -90,22 +95,23 @@ int unc_migrate_command(int local,int count,const char*const*w){
  const char*name=count>=2&&w&&w[1]?w[1]:0;
  if(!name||name[0]!='u'||name[1]!='n'||name[2]!='c'||name[3]!='m'||name[4]!='i'||name[5]!='g')return 0;
  ++commands;
+ if(!in_match()||local!=join_local||!mig_env_test_mode())return 1;
  if(name[6]=='l'&&!name[7]){
   /* F130: T uncmigl <listing id>: the host of the match names the index listing of its lobby. After a migration that is where
      this player returns when the match ends (unc.c). Taken only with the switch on, in the match, from the joined player's host. */
-  if(in_match()&&local==join_local&&mode()>=1&&count==3&&w[2]&&unc_follow_listing(w[2]))lobby|=4;
- }else if(in_match()&&local==join_local)mig_command(count-1,w+1,Sys_Milliseconds());
+  if(count==3&&w[2]&&unc_follow_listing(w[2]))lobby|=4;
+ }else mig_command(count-1,w+1,Sys_Milliseconds());
  publish();
  return 1;
 }
 /* A datagram from the match's socket. 1: one of this protocol's (answered or not); the game does not see it. */
 int unc_migrate_receive(U32 ip,U32 port,const U8*b,U32 n){
- if(n<4||b[0]!='U'||b[1]!='M'||(b[2]!='S'&&b[2]!='R')||b[3]!='1')return 0;
- if(in_match()&&n<=0x7fffffffu)mig_receive(ip,port,b,(int)n,Sys_Milliseconds());
+ if(!b||n<4||b[0]!='U'||b[1]!='M'||(b[2]!='S'&&b[2]!='R')||b[3]!='1')return 0;
+ if(in_match()&&mig_private_ip(ip)&&n<=0x7fffffffu&&mig_env_test_mode())mig_receive(ip,port,b,(int)n,Sys_Milliseconds());
  return 1;
 }
 void unc_migrate_end(void){
- if(mig_state()!=MIG_IDLE)mig_reset();
+ if(mig_has_session())mig_reset();
  told_xuid=0;screen=0;held_since=0;lobby=0;publish();
 }
 /* F130. pc_check_timeout, in front of the game's CL_CheckTimeout: 1 while an election is open, and the game's connection timeout
@@ -132,7 +138,13 @@ static void start_screen(int local){
    clock and its datagrams only. Everything that changes the game is unc_migrate_outer. */
 void unc_migrate_frame(void){
  U32 now=Sys_Milliseconds();
- if(!in_match()){if(mig_state()!=MIG_IDLE){mig_reset();publish();}return;}
+ if(!mig_has_session())return;
+ /* CL_Migrate clears the gamestate. Keep the chosen successor's proof and
+  * bounded vote retransmissions through this gap. Its new roster must pass
+  * the ordinary version and endpoint checks again. */
+ if(!in_match()||!mode()||(mig_state()!=MIG_DECIDED&&!unc_version_current())){
+  mig_reset();held_since=0;publish();return;
+ }
  if(mig_state()!=MIG_IDLE)mig_frame(now,pc_last_game_packet&&now-pc_last_game_packet<TRAFFIC_MS);
  publish();
 }
@@ -160,7 +172,7 @@ int unc_migrate_outer(int local){
   if(ui(local,UI_STATE)==STATE_ACTIVE&&ui(local,UI_MIGRATION)==1){set_ui(local,UI_MIGRATION,0);native_snd_fade_in();native_first_snapshot(local);}
   screen=0;
  }
- if(state==MIG_IDLE||!mig_decision(&d)){publish();return 0;}
+ if(state==MIG_IDLE||!mode()||!mig_decision(&d)){publish();return 0;}
  if(ui(local,UI_STATE)!=STATE_ACTIVE||!d.ip||!d.port){++not_followed;publish();return 0;}   /* not in the match proper (still loading, say): the game's own disconnect follows */
  {
   U8 session[80];
@@ -187,18 +199,23 @@ int unc_migrate_outer(int local){
 /* pc_info, key "challenge": the 32 hex digits for uncMigToken when this connect is the reconnect to a new host. */
 int unc_migrate_proof(const char*challenge,char*out){
  U32 v=0;int negative,n=0;
- if(!in_match()||mig_state()!=MIG_DECIDED||!challenge)return 0;
+ if(!in_match()||!mode()||mig_state()!=MIG_DECIDED||!challenge||!out||!mig_proof_target(peer.ip,peer.port))return 0;
  negative=*challenge=='-';if(negative)++challenge;
- for(;challenge[n];++n){if(challenge[n]<'0'||challenge[n]>'9'||n>=10)return 0;v=v*10+(U32)(challenge[n]-'0');}
+ for(;challenge[n];++n){
+  U32 digit=(U32)(challenge[n]-'0');
+  if(digit>9||n>=10||v>((negative?0x80000000u:0xffffffffu)-digit)/10)return 0;
+  v=v*10+digit;
+ }
  if(!n)return 0;
  return mig_proof(negative?0u-v:v,Sys_Milliseconds(),out);
 }
 /* pc_info, key "challenge" (a connect message, the first one or the reconnect to a new host): what this build can do in a
    migration, for the userinfo key uncMigCap: protocol 2, checkpoint family 2 (Wii U), role 2 (a follower and a voter).
-   Only with the switch on. Without the key the host gives this player role 0 and waits for nothing from it. */
+   The initial challenge precedes gamestate. Version admission is enforced on
+   the reliable bootstrap and all subsequent receive paths. */
 int unc_migrate_capability(char*out){
  static const char value[]="2.2.2";
- if(!active||mode()<1)return 0;
+ if(!out||mode()<1)return 0;
  for(U32 i=0;i<sizeof(value);++i)out[i]=value[i];
  return 1;
 }

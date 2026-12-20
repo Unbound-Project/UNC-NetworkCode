@@ -1,0 +1,179 @@
+{
+  "$schema": "http://openassettools.dev/schema/material.v1.json",
+  "_game": "t6",
+  "_type": "material",
+  "_version": 1,
+  "cameraRegion": "litTrans",
+  "constants": [
+    {
+      "nameHash": 211931156,
+      "nameFragment": "Reflection_A",
+      "literal": [
+        2.5,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 1307013020,
+      "nameFragment": "Specular_Amo",
+      "literal": [
+        2.5,
+        0.0,
+        0.0,
+        1.0
+      ]
+    }
+  ],
+  "contents": 1,
+  "gameFlags": [
+    "10"
+  ],
+  "layeredSurfaceTypes": 536870912,
+  "sortKey": 58,
+  "stateBits": [
+    {
+      "alphaTest": "gt0",
+      "blendOpAlpha": "add",
+      "blendOpRgb": "add",
+      "colorWriteAlpha": true,
+      "colorWriteRgb": true,
+      "cullFace": "back",
+      "depthTest": "less_equal",
+      "depthWrite": false,
+      "dstBlendAlpha": "one",
+      "dstBlendRgb": "invsrcalpha",
+      "polygonOffset": "offset0",
+      "polymodeLine": false,
+      "srcBlendAlpha": "invdestalpha",
+      "srcBlendRgb": "srcalpha"
+    },
+    {
+      "alphaTest": "disabled",
+      "blendOpAlpha": "disabled",
+      "blendOpRgb": "disabled",
+      "colorWriteAlpha": false,
+      "colorWriteRgb": true,
+      "cullFace": "back",
+      "depthTest": "less_equal",
+      "depthWrite": false,
+      "dstBlendAlpha": "zero",
+      "dstBlendRgb": "zero",
+      "polygonOffset": "offset2",
+      "polymodeLine": true,
+      "srcBlendAlpha": "one",
+      "srcBlendRgb": "one"
+    },
+    {
+      "alphaTest": "disabled",
+      "blendOpAlpha": "disabled",
+      "blendOpRgb": "add",
+      "colorWriteAlpha": true,
+      "colorWriteRgb": true,
+      "cullFace": "back",
+      "depthTest": "less_equal",
+      "depthWrite": false,
+      "dstBlendAlpha": "zero",
+      "dstBlendRgb": "one",
+      "polygonOffset": "offset0",
+      "polymodeLine": false,
+      "srcBlendAlpha": "one",
+      "srcBlendRgb": "one"
+    }
+  ],
+  "stateBitsEntry": [
+    -1,
+    -1,
+    0,
+    -1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    1,
+    -1,
+    -1,
+    2
+  ],
+  "stateFlags": 21,
+  "surfaceFlags": 0,
+  "surfaceTypeBits": 0,
+  "techniqueSet": "mc_sw4_3d_viewmodel_transparent_z9z0z75f",
+  "textureAtlas": {
+    "rows": 1,
+    "columns": 1
+  },
+  "textures": [
+    {
+      "nameHash": 2351529600,
+      "nameStart": "S",
+      "nameEnd": "s",
+      "semantic": "specularMap",
+      "image": "~~-gmtl_t6_wpn_zmb_raygun2_sp~3f02d73b",
+      "isMatureContent": false,
+      "samplerState": {
+        "filter": "aniso4x",
+        "mipMap": "linear",
+        "clampU": false,
+        "clampV": false,
+        "clampW": false
+      }
+    },
+    {
+      "nameHash": 2485960688,
+      "nameStart": "N",
+      "nameEnd": "p",
+      "semantic": "normalMap",
+      "image": "mtl_t6_wpn_zmb_raygun2_nml3",
+      "isMatureContent": false,
+      "samplerState": {
+        "filter": "aniso4x",
+        "mipMap": "linear",
+        "clampU": false,
+        "clampV": false,
+        "clampW": false
+      }
+    },
+    {
+      "nameHash": 3053961470,
+      "nameStart": "C",
+      "nameEnd": "p",
+      "semantic": "colorMap",
+      "image": "~-gmtl_t6_wpn_zmb_raygun2_col3",
+      "isMatureContent": false,
+      "samplerState": {
+        "filter": "aniso4x",
+        "mipMap": "linear",
+        "clampU": false,
+        "clampV": false,
+        "clampW": false
+      }
+    }
+  ],
+  "thermalMaterial": "mc/mtl_t6_wpn_zmb_raygun2_3_thermal"
+}

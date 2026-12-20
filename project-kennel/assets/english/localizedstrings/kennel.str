@@ -1,0 +1,11 @@
+VERSION "1"
+FILENOTES "Original Kennel strings"
+REFERENCE KENNEL_NAME
+LANG_ENGLISH "PROJECT KENNEL"
+REFERENCE KENNEL_DESC
+LANG_ENGLISH "Project KENNEL has lost control. Across the quarantine zone, military attack dogs obey a corrupted command: hunt until nothing remains. Their handlers are gone, their safeguards have failed, and the kennels are still releasing them.\n\nFight the hordes with up to four soldiers. Scavenge supplies, upgrade your weapons, and keep your squad alive."
+REFERENCE UB_WPN_RAYGUN_MARK2
+LANG_ENGLISH "Ray Gun Mark II"
+REFERENCE UB_WPN_RAYGUN_MARK2_UPGRADED
+LANG_ENGLISH "Porter's Mark II Ray Gun"
+ENDMARKER

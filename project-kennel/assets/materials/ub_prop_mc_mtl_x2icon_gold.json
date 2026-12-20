@@ -1,0 +1,208 @@
+{
+  "$schema": "http://openassettools.dev/schema/material.v1.json",
+  "_game": "t6",
+  "_type": "material",
+  "_version": 1,
+  "cameraRegion": "litOpaque",
+  "constants": [
+    {
+      "nameHash": 2418533825,
+      "nameFragment": "occlusionAmo",
+      "literal": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  ],
+  "contents": 1,
+  "gameFlags": [
+    "NO_MARKS",
+    "10",
+    "CASTS_SHADOW"
+  ],
+  "layeredSurfaceTypes": 536870925,
+  "sortKey": 4,
+  "stateBits": [
+    {
+      "alphaTest": "disabled",
+      "blendOpAlpha": "disabled",
+      "blendOpRgb": "disabled",
+      "colorWriteAlpha": false,
+      "colorWriteRgb": false,
+      "cullFace": "back",
+      "depthTest": "less_equal",
+      "depthWrite": true,
+      "dstBlendAlpha": "zero",
+      "dstBlendRgb": "zero",
+      "polygonOffset": "offset0",
+      "polymodeLine": false,
+      "srcBlendAlpha": "one",
+      "srcBlendRgb": "one",
+      "stencilFront": {
+        "fail": "keep",
+        "func": "equal",
+        "pass": "keep",
+        "zfail": "keep"
+      }
+    },
+    {
+      "alphaTest": "disabled",
+      "blendOpAlpha": "disabled",
+      "blendOpRgb": "disabled",
+      "colorWriteAlpha": false,
+      "colorWriteRgb": false,
+      "cullFace": "back",
+      "depthTest": "less_equal",
+      "depthWrite": true,
+      "dstBlendAlpha": "zero",
+      "dstBlendRgb": "zero",
+      "polygonOffset": "offsetShadowmap",
+      "polymodeLine": false,
+      "srcBlendAlpha": "one",
+      "srcBlendRgb": "one"
+    },
+    {
+      "alphaTest": "disabled",
+      "blendOpAlpha": "disabled",
+      "blendOpRgb": "disabled",
+      "colorWriteAlpha": true,
+      "colorWriteRgb": true,
+      "cullFace": "back",
+      "depthTest": "less_equal",
+      "depthWrite": true,
+      "dstBlendAlpha": "zero",
+      "dstBlendRgb": "zero",
+      "polygonOffset": "offset0",
+      "polymodeLine": false,
+      "srcBlendAlpha": "one",
+      "srcBlendRgb": "one"
+    },
+    {
+      "alphaTest": "disabled",
+      "blendOpAlpha": "disabled",
+      "blendOpRgb": "disabled",
+      "colorWriteAlpha": false,
+      "colorWriteRgb": true,
+      "cullFace": "back",
+      "depthTest": "less_equal",
+      "depthWrite": false,
+      "dstBlendAlpha": "zero",
+      "dstBlendRgb": "zero",
+      "polygonOffset": "offset2",
+      "polymodeLine": true,
+      "srcBlendAlpha": "one",
+      "srcBlendRgb": "one"
+    },
+    {
+      "alphaTest": "disabled",
+      "blendOpAlpha": "disabled",
+      "blendOpRgb": "add",
+      "colorWriteAlpha": true,
+      "colorWriteRgb": true,
+      "cullFace": "back",
+      "depthTest": "less_equal",
+      "depthWrite": true,
+      "dstBlendAlpha": "zero",
+      "dstBlendRgb": "one",
+      "polygonOffset": "offset0",
+      "polymodeLine": false,
+      "srcBlendAlpha": "one",
+      "srcBlendRgb": "one"
+    }
+  ],
+  "stateBitsEntry": [
+    0,
+    1,
+    2,
+    -1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    3,
+    -1,
+    2,
+    4
+  ],
+  "stateFlags": 121,
+  "surfaceFlags": 13631536,
+  "surfaceTypeBits": 4096,
+  "techniqueSet": "mc_lit_sm_r0c0s0_986ezzjq",
+  "textureAtlas": {
+    "rows": 1,
+    "columns": 1
+  },
+  "textures": [
+    {
+      "nameHash": 887934131,
+      "nameStart": "s",
+      "nameEnd": "p",
+      "semantic": "specularMap",
+      "image": "~~-gmetal_gold_s-rgb&~-rmetal~0bd5e479",
+      "isMatureContent": false,
+      "samplerState": {
+        "filter": "aniso2x",
+        "mipMap": "nearest",
+        "clampU": false,
+        "clampV": false,
+        "clampW": false
+      }
+    },
+    {
+      "nameHash": 1507003663,
+      "nameStart": "n",
+      "nameEnd": "p",
+      "semantic": "normalMap",
+      "image": "$identitynormalmap",
+      "isMatureContent": false,
+      "samplerState": {
+        "filter": "nearest",
+        "mipMap": "disabled",
+        "clampU": false,
+        "clampV": false,
+        "clampW": false
+      }
+    },
+    {
+      "nameHash": 2695565377,
+      "nameStart": "c",
+      "nameEnd": "p",
+      "semantic": "colorMap",
+      "image": "~-gmetal_gold_c",
+      "isMatureContent": false,
+      "samplerState": {
+        "filter": "aniso2x",
+        "mipMap": "nearest",
+        "clampU": false,
+        "clampV": false,
+        "clampW": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+// Merge generated registries with your own frontend registry assets.
+stringtable,mp/gametypestable.csv
+rawfile,maps/mp/gametypes/_gametypes.txt
+rawfile,maps/mp/gametypes/k9.txt
+rawfile,mp/gamesettings_k9.cfg
+localize,kennel

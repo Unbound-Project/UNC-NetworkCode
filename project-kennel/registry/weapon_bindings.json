@@ -1,0 +1,8 @@
+{
+  "required": [
+    "raygun_mark2_mp",
+    "raygun_mark2_upgraded_mp",
+    "zombie_perk_bottle_revive_mp"
+  ],
+  "policy": "Resolve against existing platform registrations. Preserve current tuning and IDs; PC definitions are reference only. No global statstable replacement is supplied."
+}

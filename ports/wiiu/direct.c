@@ -51,6 +51,8 @@ static U32 load_wait;
 static U32 started_at,last_query,saved_modes,last_state=~0u,pending_restore,initializing,resolving,mode_changed;
 int join_local;
 extern void unc_migrate_frame(void),unc_migrate_end(void);   /* F127: the host-migration follower (unc_migrate_game.c) */
+extern void unc_award_frame(void),unc_award_join(int),unc_award_migrating(void);
+extern void unc_policy_frame(void),unc_policy_migrate(void),unc_policy_leave(void),unc_clear_route(void);
 static char map[64],gametype[64],zm_location[64],status_text[192];
 /* The joined row's listed zmloc: the start location when the host's getinfo reply has none. */
 static char zm_hint[25];
@@ -160,7 +162,8 @@ static void ended(void){
  void*origin=Dvar_FindVar("ub_unc_join_origin");const char*o=origin?Dvar_GetString(origin):0;
  if(active&&o&&*o=='1')Dvar_SetFromStringByName("ub_unc_return_pending","1");
  Dvar_SetFromStringByName("ub_unc_join_origin","0");
- unc_migrate_end();pc_party_cancel();lobby_request=0;active=0;stage=0;selected_schema_crc=0;initializing=0;pending_restore=mode_changed;mode_changed=0;resolve_cancel();pc_socket_close();pc_codec_reset();pc_settings_reset();restore();
+ unc_migrate_end();unc_award_join(-1);unc_policy_leave();unc_clear_route();
+ pc_party_cancel();lobby_request=0;active=0;stage=0;selected_schema_crc=0;initializing=0;pending_restore=mode_changed;mode_changed=0;resolve_cancel();pc_socket_close();pc_codec_reset();pc_settings_reset();restore();
  if(!pending_restore)Dvar_SetFromStringByName("ub_dc_active","0");
  ending=0;
 }
@@ -198,7 +201,8 @@ void dc_connect(void){
  while(line[i]&&(quote?line[i]!='"':line[i]!=' '&&line[i]!='\t')){if(j>=sizeof(arg)-1){status("Connect address too long");return;}arg[j++]=line[i++];}
  arg[j]=0;if(quote){if(line[i]!='"'){status("Unclosed connect quote");return;}++i;}
  while(line[i]==' '||line[i]=='\t')++i;if(!j||line[i]){status("Usage: connect IP[:port] | hostname[:port] | http(s)://endpoint.txt");return;}
- dc_zm_location_hint("");dc_connect_address(arg);
+ dc_zm_location_hint("");
+ if(dc_connect_address(arg)){unc_clear_route();unc_policy_leave();unc_award_join(0);}
 }
 int dc_connect_lobby(const char*arg){if(!dc_connect_address(arg))return 0;lobby_request=1;return 1;}
 int dc_connect_address(const char*arg){
@@ -254,7 +258,10 @@ void dc_party_game_finished(void){initializing=0;}
 void dc_party_game_started(void){initializing=1;stage=2;last_state=~0u;started_at=Sys_Milliseconds();}
 /* F127: the match moved to another host (unc_migrate_game.c): the same session, aimed at the new host's address. The
    join's own time limits start again, since the game is about to connect again. */
-void dc_migrate_to(U32 ip,U32 port){peer.ip=ip;peer.port=(unsigned short)port;started_at=Sys_Milliseconds();last_state=~0u;}
+void dc_migrate_to(U32 ip,U32 port){
+ unc_policy_migrate();unc_award_migrating();
+ peer.ip=ip;peer.port=(unsigned short)port;started_at=Sys_Milliseconds();last_state=~0u;
+}
 static void set_join_metadata(void){
  Dvar_SetFromStringByName("ui_mapname",map);Dvar_SetFromStringByName("ui_gametype",gametype);
  if(session_modes&16){
@@ -329,7 +336,9 @@ extern void join_gates_frame(void),unc_client_info_frame(void);
 void dc_frame(void){
  pc_codec_frame();pc_clientfield_reset();static int init=0;
  if(!Sys_IsMainThread()){previous_usb_frame();return;}
- PERF_BEGIN(info);unc_client_info_frame();pc_log_frame();tilt_frame();unc_profile_frame();unc_progress_frame();pad_watch_frame();join_gates_frame();PERF_END(info,PS_FC_INFO);
+ PERF_BEGIN(info);unc_client_info_frame();pc_log_frame();tilt_frame();
+ unc_profile_frame();unc_award_frame();unc_progress_frame();unc_policy_frame();
+ pad_watch_frame();join_gates_frame();PERF_END(info,PS_FC_INFO);
  if(!Dvar_FindVar("ub_unc"))Dvar_SetFromStringByName("ub_unc","129.80.133.88:20800");
  void*missing_map=Dvar_FindVar("ub_unc_missing_map");
  if(active&&pc_party_enabled&&missing_map&&*Dvar_GetString(missing_map)){

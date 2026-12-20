@@ -77,6 +77,7 @@ static void mm_connect_ready(void){
  Dvar_SetFromStringByName("ub_unc_join_kind",mm_kind);Dvar_SetFromStringByName("ub_unc_join_target",mm_target);
  if(join_row<count&&eq(rows[join_row].id,selected))Dvar_SetFromStringByName("ub_unc_join_name",rows[join_row].name);
  if(eq(mm_kind,"lobby")?dc_connect_lobby(mm_target):dc_connect_address(mm_target)){
+  route_relay=relay=pending_relay;unc_policy_leave();unc_award_join(pending_block);
   Dvar_SetFromStringByName("ub_unc_join_origin","1");if(join_row<count&&eq(rows[join_row].id,selected))remember(&rows[join_row]);
   if(!follow_joining)follow_log_start(eq(mm_kind,"lobby")?relay?"join lobby relay":"join lobby direct":relay?"join match relay":"join match direct");
   if(eq(mm_kind,"match")&&id_ok(selected)){

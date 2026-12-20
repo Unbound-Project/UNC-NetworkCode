@@ -1,51 +1,37 @@
 # UNC NetworkCode
 
-Client-side source for integrating UNC into a T6 port. The Windows reference comes from the Erik-based UNC client. The Wii U reference comes from F147, including relay-aware Find Game, reporting the local player's lobby, and session return. The engine-independent C library and the Windows transport can be consumed directly with CMake. Game-specific adapters are supplied as source for each port to bind to its own engine.
+Building UNC into a T6 port? Start with the [integration guide](integration/HANDOFF.md). It walks through a first join, a full match and a host change. Use a separate test profile and a private index while you bring the port up.
 
-## Add it to a port
+**A bad integration can get players or an entire project banned from UNC.** If your build floods the directory, reports the wrong identity or awards progress in a restricted match, take it offline and fix it before reconnecting.
 
-Pin a revision in your game repository so a network update can be reviewed and tested before you ship it.
+This kit follows `ERICK-fixes` at `aba263b9ea93cc9219d2aa359e2e1a130447f5bb`. The Wii U example uses F148 and the M70T menu. You need your own engine checkout, game content and platform tools. The kit includes client source, listen-server code and the inputs for Project Kennel. UNC service credentials stay off the client.
 
-```sh
-git submodule add https://github.com/Unbound-Project/UNC-NetworkCode.git third_party/unc
+## Where to look
+
+| Feature | Files |
+| --- | --- |
+| Directory, presence, lobby listings, joins and relays | [Network transport](client/Game/Client/Executable/modules/net_direct_pc) |
+| Online menus, browser, globe and Message of the Day | [Lua and native bindings](client/Game/Client/Executable/modules/lui_pc/server_browser) |
+| Find Match, playlists and map votes | [Party code](client/Game/Client/Executable/modules/cl_party_pc) and [example catalog](client/tools/unc/playlists.json) |
+| XP, weapon attachments, camos, Prestige and Zombies stats | [Progression](client/Engine/src/live/live_stats/unc_progression.inc), [local saves](client/Game/Client/Executable/modules/cl_ui_pc) and [host awards](client/Game/Server/Modules/unc_awards.inc) |
+| Host migration | [Frame loop](client/Game/Client/Executable/modules/com_frame_pc), [checkpoints](client/Engine/Include) and [host code](client/Game/Server/Modules) |
+| Project Kennel | [Build instructions and assets](project-kennel) and [menu code](client/ui/t6/kennel.lua) |
+| Voice | [Device and packet code](client/Game/Client/Executable/modules/snd_pc) and [codec](vendor/unc_voice/codec) |
+| Wii U | [Platform source](ports/wiiu) |
+
+## Try it locally
+
+Run these commands from the repository root with Python 3, CMake 3.20 or newer and Visual Studio 2022 with C++ installed. Pick a new output folder.
+
+```powershell
+python integration/stage.py D:\UNC-review --erik D:\T6-Rebuild
+cmake -S . -B D:\UNC-tests -G "Visual Studio 17 2022" -A Win32
+cmake --build D:\UNC-tests --config Debug
+ctest --test-dir D:\UNC-tests -C Debug --output-on-failure
 ```
 
-```cmake
-add_subdirectory(third_party/unc)
-target_link_libraries(your_game PRIVATE UNC::wire)
-if(WIN32)
-  target_link_libraries(your_game PRIVATE UNC::transport)
-endif()
-```
+Omit `--erik D:\T6-Rebuild` if you only want the kit and generated browser code. The tests run without a public lobby. They cover the libraries and selected game logic. Run the [in-game checks](integration/HANDOFF.md#before-you-ship) on each target before release.
 
-Replace `your_game` with your executable target. To pick up a fix, fetch in the submodule, check out the desired commit, run the tests below, then commit the updated submodule pointer in the game repository.
+## Help improve UNC
 
-| Component | Source | What the port supplies |
-| --- | --- | --- |
-| Endpoint parsing, voice framing and migration follower | [C library](ports/wiiu/unc_migrate.h) | For migration, implement the six `mig_env_*` callbacks declared in the header, including reliable commands, local identity and UDP sends. |
-| Directory, presence, persistent lobbies, NAT traversal and relay joins | [Windows transport](Game/Client/Executable/modules/net_direct_pc), [Wii U directory](ports/wiiu/unc.c) | Own the game socket and frame loop. The Windows library includes Winsock, discovery and firewall helpers. Console/mobile ports need their platform's socket, resolver and threading APIs. |
-| Playlists and map votes | [PC party adapter](Game/Client/Executable/modules/cl_party_pc), [Wii U search](ports/wiiu/mm_search.inc) | Supply installed-map checks, the native party state and menu events. Keep the lobby's playlist revision across rounds. |
-| Host migration and lobby re-registration | [PC frame adapter](Game/Client/Executable/modules/com_frame_pc), [listen-server adapters](Game/Server/Modules), [Wii U follower](ports/wiiu/unc_migrate_game.c) | Supply native save/load, seat admission, session reconnect and migration-screen calls. Preserve the protocol's platform and endpoint eligibility checks. |
-| Optional services | [PC voice](Game/Client/Executable/modules/snd_pc), [Speex wrapper](vendor/unc_voice/codec), [Wii U MOTD](ports/wiiu/unc_motd.c) | Supply microphone/playback and a compatible codec. The Wii U HTTPS adapter expects BearSSL. Use the platform's existing TLS implementation where appropriate. |
-
-### Wire the game loop
-
-1. Set the index address and identity on entering UNC. The Windows default is `connect.unc-bo2.fun:20800/UDP`. Use a stable local player code and the port's actual platform identifier. Drive `NetDirectIndex_ClientFrame` and `NetDirectIndex_PresenceFrame` on the game loop.
-2. Dispatch incoming UDP through the handlers in [net_direct_client.cpp](Game/Client/Executable/modules/net_direct_pc/net_direct_client.cpp). Preserve source-address checks, handler order and consumed-packet results. The Windows index API takes IP addresses in network order and ports in host order. Use `NetDirectIndex_SocketChanged` when replacing the socket.
-3. Bind the browser to `NetDirectIndex_RequestList`, `GetList`, and `RequestJoin`. Follow the returned lobby or in-game route, including relay fallback and PIN prompts. Publish a hosted lobby from the waiting room and update it as occupancy or phase changes.
-4. For migration, the PC frame pump shows registration, ordering and checkpoint transport. The admission fragment belongs beside the native direct-connect handler. Feed the follower reliable roster commands and peer datagrams, tick the state machine and apply its decision through the native reconnect path. The wire library alone cannot restore an engine world. Current PC code gates native checkpoint transfer and LAN testing. Validate those paths on the intended topology before enabling a port to host migrations.
-5. Integrate the engine adapters selectively. The PC files retain Erik's relative paths and expect T6 engine declarations, dvars and hooks. The Wii U game-facing files use Wii U ABI, SDK calls and in some cases build-specific addresses. Use their packet and lifecycle behavior as the reference when implementing Android or Switch bindings.
-
-### Build and verify
-
-From the repository root on Windows with Visual Studio 2022 and CMake:
-
-```sh
-cmake -S . -B build -G "Visual Studio 17 2022" -A Win32
-cmake --build build --config Debug
-ctest --test-dir build -C Debug --output-on-failure
-```
-
-The standalone suite exercises a consumer linking both libraries, playlist transport, map votes, candidate ratings, probes, listing serialization and a Windows host paired with the actual C follower. It uses local fixtures and [revision 5 migration vectors](tests/vectors.json). A platform release also needs an in-game join, a lobby-to-match-to-lobby cycle and a host departure on the intended hardware and network.
-
-The repo contains integration sources, test fixtures and build instructions. The full game, SDKs, game assets, production infrastructure and administrator configuration are provided separately by their respective projects.
+[Report a bug or suggest a change](https://github.com/Unbound-Project/UNC-NetworkCode/issues/new/choose). Include the platform and build so we can reproduce it. [Contribution instructions](.github/CONTRIBUTING.md) explain how to submit code. @tonytrawl makes the final call on changes to main.

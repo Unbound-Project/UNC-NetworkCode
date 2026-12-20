@@ -1,0 +1,249 @@
+{
+  "$schema": "http://openassettools.dev/schema/material.v1.json",
+  "_game": "t6",
+  "_type": "material",
+  "_version": 1,
+  "cameraRegion": "litTrans",
+  "constants": [
+    {
+      "nameHash": 287662256,
+      "nameFragment": "Hightlight_1",
+      "literal": [
+        0.011699999682605267,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 606829963,
+      "nameFragment": "Highlight_2_",
+      "literal": [
+        1.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 1607250247,
+      "nameFragment": "Fill_Directi",
+      "literal": [
+        -66.0,
+        -47.0,
+        -167.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 2675429970,
+      "nameFragment": "Highlight_1_",
+      "literal": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 2912016085,
+      "nameFragment": "Fill_Directi",
+      "literal": [
+        73.0,
+        52.0,
+        -167.87899780273438,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 3136287143,
+      "nameFragment": "Highlight_2_",
+      "literal": [
+        0.0020000000949949026,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 3466487505,
+      "nameFragment": "Highlight_2_",
+      "literal": [
+        -2.880000114440918,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 3598703080,
+      "nameFragment": "Highlight_1_",
+      "literal": [
+        1.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 3960860966,
+      "nameFragment": "OverallBrigh",
+      "literal": [
+        0.8899999856948853,
+        0.0,
+        0.0,
+        1.0
+      ]
+    }
+  ],
+  "contents": 1,
+  "gameFlags": [
+    "10"
+  ],
+  "layeredSurfaceTypes": 536870919,
+  "sortKey": 40,
+  "stateBits": [
+    {
+      "alphaTest": "gt0",
+      "blendOpAlpha": "add",
+      "blendOpRgb": "add",
+      "colorWriteAlpha": true,
+      "colorWriteRgb": true,
+      "cullFace": "back",
+      "depthTest": "less_equal",
+      "depthWrite": false,
+      "dstBlendAlpha": "one",
+      "dstBlendRgb": "invsrcalpha",
+      "polygonOffset": "offset0",
+      "polymodeLine": false,
+      "srcBlendAlpha": "invdestalpha",
+      "srcBlendRgb": "srcalpha"
+    },
+    {
+      "alphaTest": "disabled",
+      "blendOpAlpha": "disabled",
+      "blendOpRgb": "disabled",
+      "colorWriteAlpha": false,
+      "colorWriteRgb": true,
+      "cullFace": "back",
+      "depthTest": "less_equal",
+      "depthWrite": false,
+      "dstBlendAlpha": "zero",
+      "dstBlendRgb": "zero",
+      "polygonOffset": "offset2",
+      "polymodeLine": true,
+      "srcBlendAlpha": "one",
+      "srcBlendRgb": "one"
+    },
+    {
+      "alphaTest": "disabled",
+      "blendOpAlpha": "disabled",
+      "blendOpRgb": "add",
+      "colorWriteAlpha": true,
+      "colorWriteRgb": true,
+      "cullFace": "back",
+      "depthTest": "less_equal",
+      "depthWrite": false,
+      "dstBlendAlpha": "zero",
+      "dstBlendRgb": "one",
+      "polygonOffset": "offset0",
+      "polymodeLine": false,
+      "srcBlendAlpha": "one",
+      "srcBlendRgb": "one"
+    }
+  ],
+  "stateBitsEntry": [
+    -1,
+    -1,
+    0,
+    -1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    1,
+    -1,
+    -1,
+    2
+  ],
+  "stateFlags": 21,
+  "surfaceFlags": 7602176,
+  "surfaceTypeBits": 64,
+  "techniqueSet": "mc_sw4_3d_char_eye_cornea_2eww29wu",
+  "textureAtlas": {
+    "rows": 1,
+    "columns": 1
+  },
+  "textures": [
+    {
+      "nameHash": 4017940,
+      "nameStart": "M",
+      "nameEnd": "k",
+      "semantic": "colorMap",
+      "image": "c_gen_eye_color_a",
+      "isMatureContent": false,
+      "samplerState": {
+        "filter": "linear",
+        "mipMap": "nearest",
+        "clampU": false,
+        "clampV": false,
+        "clampW": false
+      }
+    },
+    {
+      "nameHash": 188291226,
+      "nameStart": "S",
+      "nameEnd": "p",
+      "semantic": "normalMap",
+      "image": "camo_gold_nml",
+      "isMatureContent": false,
+      "samplerState": {
+        "filter": "linear",
+        "mipMap": "nearest",
+        "clampU": false,
+        "clampV": false,
+        "clampW": false
+      }
+    },
+    {
+      "nameHash": 3533437591,
+      "nameStart": "R",
+      "nameEnd": "p",
+      "semantic": "colorMap",
+      "image": "$identitynormalmap",
+      "isMatureContent": false,
+      "samplerState": {
+        "filter": "aniso4x",
+        "mipMap": "linear",
+        "clampU": false,
+        "clampV": false,
+        "clampW": false
+      }
+    }
+  ],
+  "thermalMaterial": "ub_cdc_mc_mtl_gen_eye_cornea_thermal_s"
+}

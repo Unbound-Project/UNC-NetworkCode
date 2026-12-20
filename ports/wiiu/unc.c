@@ -22,6 +22,12 @@ static char page_data[32][1401],cookie[17],config[272],selected[7],status_text[1
 static U32 ix_ip,operation,started,last_send,tries,last_request,last_join,last_stop,last_page=~0u,last_refresh,join_ticket;
 static unsigned short ix_port;
 static int enabled,opened,resolving,relay,connecting;
+/* A requested fallback is not a route. Use the validated joinok reply and
+   commit it only after both playlist resolution and direct setup succeed. */
+static int route_relay,pending_relay,pending_block;
+int unc_join_relayed(void){return route_relay;}
+void unc_clear_route(void){route_relay=0;}
+extern void unc_award_join(int),unc_policy_leave(void);
 static U32 refresh_pending;
 static U32 net_sent,net_failed,net_received,net_cookies,diag_at;
 extern void pc_log_write(void);
@@ -277,6 +283,12 @@ static void take(char*b){
     /* The host started its match while the lobby join was retried: join the match. */
     unc_follow_note("host in match");forget_follow();
    }else{follow_joining=1;unc_follow_note(eq(w[6],"relay")?"lobby relay":"lobby direct");}
+  }
+  pending_relay=eq(w[6],"relay");
+  pending_block=!!*join_pin;
+  for(U32 i=0;i<count;++i)if(eq(rows[i].id,selected)){
+   pending_block|=rows[i].lock||rows[i].modded||*rows[i].mod;
+   break;
   }
   mm_join_gate(address,w[5],body);
  }

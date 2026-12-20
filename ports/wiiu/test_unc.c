@@ -2,6 +2,9 @@
 #include <stdio.h>
 #include <string.h>
 #include "endpoint.h"
+static int join_policy=-1;
+void unc_policy_leave(void){}
+void unc_award_join(int blocked){join_policy=blocked;}
 /* The two netfield checksums the game plays (schema.c, not linked here). */
 const U32 pc_schema_crc=1437611153u,pc_schema_cold_crc=71093125u;
 typedef struct {U32 header[4],type;char k[64],v[1100];} KV;
@@ -71,7 +74,9 @@ int main(void){
  setnum("ub_pb_join_epoch",epoch);setnum("ub_pb_join_request",3);unc_frame();assert(operation==2&&!strcmp(sent,"T6IX1 join 0123456789abcdef DEF567 direct -"));
  packet("T6IX1 joinok ABC234 10.0.0.161 4980 match direct");assert(!connects);
  packet("T6IX1 joinok DEF567 10.0.0.161 4980 match direct");assert(connects==1&&!strcmp(address,"10.0.0.161:4980")&&value("ub_pb_join_ack")==3);
+ assert(!unc_join_relayed()&&join_policy>=0);
  setnum("ub_pb_active",0);assert(unc_retry());packet("T6IX1 joinok DEF567 0 20905 match relay");assert(connects==2&&!strcmp(address,"10.0.0.161:20905"));assert(!unc_retry());
+ assert(unc_join_relayed());unc_clear_route();assert(!unc_join_relayed());
  connecting=0;operation=2;packet("T6IX1 err banned This is a full error message with many words and spaces");assert(!operation&&!strcmp(status_text,"This is a full error message with many words and spaces"));
  operation=1;mask=0;started=clock_ms;tries=1;last_send=clock_ms;setnum("ub_pb_active",1);opened=1;clock_ms+=1501;unc_frame();assert(tries==2);clock_ms+=6000;unc_frame();assert(!operation&&strstr(status_text,"timeout"));
  /* F143: a list that times out with one of its two pages shows that page's lobby and says so; one of which no page came keeps the

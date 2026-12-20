@@ -1,0 +1,11 @@
+* text=auto eol=lf
+*.iwi binary
+*.dds binary
+*.glb binary
+*.ff binary
+*.ipak binary
+*.sabl binary
+*.flac binary
+*.wav binary
+project-kennel/hud-reference/* binary
+project-kennel/assets/** -text

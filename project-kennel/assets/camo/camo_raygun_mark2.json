@@ -1,0 +1,802 @@
+{
+  "_type": "weaponCamo",
+  "_version": 1,
+  "_game": "t6",
+  "solidBaseImage": "camo_off_solid",
+  "patternBaseImage": "camo_off_pattern",
+  "camoSets": [
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "t6_camo_zombies_solid",
+      "patternCamoImage": "t6_camo_zombies_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "camo_off_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    },
+    {
+      "solidCamoImage": "t6_camo_zombies_solid",
+      "patternCamoImage": "camo_off_pattern",
+      "patternOffset": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "patternScale": 1.0
+    }
+  ],
+  "camoMaterials": [
+    {
+      "materials": [
+        {
+          "useColorMap": false,
+          "useNormalMap": true,
+          "useSpecularMap": false,
+          "shaderConsts": [
+            1.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materialOverrides": []
+        },
+        {
+          "useColorMap": false,
+          "useNormalMap": true,
+          "useSpecularMap": false,
+          "shaderConsts": [
+            1.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materialOverrides": []
+        }
+      ]
+    },
+    {
+      "materials": [
+        {
+          "useColorMap": false,
+          "useNormalMap": true,
+          "useSpecularMap": false,
+          "shaderConsts": [
+            1.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materialOverrides": []
+        },
+        {
+          "useColorMap": false,
+          "useNormalMap": true,
+          "useSpecularMap": false,
+          "shaderConsts": [
+            1.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materialOverrides": []
+        }
+      ]
+    },
+    {
+      "materials": [
+        {
+          "useColorMap": false,
+          "useNormalMap": false,
+          "useSpecularMap": false,
+          "shaderConsts": [
+            8.0,
+            8.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materialOverrides": []
+        },
+        {
+          "useColorMap": false,
+          "useNormalMap": true,
+          "useSpecularMap": false,
+          "shaderConsts": [
+            1.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materialOverrides": []
+        }
+      ]
+    },
+    {
+      "materials": [
+        {
+          "useColorMap": false,
+          "useNormalMap": true,
+          "useSpecularMap": false,
+          "shaderConsts": [
+            3.0,
+            3.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materialOverrides": [
+            {
+              "baseMaterial": "mc/mtl_t6_wpn_zmb_raygun2_1_camo",
+              "camoMaterial": "ub/mtl_weapon_camo_zombies"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "materials": [
+        {
+          "useColorMap": false,
+          "useNormalMap": true,
+          "useSpecularMap": true,
+          "shaderConsts": [
+            1.0,
+            1.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materialOverrides": []
+        },
+        {
+          "useColorMap": false,
+          "useNormalMap": true,
+          "useSpecularMap": true,
+          "shaderConsts": [
+            1.0,
+            1.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materialOverrides": []
+        }
+      ]
+    },
+    {
+      "materials": [
+        {
+          "useColorMap": false,
+          "useNormalMap": false,
+          "useSpecularMap": true,
+          "shaderConsts": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materialOverrides": []
+        },
+        {
+          "useColorMap": false,
+          "useNormalMap": true,
+          "useSpecularMap": true,
+          "shaderConsts": [
+            1.0,
+            1.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materialOverrides": []
+        }
+      ]
+    },
+    {
+      "materials": [
+        {
+          "useColorMap": false,
+          "useNormalMap": true,
+          "useSpecularMap": true,
+          "shaderConsts": [
+            1.0,
+            1.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materialOverrides": []
+        },
+        {
+          "useColorMap": false,
+          "useNormalMap": true,
+          "useSpecularMap": true,
+          "shaderConsts": [
+            1.0,
+            1.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materialOverrides": []
+        }
+      ]
+    },
+    {
+      "materials": [
+        {
+          "useColorMap": false,
+          "useNormalMap": true,
+          "useSpecularMap": true,
+          "shaderConsts": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materialOverrides": []
+        },
+        {
+          "useColorMap": false,
+          "useNormalMap": true,
+          "useSpecularMap": true,
+          "shaderConsts": [
+            10.0,
+            10.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materialOverrides": []
+        }
+      ]
+    },
+    {
+      "materials": [
+        {
+          "useColorMap": false,
+          "useNormalMap": true,
+          "useSpecularMap": true,
+          "shaderConsts": [
+            2.0,
+            2.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materialOverrides": [
+            {
+              "baseMaterial": "mc/mtl_t6_wpn_zmb_raygun2_1_camo",
+              "camoMaterial": "ub/mtl_weapon_camo_zmb_dlc2"
+            }
+          ]
+        },
+        {
+          "useColorMap": false,
+          "useNormalMap": true,
+          "useSpecularMap": true,
+          "shaderConsts": [
+            1.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materialOverrides": []
+        }
+      ]
+    },
+    {
+      "materials": [
+        {
+          "useColorMap": false,
+          "useNormalMap": true,
+          "useSpecularMap": true,
+          "shaderConsts": [
+            1.0,
+            1.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materialOverrides": []
+        },
+        {
+          "useColorMap": false,
+          "useNormalMap": true,
+          "useSpecularMap": true,
+          "shaderConsts": [
+            1.0,
+            1.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materialOverrides": []
+        }
+      ]
+    },
+    {
+      "materials": [
+        {
+          "useColorMap": false,
+          "useNormalMap": true,
+          "useSpecularMap": true,
+          "shaderConsts": [
+            1.0,
+            1.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materialOverrides": []
+        },
+        {
+          "useColorMap": false,
+          "useNormalMap": true,
+          "useSpecularMap": true,
+          "shaderConsts": [
+            10.0,
+            10.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materialOverrides": []
+        }
+      ]
+    },
+    {
+      "materials": [
+        {
+          "useColorMap": false,
+          "useNormalMap": true,
+          "useSpecularMap": true,
+          "shaderConsts": [
+            1.0,
+            1.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materialOverrides": []
+        },
+        {
+          "useColorMap": false,
+          "useNormalMap": true,
+          "useSpecularMap": true,
+          "shaderConsts": [
+            1.0,
+            1.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materialOverrides": []
+        }
+      ]
+    },
+    {
+      "materials": [
+        {
+          "useColorMap": false,
+          "useNormalMap": true,
+          "useSpecularMap": false,
+          "shaderConsts": [
+            1.2400000095367432,
+            1.350000023841858,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materialOverrides": [
+            {
+              "baseMaterial": "mc/mtl_t6_wpn_zmb_raygun2_1_camo",
+              "camoMaterial": "ub/mtl_weapon_camo_3layer"
+            }
+          ]
+        },
+        {
+          "useColorMap": false,
+          "useNormalMap": true,
+          "useSpecularMap": true,
+          "shaderConsts": [
+            6.0,
+            6.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materialOverrides": []
+        }
+      ]
+    }
+  ]
+}

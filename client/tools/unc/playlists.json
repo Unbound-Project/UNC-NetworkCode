@@ -1,0 +1,29 @@
+{
+  "playlists": [
+    {
+      "id": "tdm",
+      "name": "Team Deathmatch",
+      "modes": ["tdm"],
+      "maps": ["mp_raid", "mp_slums", "mp_hijacked", "mp_express", "mp_carrier", "mp_drone", "mp_meltdown", "mp_overflow", "mp_nightclub", "mp_la", "mp_socotra", "mp_turbine", "mp_village", "mp_dockside"]
+    },
+    {
+      "id": "ffa",
+      "name": "Free For All",
+      "modes": ["dm"],
+      "maps": ["mp_raid", "mp_slums", "mp_hijacked", "mp_express", "mp_carrier", "mp_drone", "mp_meltdown", "mp_overflow", "mp_nightclub", "mp_la", "mp_socotra", "mp_turbine", "mp_village", "mp_dockside"]
+    },
+    {
+      "id": "objective",
+      "name": "Objective Based",
+      "modes": ["dom", "hq", "koth", "sd", "dem", "ctf", "conf"],
+      "maps": ["mp_raid", "mp_slums", "mp_hijacked", "mp_express", "mp_carrier", "mp_drone", "mp_meltdown", "mp_overflow", "mp_nightclub", "mp_la", "mp_socotra", "mp_turbine", "mp_village", "mp_dockside"]
+    },
+    {
+      "id": "party",
+      "name": "Party Modes",
+      "modes": ["gun", "shrp", "oic", "sas"],
+      "maps": ["mp_raid", "mp_slums", "mp_hijacked", "mp_express", "mp_carrier", "mp_drone", "mp_meltdown", "mp_overflow", "mp_nightclub", "mp_la", "mp_socotra", "mp_turbine", "mp_village", "mp_dockside"]
+    }
+  ]
+}
+

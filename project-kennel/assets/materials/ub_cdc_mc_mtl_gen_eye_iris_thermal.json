@@ -1,0 +1,248 @@
+{
+  "$schema": "http://openassettools.dev/schema/material.v1.json",
+  "_game": "t6",
+  "_type": "material",
+  "_version": 1,
+  "cameraRegion": "emissiveFx",
+  "constants": [
+    {
+      "nameHash": 871442466,
+      "nameFragment": "Detail_Amoun",
+      "literal": [
+        0.3700000047683716,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "nameHash": 2875883048,
+      "nameFragment": "Emissive_Amo",
+      "literal": [
+        4.010000228881836,
+        0.0,
+        0.0,
+        1.0
+      ]
+    }
+  ],
+  "contents": 1,
+  "gameFlags": [
+    "CASTS_SHADOW",
+    "100"
+  ],
+  "layeredSurfaceTypes": 536870919,
+  "sortKey": 50,
+  "stateBits": [
+    {
+      "alphaTest": "disabled",
+      "blendOpAlpha": "disabled",
+      "blendOpRgb": "disabled",
+      "colorWriteAlpha": false,
+      "colorWriteRgb": false,
+      "cullFace": "back",
+      "depthTest": "less_equal",
+      "depthWrite": true,
+      "dstBlendAlpha": "zero",
+      "dstBlendRgb": "zero",
+      "polygonOffset": "offset0",
+      "polymodeLine": false,
+      "srcBlendAlpha": "one",
+      "srcBlendRgb": "one",
+      "stencilFront": {
+        "fail": "keep",
+        "func": "equal",
+        "pass": "keep",
+        "zfail": "keep"
+      }
+    },
+    {
+      "alphaTest": "disabled",
+      "blendOpAlpha": "disabled",
+      "blendOpRgb": "disabled",
+      "colorWriteAlpha": false,
+      "colorWriteRgb": false,
+      "cullFace": "back",
+      "depthTest": "less_equal",
+      "depthWrite": true,
+      "dstBlendAlpha": "zero",
+      "dstBlendRgb": "zero",
+      "polygonOffset": "offsetShadowmap",
+      "polymodeLine": false,
+      "srcBlendAlpha": "one",
+      "srcBlendRgb": "one"
+    },
+    {
+      "alphaTest": "disabled",
+      "blendOpAlpha": "disabled",
+      "blendOpRgb": "disabled",
+      "colorWriteAlpha": true,
+      "colorWriteRgb": true,
+      "cullFace": "back",
+      "depthTest": "less_equal",
+      "depthWrite": true,
+      "dstBlendAlpha": "zero",
+      "dstBlendRgb": "zero",
+      "polygonOffset": "offset0",
+      "polymodeLine": false,
+      "srcBlendAlpha": "one",
+      "srcBlendRgb": "one"
+    },
+    {
+      "alphaTest": "disabled",
+      "blendOpAlpha": "max",
+      "blendOpRgb": "add",
+      "colorWriteAlpha": true,
+      "colorWriteRgb": true,
+      "cullFace": "back",
+      "depthTest": "less_equal",
+      "depthWrite": true,
+      "dstBlendAlpha": "one",
+      "dstBlendRgb": "invsrcalpha",
+      "polygonOffset": "offset0",
+      "polymodeLine": false,
+      "srcBlendAlpha": "one",
+      "srcBlendRgb": "srcalpha"
+    },
+    {
+      "alphaTest": "disabled",
+      "blendOpAlpha": "disabled",
+      "blendOpRgb": "disabled",
+      "colorWriteAlpha": false,
+      "colorWriteRgb": true,
+      "cullFace": "back",
+      "depthTest": "less_equal",
+      "depthWrite": false,
+      "dstBlendAlpha": "zero",
+      "dstBlendRgb": "zero",
+      "polygonOffset": "offset2",
+      "polymodeLine": true,
+      "srcBlendAlpha": "one",
+      "srcBlendRgb": "one"
+    },
+    {
+      "alphaTest": "disabled",
+      "blendOpAlpha": "disabled",
+      "blendOpRgb": "add",
+      "colorWriteAlpha": true,
+      "colorWriteRgb": true,
+      "cullFace": "back",
+      "depthTest": "less_equal",
+      "depthWrite": true,
+      "dstBlendAlpha": "zero",
+      "dstBlendRgb": "one",
+      "polygonOffset": "offset0",
+      "polymodeLine": false,
+      "srcBlendAlpha": "one",
+      "srcBlendRgb": "one"
+    }
+  ],
+  "stateBitsEntry": [
+    0,
+    1,
+    2,
+    3,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    4,
+    -1,
+    -1,
+    5
+  ],
+  "stateFlags": 125,
+  "surfaceFlags": 7340032,
+  "surfaceTypeBits": 64,
+  "techniqueSet": "mc_sw4_3d_thermal_char_17f49w63",
+  "textureAtlas": {
+    "rows": 1,
+    "columns": 1
+  },
+  "textures": [
+    {
+      "nameHash": 70768136,
+      "nameStart": "T",
+      "nameEnd": "p",
+      "semantic": "colorMap",
+      "image": "$identitynormalmap",
+      "isMatureContent": false,
+      "samplerState": {
+        "filter": "aniso4x",
+        "mipMap": "linear",
+        "clampU": false,
+        "clampV": false,
+        "clampW": false
+      }
+    },
+    {
+      "nameHash": 414530162,
+      "nameStart": "T",
+      "nameEnd": "t",
+      "semantic": "colorMap",
+      "image": "$identitynormalmap",
+      "isMatureContent": false,
+      "samplerState": {
+        "filter": "aniso4x",
+        "mipMap": "linear",
+        "clampU": true,
+        "clampV": true,
+        "clampW": true
+      }
+    },
+    {
+      "nameHash": 2485960688,
+      "nameStart": "N",
+      "nameEnd": "p",
+      "semantic": "normalMap",
+      "image": "$identitynormalmap",
+      "isMatureContent": false,
+      "samplerState": {
+        "filter": "aniso4x",
+        "mipMap": "linear",
+        "clampU": false,
+        "clampV": false,
+        "clampW": false
+      }
+    },
+    {
+      "nameHash": 3533437591,
+      "nameStart": "R",
+      "nameEnd": "p",
+      "semantic": "colorMap",
+      "image": "$identitynormalmap",
+      "isMatureContent": false,
+      "samplerState": {
+        "filter": "aniso4x",
+        "mipMap": "linear",
+        "clampU": false,
+        "clampV": false,
+        "clampW": false
+      }
+    }
+  ]
+}
