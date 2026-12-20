@@ -18,7 +18,8 @@
   With contributions from the Requiem team<br>
   <a href="https://github.com/HDErick">HDErick</a> &nbsp; · &nbsp;
   <a href="https://github.com/SoldadoGhost">SoldadoGhost</a> &nbsp; · &nbsp;
-  <a href="https://github.com/mestretm">MestreTM</a>
+  <a href="https://github.com/mestretm">MestreTM</a> &nbsp; · &nbsp;
+  <a href="https://github.com/Nikicx21">JF</a>
 </p>
 
 UNC brings Black Ops II players together in one server browser across six platforms.
