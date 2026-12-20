@@ -21,7 +21,13 @@
   <a href="https://github.com/mestretm">MestreTM</a>
 </p>
 
-UNC connects Black Ops II players on PC, Android, Switch and Wii U.
+UNC brings Black Ops II players together in one server browser across six platforms.
+
+**Play now** · PC, Android, Nintendo Switch, Nintendo Switch 2, Xbox Series X|S and Wii U.
+
+**Coming soon** · PS Vita, iOS, macOS, Linux, PlayStation 3 and Xbox 360.
+
+[Find your platform and get started](https://unc-bo2.fun/#platforms)
 
 ## On the network
 
