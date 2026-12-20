@@ -1,6 +1,6 @@
-# UNC NetworkCode
+# Unbound Network Crossplay (UNC)
 
-[ToeKnee](https://github.com/tonytrawl) created and maintains UNC, a crossplay network for T6. This repository contains the code you need to connect your port to UNC.
+Unbound Network Crossplay (UNC) is developed and maintained by [tonytrawl (ToeKnee)](https://github.com/tonytrawl), with contributions from the Requiem team.
 
 Building UNC into a T6 port? Start with the [integration guide](integration/HANDOFF.md). It walks through a first join, a full match and a host change. Use a separate test profile and a private index while you bring the port up.
 
