@@ -76,7 +76,9 @@ if(WIN32)
 endif()
 ```
 
-The C library covers endpoints, voice framing and the migration follower. Supply the callbacks in [unc_migrate.h](../ports/wiiu/unc_migrate.h). The Windows library covers the socket and directory transport. Bind the rest in your game. On other platforms use native sockets, storage, TLS, audio and thread APIs. Keep the byte order conversions in place. Test on hardware before relying on a desktop result.
+For a PowerPC port, start with the [PPC platform example](../ports/ppc/README.md). It covers the Wii U RPL network code, the native functions to replace and the tests to run on a new target.
+
+The C library covers endpoints, voice framing and the migration follower. Supply the callbacks in [unc_migrate.h](../ports/ppc/unc_migrate.h). The Windows library covers the socket and directory transport. Bind the rest in your game. On other platforms use native sockets, storage, TLS, audio and thread APIs. Keep the byte order conversions in place. Test on hardware before relying on a desktop result.
 
 ## Connect and publish a lobby
 

@@ -3,7 +3,8 @@
 <p align="center">
   <a href="https://unc-bo2.fun/"><strong>UNC website</strong></a> &nbsp; / &nbsp;
   <a href="https://github.com/Unbound-Project/unboundHQ"><strong>Unbound HQ</strong></a> &nbsp; / &nbsp;
-  <a href="https://discord.gg/qvZuWUaZwp"><strong>Unbound Discord</strong></a>
+  <a href="https://discord.gg/qvZuWUaZwp"><strong>Unbound Discord</strong></a> &nbsp; / &nbsp;
+  <a href="https://buymeacoffee.com/tonytrawl"><strong>Buy me a coffee</strong></a>
 </p>
 
 # Unbound Network Crossplay
@@ -22,7 +23,7 @@ Counts are cached and can lag a few minutes. **Unique today** counts each player
 
 Start with the [implementation guide](integration/HANDOFF.md). It covers integration rules, platform registration and your first lobby.
 
-You'll need a T6 engine checkout, game content, your platform's build tools and two test profiles. The kit includes client and listen-server code. The Wii U example pairs F148 with the M70T menu.
+You'll need a T6 engine checkout, game content, your platform's build tools and two test profiles. The kit includes client and listen-server code.
 
 | Task | Guide |
 | --- | --- |
@@ -46,7 +47,11 @@ You'll need a T6 engine checkout, game content, your platform's build tools and 
 | Host migration | [Frame loop](client/Game/Client/Executable/modules/com_frame_pc), [checkpoints](client/Engine/Include) and [host code](client/Game/Server/Modules) |
 | Project Kennel | [Build instructions and assets](project-kennel) and [menu code](client/ui/t6/kennel.lua) |
 | Voice | [Device and packet code](client/Game/Client/Executable/modules/snd_pc) and [codec](vendor/unc_voice/codec) |
-| Wii U | [Platform source](ports/wiiu) |
+| PowerPC (PPC) | [Platform example and porting notes](ports/ppc/README.md) |
+
+## PowerPC platform example
+
+UNC was originally built for the Wii U. The [PowerPC example](ports/ppc/README.md) uses the network code from the Wii U RPL. Much of it should translate well to other seventh-generation PowerPC consoles. The guide points out which parts you can reuse and where you'll need to connect the code to your own engine.
 
 ## Build and test on Windows
 
