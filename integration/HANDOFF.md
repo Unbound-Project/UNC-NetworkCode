@@ -10,6 +10,8 @@ Start with two test profiles and a private directory. Get one player into a lobb
 
 ## Integration rules
 
+Read the [UNC NetworkCode License](../LICENSE) and [third-party notices](../THIRD_PARTY.md) before you package your port.
+
 **Give UNC credit**
 
 Every project that joins UNC must let players know which network they use, both on the project page and in the game.
@@ -130,6 +132,7 @@ Follow [the handover guide](MIGRATION.md) for candidate eligibility, checkpoint 
 
 ## Before you ship
 
+- [ ] Include the license and applicable notices with your release. Check that you can redistribute each third-party file.
 - [ ] Check that your project page or GitHub README credits UNC and links to both the website and the network repository.
 - [ ] Open the online menus in each supported mode and confirm the UNC label is easy to see.
 - [ ] Confirm the platform ID in client and host traffic. Send the exact ID and display name to tonytrawl on Discord.

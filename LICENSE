@@ -1,0 +1,80 @@
+UNC NetworkCode License, version 1.0
+
+Copyright (c) 2026 tonytrawl (ToeKnee) and the respective UNC contributors.
+
+1. Scope
+
+This license covers original UNC code, tests and documentation that their
+copyright holders have made available under these terms ("the Materials").
+Each holder grants rights only to the parts they own or may license.
+
+"UNC" means Unbound Network Crossplay, the network maintained by tonytrawl
+(ToeKnee). An "UNC integration" is software that connects to UNC or supports
+the development, testing or operation of that connection.
+
+2. Permission for UNC integrations
+
+You may use, copy, modify, compile, run and distribute the Materials, in
+source or binary form, worldwide and without a license fee, solely to
+develop, test, maintain, use or distribute UNC integrations. You may also
+review the Materials and contribute improvements to this project.
+
+This includes private test directories, local simulations and test builds
+used to check UNC compatibility. Your application may support LAN play or
+other networks through independent code. These terms apply only to the
+Materials and your modifications to them.
+
+This license does not permit adapting the Materials to operate or connect
+to a separate network, or distributing them for unrelated use. For other
+uses, obtain separate permission from the relevant rights holders.
+
+3. Distribution and credit
+
+Keep this license and all applicable copyright and attribution notices with
+copies and distributions of the Materials. For binaries, you may put them
+in the accompanying documentation or an accessible licenses screen. Mark
+modified versions so users can tell who made the changes. Pass on the
+Materials under these same terms. You do not have to publish your source.
+
+When you release a project that connects to UNC, clearly identify Unbound
+Network Crossplay on your public project page or GitHub README. Include
+both links:
+
+    https://unc-bo2.fun/
+    https://github.com/Unbound-Project/UNC-NetworkCode
+
+Keep "UNC" visible on the in-game online menus that use UNC so players know
+which network they are using. You may choose the layout, style and controls.
+You may use the UNC name to describe the connection. Do not imply official
+endorsement or present your project as the operator of UNC.
+
+4. Contributions
+
+You retain ownership of your contributions. When you intentionally submit
+original work for inclusion in this project, you offer it to the maintainers
+and recipients under this same license unless separately agreed in writing.
+Only submit material you have the right to contribute on those terms.
+
+5. Other rights and network access
+
+This license does not grant rights to third-party code, game content,
+artwork, audio, data, trademarks or other material outside its scope.
+Separate notices and licenses continue to apply. See THIRD_PARTY.md.
+
+This license does not limit rights you already have under applicable law,
+other licenses or the hosting service's terms, including GitHub's public
+repository viewing and forking rights.
+
+Permission to use the Materials does not guarantee access to UNC. Projects
+connecting to the service must follow its integration rules. The operator
+may restrict network access independently of this license.
+
+6. Warranty and liability
+
+The Materials are provided as is, without warranties of any kind, express
+or implied, including merchantability, fitness for a particular purpose
+and noninfringement. To the extent permitted by law, the copyright holders
+and contributors are not liable for claims, damages or other liability
+arising from use of the Materials.
+
+All rights not expressly granted are reserved.

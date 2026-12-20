@@ -1,13 +1,18 @@
-## What changes for players?
+## What changes for players or port maintainers?
 
-Link the issue and name the platforms affected.
-
-## How did you test it?
-
-List the builds, tests and results. Call out anything you couldn't run.
+Link any related issue. For a bug, explain how to reproduce it before the fix.
 
 ## Compatibility
 
-Will older peers still join? Can players keep their saves? Explain any change to packets, profiles or game content.
+Which platforms and builds are affected? Mention changes to packets, host and guest behavior, existing saves or required content.
+
+## Checks
+
+List the tests you ran and the results. Separate offline checks from in-game testing. Mention anything you couldn't test. Remove personal data and credentials from attachments.
+
+## Source and permissions
+
+- [ ] I have permission to submit this work under the [UNC NetworkCode License](https://github.com/Unbound-Project/UNC-NetworkCode/blob/main/LICENSE).
+- [ ] I've identified any third-party material and included its source and applicable notices.
 
 Please leave final review and merge to @tonytrawl.

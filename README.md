@@ -66,6 +66,12 @@ ctest --test-dir D:\UNC-tests -C Debug --output-on-failure
 
 The staging command generates the browser code. To include engine reference files, add `--engine D:\T6-Rebuild` with a [compatible checkout](integration/HANDOFF.md#prepare-your-source). The tests run without a public lobby. They cover the libraries and selected game logic. Run the [in-game checks](integration/HANDOFF.md#before-you-ship) on each target before release.
 
+## License
+
+The [UNC NetworkCode License](LICENSE) allows you to use, modify and distribute the original UNC code for UNC integrations. That includes private compatibility testing and ports that also support LAN play. Using the code for a separate network requires permission from the relevant rights holders.
+
+Keep the license and credits with your release. Follow the [in-game and project page credit rules](integration/HANDOFF.md#integration-rules) and check the [third-party notices](THIRD_PARTY.md) before packaging content.
+
 ## Help improve UNC
 
 [Report a bug or suggest a change](https://github.com/Unbound-Project/UNC-NetworkCode/issues/new/choose). Include the platform and build so we can reproduce it. [Contribution instructions](.github/CONTRIBUTING.md) explain how to submit code. @tonytrawl makes the final call on changes to main.

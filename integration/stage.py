@@ -55,7 +55,7 @@ def main():
         for folder in (".github", "client", "ports", "vendor", "project-kennel", "integration", "tests"):
             shutil.copytree(ROOT / folder, tree / folder,
                             ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
-        for name in ("CMakeLists.txt", "README.md"):
+        for name in ("CMakeLists.txt", "README.md", "LICENSE", "THIRD_PARTY.md"):
             shutil.copyfile(ROOT / name, tree / name)
         subprocess.run([sys.executable, "-I", str(tree / "client/tools/lui/server_browser/embed_lua.py")],
                        check=True)

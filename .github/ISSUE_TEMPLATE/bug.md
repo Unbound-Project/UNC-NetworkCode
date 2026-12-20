@@ -3,6 +3,8 @@ name: Report a problem
 about: Help us reproduce a client or crossplay issue
 ---
 
+For security concerns, contact tonytrawl privately on the [Unbound Discord](https://discord.gg/qvZuWUaZwp).
+
 **Platform and build**
 
 **Host and joining platforms, mode and map**

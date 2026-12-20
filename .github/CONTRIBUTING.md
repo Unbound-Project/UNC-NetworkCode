@@ -4,10 +4,50 @@
 
 # Contributing to UNC
 
-Start with an issue for anything that changes packets, save files or matchmaking rules. Tell us which builds need to keep working and what players will see.
+If you hit a problem on one platform, the most useful thing you can tell us is what happened on the other end. For example, “The Switch host saw me join, but my Android client stayed on Connecting” gives us a place to start.
 
-For a bug report, include a small example and the steps to reproduce it. Leave out account details, player codes, addresses, PINs and private logs. Report security concerns privately to the project owner.
+## Pick a starting point
 
-To contribute code, fork the repository and create a branch from the latest main. Keep the change focused, run the tests in the [README](../README.md) and open a pull request. For a protocol change, include a test for an older peer. For a menu change, include a screenshot and check keyboard and controller input.
+- **Report a bug** · [Open an issue](https://github.com/Unbound-Project/UNC-NetworkCode/issues/new?template=bug.md). Include the host and guest builds, mode, map, connection type if known, and the shortest way to reproduce it.
+- **Suggest a change** · [Describe the idea](https://github.com/Unbound-Project/UNC-NetworkCode/issues/new?template=suggestion.md). For changes to packets, save formats or matchmaking rules, discuss compatibility before you start coding.
+- **Bring a new port online** · Follow the [integration guide](../integration/HANDOFF.md). You can maintain your port in your own repository. Send shared fixes here as pull requests.
+- **Report a security problem** · Message **tonytrawl (ToeKnee)** privately through the [Unbound Discord](https://discord.gg/qvZuWUaZwp). Keep sensitive details out of public issues, channels and pull requests.
 
-Leave main to @tonytrawl for final review and merge.
+Remove IP addresses, player codes, PINs, cookies, tokens and private paths from logs and screenshots before posting.
+
+## Send a change
+
+1. Fork [UNC-NetworkCode](https://github.com/Unbound-Project/UNC-NetworkCode). Start a branch from the latest upstream `main`. If you've already cloned your fork, skip the first two commands.
+2. Make one focused change. Update the relevant guide if a port needs to do something differently.
+3. Run the checks that cover your change. Tell us what you ran and what you couldn't test.
+4. Push to your fork and open a pull request against `Unbound-Project/UNC-NetworkCode:main`. Link any related issue. **@tonytrawl makes the final review and merge decision.**
+
+```sh
+git clone https://github.com/YOUR-USERNAME/UNC-NetworkCode.git
+cd UNC-NetworkCode
+git fetch https://github.com/Unbound-Project/UNC-NetworkCode.git main
+git switch -c fix-lobby-return FETCH_HEAD
+```
+
+Replace `YOUR-USERNAME` and choose a branch name that describes your change. After committing the files you intended to change, run `git push -u origin HEAD`.
+
+## What to test
+
+Use a private test index and disposable profiles. Keep development traffic off public lobbies. For documentation changes, check the links and any commands you changed.
+
+| Change | Useful evidence |
+| --- | --- |
+| Directory, transport or matchmaking | Run the [standalone suite](../README.md#build-and-test-on-windows). Try a waiting lobby, a running match and a return to the lobby with an existing build. |
+| Host migration | Follow the [handover checks](../integration/MIGRATION.md). Record the first failed stage, player counts and scores on both sides. |
+| Progression | Compare XP before the match, in the report and after a restart. Check that Unlock All leaves earned classes intact. |
+| Mod support | Run [the inventory test](../integration/MODS.md#test-a-change) and check both a script-only host and a guest that needs files. |
+| Menus or globe | Include a screenshot and check the inputs your port supports. Verify that UNC remains visible and the [activity cache](../integration/ACTIVITY.md) survives a menu refresh. |
+| PowerPC | Run the [PowerPC checks](../ports/ppc/README.md#check-a-port). List host fixtures, cross-compilation and hardware testing separately. |
+
+Keep build folders, personal saves, generated browser includes, engine reference trees and private server configuration out of the pull request.
+
+## Credit and licensing
+
+You keep ownership of your work. By submitting a contribution for inclusion, you offer it under the [UNC NetworkCode License](../LICENSE) unless separately agreed in writing. Only submit work you have permission to share on those terms. Identify any [third-party material](../THIRD_PARTY.md) and include its source and applicable notices.
+
+The license limits reuse to UNC integrations. If you ship a port, follow the [credit and platform registration rules](../integration/HANDOFF.md#integration-rules).
