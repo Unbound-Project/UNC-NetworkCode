@@ -10,9 +10,13 @@ Start with two test profiles and a private directory. Get one player into a lobb
 
 ## Integration rules
 
-**Make the menus your own.** Use the layouts, colors, fonts, prompts and navigation that fit your platform. You can replace the supplied Lua screens entirely. A touch interface and a controller menu should feel different when that helps the player.
+**Optional UI changes**
 
-**Keep the UNC network dialect consistent.** A player on another platform should be able to join your build without either side needing a special case.
+The supplied UNC menus can be used as they are. Layout, styling, navigation and input prompts may vary by platform. For example, a handheld can use larger touch targets for the same lobby actions.
+
+**Required for crossplay**
+
+Keep the UNC network dialect and host/client rules consistent across platforms. Changing how an action appears in the menu must preserve who can use it and what the client sends. For example, a matchmaking host can mute another player but cannot kick them.
 
 | Keep compatible | What that means for a port |
 | --- | --- |
@@ -74,7 +78,7 @@ The C library covers endpoints, voice framing and the migration follower. Supply
 
 ## Menus and matchmaking
 
-These steps describe the supplied menus. If you use your own UI, keep the same network calls and player permissions. See [stats and globe](ACTIVITY.md) and [modded lobby checks](MODS.md).
+See [stats and globe](ACTIVITY.md) and [modded lobby checks](MODS.md).
 
 Register `CoD.T6Index` through [lui_inject_server_browser.cpp](../client/Game/Client/Executable/modules/lui_pc/lui_inject_server_browser.cpp). Connect the LUI events in the reference's `lui_cod_*` files and load both browser scripts in MP and Zombies. Use the cached heatmap for the globe. Keep the stock input prompts and test switching between keyboard and controller while a menu is open.
 

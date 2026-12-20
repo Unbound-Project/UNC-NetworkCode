@@ -20,11 +20,9 @@ Counts are cached and can lag a few minutes. **Unique today** counts each player
 
 ## Bringing a port to UNC?
 
-Design your own menus. Keep the [UNC network dialect and host/client rules](integration/HANDOFF.md#integration-rules) compatible so players on different platforms can play together.
+Start with the [implementation guide](integration/HANDOFF.md). It covers integration rules, platform registration and your first lobby.
 
-[Set your platform ID](integration/HANDOFF.md#register-your-platform) and send it to **tonytrawl** on the [Unbound Discord](https://discord.gg/qvZuWUaZwp) before release. That's how we label your players and servers correctly on the website and stats pages.
-
-Start with [your first lobby](integration/HANDOFF.md#connect-and-publish-a-lobby). You'll need a T6 engine checkout, game content, your platform's build tools and two test profiles. The kit includes client and listen-server code. The Wii U example pairs F148 with the M70T menu.
+You'll need a T6 engine checkout, game content, your platform's build tools and two test profiles. The kit includes client and listen-server code. The Wii U example pairs F148 with the M70T menu.
 
 | Task | Guide |
 | --- | --- |
