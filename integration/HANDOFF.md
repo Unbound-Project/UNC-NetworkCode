@@ -6,7 +6,7 @@ Start with two test profiles and a private directory. Get one player into a lobb
 
 ## Prepare your source
 
-Run [stage.py](stage.py) as shown in the [README](../README.md). The output folder must be new and its parent must exist. With `--erik`, Git needs commit `aba263b9ea93cc9219d2aa359e2e1a130447f5bb` in your checkout. Fetch the ERICK-fixes branch first if needed.
+Run [stage.py](stage.py) as shown in the [README](../README.md). The output folder must be new and its parent must exist. With `--engine`, Git needs commit `aba263b9ea93cc9219d2aa359e2e1a130447f5bb` in your checkout. If your checkout lacks that revision, omit the flag to stage the UNC kit on its own.
 
 * `client/` follows the engine's folder layout. The staging tool generates `lui_server_browser_lua.inc` beside the two Lua files. Run it again after editing the menus.
 * `engine-reference/` contains the [mixed engine files](engine-files.txt) from that exact commit. Compare them with your own branch. Take the UNC calls and their dependencies, preserving your platform's layout, save format and rendering code. Keep this tree local.

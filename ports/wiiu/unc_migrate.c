@@ -464,7 +464,7 @@ int mig_receive(U32 ip,U32 port,const U8*d,int n,U32 now){
 /* the verdict of the last datagram or command that was refused (the test reads it) */
 int mig_last(void){return (int)mig_status[ST_LAST];}
 
-/* Both rosters send independently. Erik's donor measures its own receive times:
+/* Both rosters send independently. The Windows donor measures its own receive times:
  * the first authenticated packet for the replacement, then held traffic
  * >=700 ms later and <=1500 ms old. Do not try to infer delivery here. */
 static void control_frame(Migration*m,U32 now){

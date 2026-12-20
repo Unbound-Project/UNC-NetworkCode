@@ -77,7 +77,7 @@ int host_server_frame(int controller,int time){
  if(host_enabled())unc_award_host_frame();
  return result;
 }
-/* ERICK NET_DirectXnaddr_NotRetail for server userinfo/configstrings only.
+/* Windows NET_DirectXnaddr_NotRetail for server userinfo/configstrings only.
    A direct peer is routed on its existing game socket; this is the metadata
    the native XNAddrToString consumes, not a new connection or identity. */
 extern int native_netadr_common(const HostAdr*,U8*,U32,void*);

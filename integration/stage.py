@@ -43,15 +43,15 @@ def reference(repo, dest):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--erik", type=Path, help="Local ERICK-fixes Git repository")
+    parser.add_argument("--engine", type=Path, help="Local T6 engine Git repository containing the reference revision")
     args = parser.parse_args()
     out = args.output.resolve()
-    if out.exists() or ROOT in out.parents or (args.erik and args.erik.resolve() in out.parents):
+    if out.exists() or ROOT in out.parents or (args.engine and args.engine.resolve() in out.parents):
         parser.error("Choose a new directory outside both repositories")
     with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
         tree = Path(tmp) / "review"
-        if args.erik:
-            reference(args.erik, tree / "engine-reference")
+        if args.engine:
+            reference(args.engine, tree / "engine-reference")
         for folder in ("client", "ports", "vendor", "project-kennel", "integration", "tests"):
             shutil.copytree(ROOT / folder, tree / folder,
                             ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))

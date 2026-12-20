@@ -1,6 +1,6 @@
 /* F148: earning into the local UNC profile. The matching PC protocol is 0706af4f.
 
-   The Windows build of UNC (Erick's, ERICK-upstream-20261122, WII_U_MATCHMAKING_PROGRESSION_MIGRATION.md) awards
+   The UNC Windows client awards
    rank XP, career totals, wins and the match report with reliable server commands of its own, because a System
    Link match has no stats link between host and player. This file is both ends of those commands on the console,
    word for word the Windows formats, so a Wii U player earns on a Windows host and a Windows player on a Wii U host.
