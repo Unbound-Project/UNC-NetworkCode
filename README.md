@@ -17,7 +17,6 @@
 <p align="center">
   With contributions from the Requiem team<br>
   <a href="https://github.com/HDErick">HDErick</a> &nbsp; · &nbsp;
-  <a href="https://github.com/Voyd282">Voyd282</a> &nbsp; · &nbsp;
   <a href="https://github.com/SoldadoGhost">SoldadoGhost</a> &nbsp; · &nbsp;
   <a href="https://github.com/mestretm">MestreTM</a>
 </p>
