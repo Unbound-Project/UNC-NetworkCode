@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://unc-bo2.fun/"><strong>UNC website</strong></a> &nbsp; / &nbsp;
-  <a href="https://github.com/Unbound-Project/unboundHQ"><strong>Unbound HQ</strong></a> &nbsp; / &nbsp;
+  <a href="https://github.com/tonytrawl/bo2-unbound"><strong>Unbound HQ</strong></a> &nbsp; / &nbsp;
   <a href="https://discord.gg/qvZuWUaZwp"><strong>Unbound Discord</strong></a> &nbsp; / &nbsp;
   <a href="https://buymeacoffee.com/tonytrawl"><strong>Buy me a coffee</strong></a>
 </p>
