@@ -54,7 +54,17 @@ Send the same value in the presence `hello`, browser `list` request and host hea
 > [!IMPORTANT]
 > Before you release, message **tonytrawl (ToeKnee)** on the [Unbound Discord](https://discord.gg/qvZuWUaZwp) with the exact identifier your build sends and the name you want displayed. Tony uses that mapping to show your platform's online players, daily totals and hosted servers on the website and stats pages.
 
-For example, “We're bringing our port to Nintendo Switch. We send `switch` for both clients and hosts. Please list us under Nintendo Switch.”
+**Get featured on the UNC website**
+
+To have your project featured on the [UNC website](https://unc-bo2.fun/), include your project name, website, public Discord invite and GitHub repository in the same message. These links help players find your latest build, setup instructions and support community.
+
+You can copy this message and fill in the details.
+
+> Hey Tony, we'd like to have [project name] featured on the UNC site. Our port runs on [platform name] and sends `[platform ID]` when hosting and joining.
+>
+> - Website: [project URL]
+> - Discord: [public invite link]
+> - GitHub: [repository URL]
 
 **Verify it both ways.** Join a test lobby hosted on another platform, then host one yourself. Check that the player's platform stays the same when they become the host. Compare `players_by_platform`, `servers_by_platform` and `unique_today_by_platform` in the [stats snapshot](ACTIVITY.md#daily-unique-players). A reconnect with the same identity should leave the daily total unchanged.
 
@@ -123,6 +133,7 @@ Follow [the handover guide](MIGRATION.md) for candidate eligibility, checkpoint 
 - [ ] Check that your project page or GitHub README credits UNC and links to both the website and the network repository.
 - [ ] Open the online menus in each supported mode and confirm the UNC label is easy to see.
 - [ ] Confirm the platform ID in client and host traffic. Send the exact ID and display name to tonytrawl on Discord.
+- [ ] To be featured on the UNC site, include your project name, website, public Discord invite and GitHub repository in that message.
 - [ ] Join a waiting lobby and a running match from a second platform. Try a full lobby, an incorrect PIN and missing content. Check counts after each refusal.
 - [ ] Finish two rounds. Keep the same group, vote again and check that only one listing remains.
 - [ ] Record a kill before migration and another afterwards. Compare the scoreboard, report and saved XP after restart. Replay an award and check that XP stays put.
