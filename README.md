@@ -7,9 +7,22 @@
   <a href="https://buymeacoffee.com/tonytrawl"><strong>Buy me a coffee</strong></a>
 </p>
 
-# Unbound Network Crossplay
+<h1 align="center">Unbound Network Crossplay</h1>
 
-UNC connects Black Ops II players on PC, Android, Switch and Wii U. [tonytrawl (ToeKnee)](https://github.com/tonytrawl) develops and maintains the network with contributions from the Requiem team.
+<p align="center">
+  Developed and maintained by<br>
+  <strong><a href="https://github.com/tonytrawl">tonytrawl (ToeKnee)</a></strong>
+</p>
+
+<p align="center">
+  With contributions from the Requiem team<br>
+  <a href="https://github.com/HDErick">HDErick</a> &nbsp; · &nbsp;
+  <a href="https://github.com/Voyd282">Voyd282</a> &nbsp; · &nbsp;
+  <a href="https://github.com/SoldadoGhost">SoldadoGhost</a> &nbsp; · &nbsp;
+  <a href="https://github.com/mestretm">MestreTM</a>
+</p>
+
+UNC connects Black Ops II players on PC, Android, Switch and Wii U.
 
 ## On the network
 
