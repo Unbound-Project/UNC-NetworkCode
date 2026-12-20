@@ -10,6 +10,16 @@ Start with two test profiles and a private directory. Get one player into a lobb
 
 ## Integration rules
 
+**Give UNC credit**
+
+Every project that joins UNC must let players know which network they use, both on the project page and in the game.
+
+On your project page or GitHub README, mention Unbound Network Crossplay by name and link to both the UNC website and our GitHub repository. A short line alongside your online features is enough. Feel free to use this wording.
+
+> Online play uses [Unbound Network Crossplay (UNC)](https://unc-bo2.fun/). You can find the network code and integration guides on [GitHub](https://github.com/Unbound-Project/UNC-NetworkCode).
+
+In game, keep **UNC** clearly visible on the online menus so players can tell which network they're connected to. A heading like **UNC Online** or a label like **Network: UNC** works well, especially if your project offers more than one network.
+
 **Optional UI changes**
 
 The supplied UNC menus can be used as they are. Layout, styling, navigation and input prompts may vary by platform. For example, a handheld can use larger touch targets for the same lobby actions.
@@ -108,6 +118,8 @@ Follow [the handover guide](MIGRATION.md) for candidate eligibility, checkpoint 
 
 ## Before you ship
 
+- [ ] Check that your project page or GitHub README credits UNC and links to both the website and the network repository.
+- [ ] Open the online menus in each supported mode and confirm the UNC label is easy to see.
 - [ ] Confirm the platform ID in client and host traffic. Send the exact ID and display name to tonytrawl on Discord.
 - [ ] Join a waiting lobby and a running match from a second platform. Try a full lobby, an incorrect PIN and missing content. Check counts after each refusal.
 - [ ] Finish two rounds. Keep the same group, vote again and check that only one listing remains.
