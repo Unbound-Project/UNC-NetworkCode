@@ -1,3 +1,7 @@
+<img src="../integration/brand/mark.svg" width="26" align="left" alt="UNC">
+
+[NetworkCode](../README.md) · [Integration rules](../integration/HANDOFF.md#integration-rules) · [Unbound Discord](https://discord.gg/qvZuWUaZwp)
+
 # Contributing to UNC
 
 Start with an issue for anything that changes packets, save files or matchmaking rules. Tell us which builds need to keep working and what players will see.

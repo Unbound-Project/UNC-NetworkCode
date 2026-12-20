@@ -1,0 +1,18 @@
+{
+  stateMap "passthrough"; // TODO
+
+  vertexShader 4.0 "pimp_shader_sw4_2d_globe_48b8ad14.hlsl"
+  {
+  }
+
+  pixelShader 4.0 "pimp_shader_sw4_2d_globe_4ed936b4.hlsl"
+  {
+    Mesh = material.Mesh;
+    DayMap = material.DayMap;
+    HeatmapColor = material.HeatmapColor;
+  }
+
+  vertex.position = code.position;
+  vertex.color[0] = code.color;
+  vertex.texcoord[0] = code.texcoord[0];
+}

@@ -128,6 +128,7 @@ Game/Client/Executable/modules/lui_pc/lui_init.cpp
 Game/Client/Executable/modules/lui_pc/lui_inject_local_match.cpp
 Game/Client/Executable/modules/lui_pc/lui_render.cpp
 Game/Client/Executable/modules/r_init_pc/gfx_api.cpp
+Game/Client/Executable/modules/r_init_pc/r_image_tex.cpp
 Game/Client/Executable/modules/snd_pc/snd_init_client.cpp
 Game/Client/Executable/modules/sv_client_pc/sv_receive_stats_client.cpp
 Game/Client/Modules/DynEntity_client.cpp

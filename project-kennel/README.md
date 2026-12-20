@@ -1,3 +1,7 @@
+<img src="../integration/brand/mark.svg" width="26" align="left" alt="UNC">
+
+[NetworkCode](../README.md) &nbsp; / &nbsp; [Integration](../integration/HANDOFF.md) &nbsp; / &nbsp; [Stats and globe](../integration/ACTIVITY.md) &nbsp; / &nbsp; [Host migration](../integration/MIGRATION.md) &nbsp; / &nbsp; [Mods](../integration/MODS.md) &nbsp; / &nbsp; [Kennel](README.md)
+
 # Project Kennel
 
 Kennel runs as the MP Party mode `k9`. Keep `fs_game` empty. Players should be able to go straight from a regular match into Kennel and back.

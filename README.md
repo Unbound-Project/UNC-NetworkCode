@@ -1,14 +1,43 @@
-# Unbound Network Crossplay (UNC)
+[![Unbound Network Crossplay](integration/brand/unc.svg)](https://unc-bo2.fun/)
 
-Unbound Network Crossplay (UNC) is developed and maintained by [tonytrawl (ToeKnee)](https://github.com/tonytrawl), with contributions from the Requiem team.
+<p align="center">
+  <a href="https://unc-bo2.fun/"><strong>UNC website</strong></a> &nbsp; / &nbsp;
+  <a href="https://github.com/Unbound-Project/unboundHQ"><strong>Unbound HQ</strong></a> &nbsp; / &nbsp;
+  <a href="https://discord.gg/qvZuWUaZwp"><strong>Unbound Discord</strong></a>
+</p>
 
-Building UNC into a T6 port? Start with the [integration guide](integration/HANDOFF.md). It walks through a first join, a full match and a host change. Use a separate test profile and a private index while you bring the port up.
+# Unbound Network Crossplay
 
-**A bad integration can get players or an entire project banned from UNC.** If your build floods the directory, reports the wrong identity or awards progress in a restricted match, take it offline and fix it before reconnecting.
+UNC connects Black Ops II players on PC, Android, Switch and Wii U. [tonytrawl (ToeKnee)](https://github.com/tonytrawl) develops and maintains the network with contributions from the Requiem team.
 
-The Wii U example uses F148 and the M70T menu. You need your own engine checkout, game content and platform tools. The kit includes client source, listen-server code and the inputs for Project Kennel. UNC service credentials stay off the client.
+## On the network
 
-## Where to look
+![Players online](https://img.shields.io/badge/dynamic/json?url=http%3A%2F%2Fconnect.unc-bo2.fun%3A20801%2Fstats.json&query=%24.players&label=Players+online&color=ff7844&labelColor=171919&style=flat-square&cacheSeconds=300)
+![Unique today](https://img.shields.io/badge/dynamic/json?url=http%3A%2F%2Fconnect.unc-bo2.fun%3A20801%2Fstats.json&query=%24.unique_today&label=Unique+today&color=ff7844&labelColor=171919&style=flat-square&cacheSeconds=300)
+![Servers](https://img.shields.io/badge/dynamic/json?url=http%3A%2F%2Fconnect.unc-bo2.fun%3A20801%2Fstats.json&query=%24.servers&label=Servers&color=ff7844&labelColor=171919&style=flat-square&cacheSeconds=300)
+
+Counts are cached and can lag a few minutes. **Unique today** counts each player once since 00:00 UTC, even if they reconnect.
+
+## Bringing a port to UNC?
+
+Design your own menus. Keep the [UNC network dialect and host/client rules](integration/HANDOFF.md#integration-rules) compatible so players on different platforms can play together.
+
+[Set your platform ID](integration/HANDOFF.md#register-your-platform) and send it to **tonytrawl** on the [Unbound Discord](https://discord.gg/qvZuWUaZwp) before release. That's how we label your players and servers correctly on the website and stats pages.
+
+Start with [your first lobby](integration/HANDOFF.md#connect-and-publish-a-lobby). You'll need a T6 engine checkout, game content, your platform's build tools and two test profiles. The kit includes client and listen-server code. The Wii U example pairs F148 with the M70T menu.
+
+| Task | Guide |
+| --- | --- |
+| Show player counts and the spinning globe in MP and Zombies | [Server stats and globe](integration/ACTIVITY.md) |
+| Keep a match going when the host leaves | [Host migration](integration/MIGRATION.md) |
+| Tell guests whether they need a mod before joining | [Modded lobbies](integration/MODS.md) |
+| Add Project Kennel to Party Games | [Kennel setup](project-kennel/README.md) |
+| Save XP, weapons and classes on the device | [Player progress](integration/HANDOFF.md#player-progress) |
+
+> [!WARNING]
+> A faulty integration can get players or an entire project banned from UNC. Test on a private index first. If the client floods the directory, reports the wrong identity or awards XP in restricted matches, take it offline and fix the issue before reconnecting.
+
+## Source guide
 
 | Feature | Files |
 | --- | --- |
@@ -21,7 +50,7 @@ The Wii U example uses F148 and the M70T menu. You need your own engine checkout
 | Voice | [Device and packet code](client/Game/Client/Executable/modules/snd_pc) and [codec](vendor/unc_voice/codec) |
 | Wii U | [Platform source](ports/wiiu) |
 
-## Try it locally
+## Build and test on Windows
 
 Run these commands from the repository root with Python 3, CMake 3.20 or newer and Visual Studio 2022 with C++ installed. Pick a new output folder.
 

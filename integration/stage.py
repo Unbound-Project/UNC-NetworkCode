@@ -52,7 +52,7 @@ def main():
         tree = Path(tmp) / "review"
         if args.engine:
             reference(args.engine, tree / "engine-reference")
-        for folder in ("client", "ports", "vendor", "project-kennel", "integration", "tests"):
+        for folder in (".github", "client", "ports", "vendor", "project-kennel", "integration", "tests"):
             shutil.copytree(ROOT / folder, tree / folder,
                             ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         for name in ("CMakeLists.txt", "README.md"):

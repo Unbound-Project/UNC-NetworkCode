@@ -1,8 +1,48 @@
+<img src="brand/mark.svg" width="26" align="left" alt="UNC">
+
+[NetworkCode](../README.md) &nbsp; / &nbsp; [Integration](HANDOFF.md) &nbsp; / &nbsp; [Stats and globe](ACTIVITY.md) &nbsp; / &nbsp; [Host migration](MIGRATION.md) &nbsp; / &nbsp; [Mods](MODS.md) &nbsp; / &nbsp; [Kennel](../project-kennel/README.md)
+
 # Bringing a port onto UNC
 
 Start with two test profiles and a private directory. Get one player into a lobby with another before you work on progression or migration. Keep your test build off the public list until you can leave, rejoin and finish a round cleanly.
 
 **A faulty client can get a player or an entire project banned from UNC.** Stop testing on the live network if you see duplicate registrations, repeated joins, false player counts or unexpected XP. Save a redacted log and reproduce the problem privately.
+
+## Integration rules
+
+**Make the menus your own.** Use the layouts, colors, fonts, prompts and navigation that fit your platform. You can replace the supplied Lua screens entirely. A touch interface and a controller menu should feel different when that helps the player.
+
+**Keep the UNC network dialect consistent.** A player on another platform should be able to join your build without either side needing a special case.
+
+| Keep compatible | What that means for a port |
+| --- | --- |
+| Directory traffic | Preserve the `T6IX1` prefix, field order, delimiters, cookie exchange and retry timing. Use the same bound socket for discovery and joins. |
+| Game traffic | Send the actual protocol, netfield checksum and supported version. Keep message encodings, byte order, limits and reliable acknowledgements intact. |
+| Host decisions | Enforce capacity, PINs, required content, team rules and XP eligibility on the host. Update the listing as players join, leave or return from a match. |
+| Client behavior | Respect refusals, mod requirements and session rules. Keep earned saves separate from Unlock All. Apply awards once and preserve receipts through migration. |
+| Compatibility changes | Discuss changes to packet meanings or required fields before shipping. Test an older peer and a different platform. Advertise only capabilities the build implements. |
+
+### Register your platform
+
+Use one stable platform ID in your build. The directory accepts **1 to 10 lowercase letters or digits**. Use the existing ID if you're porting another build to a supported platform.
+
+| Platform | Wire ID |
+| --- | --- |
+| Android | `android` |
+| Nintendo Switch | `switch` |
+| Wii U | `wiiu` |
+| PC | `pc` |
+
+In [net_direct_client.cpp](../client/Game/Client/Executable/modules/net_direct_pc/net_direct_client.cpp), set `T6_INDEX_PLATFORM` to a string literal such as `"android"` in the target's build configuration. Check the effective `net_index_platform` at runtime. A shared build can otherwise fall back to `nx`, which doesn't distinguish Android from Switch. A new port should never inherit `pc` by accident.
+
+Send the same value in the presence `hello`, browser `list` request and host heartbeat's `plat` field. Each player reports their own platform. A host reporting a guest in the roster must preserve the guest's actual platform when known. Keep the platform ID separate from the player's personal code and the migration family.
+
+> [!IMPORTANT]
+> Before you release, message **tonytrawl (ToeKnee)** on the [Unbound Discord](https://discord.gg/qvZuWUaZwp) with the exact identifier your build sends and the name you want displayed. Tony uses that mapping to show your platform's online players, daily totals and hosted servers on the website and stats pages.
+
+For example, “We're bringing our port to Nintendo Switch. We send `switch` for both clients and hosts. Please list us under Nintendo Switch.”
+
+**Verify it both ways.** Join a test lobby hosted on another platform, then host one yourself. Check that the player's platform stays the same when they become the host. Compare `players_by_platform`, `servers_by_platform` and `unique_today_by_platform` in the [stats snapshot](ACTIVITY.md#daily-unique-players). A reconnect with the same identity should leave the daily total unchanged.
 
 ## Prepare your source
 
@@ -26,13 +66,15 @@ The C library covers endpoints, voice framing and the migration follower. Supply
 
 ## Connect and publish a lobby
 
-1. Set `net_index` to your private host and UDP port before entering Online. The release default is `connect.unc-bo2.fun:20800`. An empty value disables directory browsing. The website stats API has no role in joining a match.
+1. Set `net_index` to your private host and UDP port before entering Online. The release default is `connect.unc-bo2.fun:20800`. An empty value disables directory browsing.
 2. Keep the same player code across launches. Send the correct platform and mode. Use the bound game socket for registration, NAT traversal and joins. The index interface expects IPs in network order and ports in host order.
 3. Follow [net_direct_client.cpp](../client/Game/Client/Executable/modules/net_direct_pc/net_direct_client.cpp) for packet order and frame timing. Keep source and cookie checks. Stop dispatch after a handler consumes a packet. Drive `NetDirectIndex_ClientFrame` and `NetDirectIndex_PresenceFrame` from the game loop. Preserve retry delays and the direct and relay join paths.
 4. Call `NetDirectIndex_HostFrame` while hosting. Advertise the waiting lobby, update it as the match starts and again on return. Publish the real map, mode, capacity, occupancy, PIN status and content requirements. Withdraw the listing on shutdown. Check the result from a third client.
 5. Publish `uncVer` from [unc_net_version.h](../client/Engine/Include/unc_net_version.h) on each game state, including after takeover. Version 1 is the reference here. Keep the Android r205 exception for a missing version with `uncUnlock`. An explicit mismatch still counts as a mismatch. Never claim compatibility just to pass the check.
 
 ## Menus and matchmaking
+
+These steps describe the supplied menus. If you use your own UI, keep the same network calls and player permissions. See [stats and globe](ACTIVITY.md) and [modded lobby checks](MODS.md).
 
 Register `CoD.T6Index` through [lui_inject_server_browser.cpp](../client/Game/Client/Executable/modules/lui_pc/lui_inject_server_browser.cpp). Connect the LUI events in the reference's `lui_cod_*` files and load both browser scripts in MP and Zombies. Use the cached heatmap for the globe. Keep the stock input prompts and test switching between keyboard and controller while a menu is open.
 
@@ -58,15 +100,11 @@ For achievement popups, wire `unc_achievement_toast.cpp` into the UI and sound l
 
 ## Host migration
 
-Start with a host, a successor and a follower. Compare `sv_client_mp.cpp` for admission, `com_frame_client.cpp` for the frame pump, and `g_save_mp.cpp` and `sv_migration.cpp` for saving and restoring the match.
-
-1. Exchange `uncMigCap` as protocol.family.role. Keep unknown and unsupported peers out of the election. Probe ordinary UNC lobbies as well as matchmaking. A ping reply alone does not qualify a successor.
-2. Bind the roster to admitted identities and endpoints. Invalidate stale plans when membership changes. Keep a validated checkpoint before committing a takeover. Preserve session, seats, scores, award receipts and listing details.
-3. Show the native migration screen during handoff. Restore the match, reconnect the remaining players and register the replacement with UNC. Confirm that the old listing disappears and a new player can join the replacement. Keep the original PIN if one was set.
-4. Test a graceful exit, a crash after commit and a better-ping handoff separately. Relayed players cannot act as direct successors. The [Wii U F148 follower](../ports/wiiu/unc_migrate_game.c) requires a private direct route to a Windows donor. Its offline checkpoint code does not establish Wii U hosting parity.
+Follow [the handover guide](MIGRATION.md) for candidate eligibility, checkpoint recovery, lobby registration and the three-client test. The Wii U F148 example can follow a Windows host over a private direct connection. Treat console hosting and relay recovery as separate work.
 
 ## Before you ship
 
+- [ ] Confirm the platform ID in client and host traffic. Send the exact ID and display name to tonytrawl on Discord.
 - [ ] Join a waiting lobby and a running match from a second platform. Try a full lobby, an incorrect PIN and missing content. Check counts after each refusal.
 - [ ] Finish two rounds. Keep the same group, vote again and check that only one listing remains.
 - [ ] Record a kill before migration and another afterwards. Compare the scoreboard, report and saved XP after restart. Replay an award and check that XP stays put.

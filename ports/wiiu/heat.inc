@@ -1,6 +1,4 @@
-/* User explicitly authorized returning UNC's address-validation cookie to
- * 129.80.133.88:20800 for the shared heatmap on 27 October 2026. This uses the
- * existing indexer endpoint/socket. unc_receive validates the sender first. */
+/* Use the directory socket and cookie. unc_receive checks the sender first. */
 static U8 heat_cells[648];
 static U32 heat_generation,heat_received,heat_sent,heat_tries,heat_lifetime=900000;
 static int heat_valid,heat_waiting,heat_has_sent;
