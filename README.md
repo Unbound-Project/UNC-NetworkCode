@@ -69,6 +69,10 @@ You'll need a T6 engine checkout, game content, your platform's build tools and 
 | Voice | [Device and packet code](client/Game/Client/Executable/modules/snd_pc) and [codec](vendor/unc_voice/codec) |
 | PowerPC (PPC) | [Platform example and porting notes](ports/ppc/README.md) |
 
+### Optional client add-ons
+
+[Achievement popups](optional/achievement-popups/README.md) add a HUD card, medal and sound when a player earns an achievement. UNC works without them. The default staging command leaves them out. Add `--with-achievement-popups` if your port wants them.
+
 ## PowerPC platform example
 
 UNC was originally built for the Wii U. The [PowerPC example](ports/ppc/README.md) uses the network code from the Wii U RPL. Much of it should translate well to other seventh-generation PowerPC consoles. The guide points out which parts you can reuse and where you'll need to connect the code to your own engine.

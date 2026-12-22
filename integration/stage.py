@@ -44,6 +44,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--engine", type=Path, help="Local T6 engine Git repository containing the reference revision")
+    parser.add_argument("--with-achievement-popups", action="store_true",
+                        help="Add the optional client HUD popup, medal and sound files")
     args = parser.parse_args()
     out = args.output.resolve()
     if out.exists() or ROOT in out.parents or (args.engine and args.engine.resolve() in out.parents):
@@ -57,6 +59,14 @@ def main():
                             ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         for name in ("CMakeLists.txt", "README.md", "LICENSE", "THIRD_PARTY.md"):
             shutil.copyfile(ROOT / name, tree / name)
+        addon = Path("optional/achievement-popups")
+        (tree / addon).mkdir(parents=True)
+        shutil.copyfile(ROOT / addon / "README.md", tree / addon / "README.md")
+        if args.with_achievement_popups:
+            source = ROOT / addon / "client"
+            if not source.is_dir():
+                parser.error("Run --with-achievement-popups from the full UNC-NetworkCode checkout")
+            shutil.copytree(source, tree / "client", dirs_exist_ok=True)
         subprocess.run([sys.executable, "-I", str(tree / "client/tools/lui/server_browser/embed_lua.py")],
                        check=True)
         if not (tree / "client" / BROWSER / "lui_server_browser_lua.inc").stat().st_size:

@@ -126,7 +126,9 @@ Mount the local profile before LUI asks for stats. Windows uses `%LOCALAPPDATA%\
 | `lui_cod_functions_lobby_players_mp.cpp`, `cl_rank.cpp`, `cg_draw_names.cpp` | Feed the lobby, scoreboard, Barracks and after-action report from the same rank and match totals. Capture results before tearing down the session. |
 | `script_gscr_player.cpp`, `zm_bank_store_notretail.cpp`, `unc_leaderboards/` | Save Zombies counters, quest and Navcard progress locally. Check the leaderboard views after a restart. These files do not provide a global ranking service. |
 
-For achievement popups, wire `unc_achievement_toast.cpp` into the UI and sound lifecycle. Use [the medal](../client/tools/unc/unc_medal) and [popup sound](../client/tools/unc/unc_sound). The PC loader looks for the zone under `custom` and its bank under `sound`. Rebuild assets for other platforms.
+### Optional add-on for achievement popups
+
+Skip the [HUD popup, medal and chime](../optional/achievement-popups/README.md) unless your port wants them. They are off by default in the staged client. Players can still earn achievements and claim tokens without the popup. Hosts and guests can make this choice independently.
 
 ## Host migration
 
