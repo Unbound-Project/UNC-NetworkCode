@@ -13,7 +13,7 @@ Start with the directory client and a single lobby. That gives you a working con
 
 ## Where to start
 
-For player names and lobby titles, see the [PPC console atlas](platform-icons/README.md). It uses the same [platform IDs and artwork](../../integration/platform-icons/README.md) as the other ports. The DDS and cell coordinates are shared across console renderers. The GX2M build targets Wii U.
+Keep platform identification in every build. Icons are required for release and may be deferred in early builds and betas. For player names and lobby titles, see the [PPC console atlas](platform-icons/README.md). It uses the same [platform IDs and artwork](../../integration/platform-icons/README.md) as the other ports. The DDS and cell coordinates are shared across console renderers. The GX2M build targets Wii U.
 
 | Bring up | Read first | What to check on your platform |
 | --- | --- | --- |
@@ -34,6 +34,8 @@ For player names and lobby titles, see the [PPC console atlas](platform-icons/RE
 **Use your platform's identity.** This example sends `wiiu`. Use your own platform ID in the guest list request in [unc.c](unc.c) and the host heartbeat in [host_index.c](host_index.c). Send that same ID in any presence messages. Follow [platform registration](../../integration/HANDOFF.md#register-your-platform) and send tonytrawl your ID on Discord so the player and server counts are labeled correctly. To be featured on the UNC site, include your project name, website, public Discord invite and GitHub repository.
 
 **Advertise only tested migration support.** The [connect handler](codec.c) sends `2.2.2` when eligible. It can vote and follow a Windows host on a private direct connection. Sharing a CPU family does not guarantee that two games can restore the same checkpoint. Leave the capability out until your adapter works. [unc_checkpoint.c](unc_checkpoint.c) is an offline experiment and is not wired into the Wii U follower.
+
+The [staging options](../../optional/README.md) add the achievement carousel and local Zombies leaderboard independently. The native map selector and heatmap receiver work without the T6 globe graphics.
 
 ## Check a port
 

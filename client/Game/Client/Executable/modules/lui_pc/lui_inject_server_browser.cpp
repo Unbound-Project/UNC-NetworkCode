@@ -38,7 +38,8 @@
 
 #if BO2_NOT_RETAIL && !defined(HKS_STANDALONE) // NOT RETAIL: this whole file -- the SERVER BROWSER button and screen
 
-extern "C" void UNC_UploadHeatmapImage(GfxImage *, const unsigned char *);
+// UNC example: globe/enable.inc
+// UNC example: kennel/content.inc
 
 extern "C" void HKS_RegisterBuiltinLuaFile_NotRetail(const char *name, const char *source);   // hks_lib_package.cpp
 extern "C" int NetDirect_Ui_BrowserStatus(int *busy, char *error, int errorSize);           // net_direct_client.cpp
@@ -568,21 +569,10 @@ extern "C" int UNC_ProfileCacLock_NotRetail(void);
 extern "C" int UNC_ClassEditorLock_NotRetail(void);
 extern "C" int UNC_ScorestreaksLock_NotRetail(void);
 
-extern "C" const char *UNC_GetAchievement(int index, bool *earned);
+// UNC example: achievements/declare.inc
 extern "C" bool UNC_ProfileZombieProgress(int *rank, int *kills, int *revives);
 
-static int LUI_ServerBrowser_Achievement(lua_State *L)
-{
-    if (hks_gettop(L) != 1 || hks_lua_type(L, 1) != HKS_TNUMBER) return 0;
-    double index = hks_tonumber_obj(L, hks_index2adr(L, 1));
-    if (!(index >= 1 && index <= ACH_COUNT) || index != (int)index) return 0;
-    bool earned = false;
-    const char *name = UNC_GetAchievement((int)index - 1, &earned);
-    if (!name) return 0;
-    hks_pushstring(L, name);
-    hks_pushboolean(L, earned);
-    return 2;
-}
+// UNC example: achievements/read.inc
 
 static int LUI_ServerBrowser_ZombieProgress(lua_State *L)
 {
@@ -594,31 +584,12 @@ static int LUI_ServerBrowser_ZombieProgress(lua_State *L)
     return 3;
 }
 
-// NOT RETAIL (2026-12-12): unlock tokens das conquistas e as leaderboards locais.
-extern "C" int UNC_ClaimAchievementTokens(int index, int tokens);
-extern "C" int UNC_AchievementTokenMarkerRead_NotRetail(int index);
+// UNC example: achievements/tokens.inc
 extern "C" int UNC_UnlockTokensTotal(void);
 extern "C" int UNC_UnlockItemPrice_NotRetail(int item);
-extern "C" int UNC_LeaderboardFileRead_NotRetail(const char *mode, char *out, int size);
-extern "C" int UNC_LeaderboardFileWrite_NotRetail(const char *mode, const char *text);
+// UNC example: leaderboards/declare.inc
 
-// T6Index.ClaimTokens(index, tokens) -> 1 claimed, 0 already claimed/unavailable, -1 no profile.
-static int LUI_ServerBrowser_ClaimTokens(lua_State *L)
-{
-    if (hks_gettop(L) != 2 || hks_lua_type(L, 1) != HKS_TNUMBER || hks_lua_type(L, 2) != HKS_TNUMBER) return 0;
-    const int index = (int)hks_tonumber_obj(L, hks_index2adr(L, 1));
-    const int tokens = (int)hks_tonumber_obj(L, hks_index2adr(L, 2));
-    hks_pushnumber(L, (float)UNC_ClaimAchievementTokens(index, tokens));
-    return 1;
-}
-
-// T6Index.TokensClaimed(index) -> true when this achievement was already redeemed.
-static int LUI_ServerBrowser_TokensClaimed(lua_State *L)
-{
-    if (hks_gettop(L) != 1 || hks_lua_type(L, 1) != HKS_TNUMBER) return 0;
-    hks_pushboolean(L, UNC_AchievementTokenMarkerRead_NotRetail((int)hks_tonumber_obj(L, hks_index2adr(L, 1))) != 0);
-    return 1;
-}
+// UNC example: achievements/redeem.inc
 
 // T6Index.UnlockTokens() -> the unlock tokens in the earned profile (-1 when it does not open).
 static int LUI_ServerBrowser_UnlockTokens(lua_State *L)
@@ -638,28 +609,7 @@ static int LUI_ServerBrowser_ItemPrice(lua_State *L)
     return 1;
 }
 
-// T6Index.LeaderboardLoad("mp" | "zm") -> the saved leaderboard text ("" when none).
-static int LUI_ServerBrowser_LeaderboardLoad(lua_State *L)
-{
-    static char text[64 * 1024];
-    const char *mode = "mp";
-    if (hks_gettop(L) >= 1 && hks_lua_type(L, 1) == HKS_TSTRING)
-        mode = hks_tolstring(L, hks_index2adr(L, 1), (size_t *)0);
-    text[0] = '\0';
-    UNC_LeaderboardFileRead_NotRetail(mode, text, (int)sizeof(text));
-    hks_pushstring(L, text);
-    return 1;
-}
-
-// T6Index.LeaderboardSave("mp" | "zm", text) -> true when the file was written.
-static int LUI_ServerBrowser_LeaderboardSave(lua_State *L)
-{
-    if (hks_gettop(L) != 2 || hks_lua_type(L, 1) != HKS_TSTRING || hks_lua_type(L, 2) != HKS_TSTRING) return 0;
-    const char *mode = hks_tolstring(L, hks_index2adr(L, 1), (size_t *)0);
-    const char *text = hks_tolstring(L, hks_index2adr(L, 2), (size_t *)0);
-    hks_pushboolean(L, UNC_LeaderboardFileWrite_NotRetail(mode, text) != 0);
-    return 1;
-}
+// UNC example: leaderboards/bindings.inc
 
 static int LUI_ServerBrowser_Progress(lua_State *L)
 {
@@ -759,40 +709,7 @@ extern void JF_DiagWriteString(const char *text);
 extern "C" void LUI_CoD_MPSeam_EmblemCatalogSet(void);
 #endif
 
-#ifndef T6_NX
-// NOT RETAIL (diagnostic, 2026-12-02): where the emblem set should come from. The loader never ran
-// for the zones this client loads (no "[emblem] Load_EmblemSetPtr" line in the log), so ask the DB
-// for the asset by name. DB_FindXAssetEntry is the safe lookup: DB_FindXAssetHeader would try to
-// create a default entry and Com_Error(ERR_DROP) because the only default candidate is this same
-// missing name. Runs on the main thread, once per Barracks open, after common_mp is in.
-static void EmblemSet_DiagLookup(void)
-{
-    XAssetEntry *entry = DB_FindXAssetEntry(ASSET_TYPE_EMBLEMSET, (char *)"emblemset");
-    if (entry == (XAssetEntry *)0) {
-        Com_Printf(0, "[emblem] db: nenhum asset 'emblemset' nas zonas carregadas (s_emblemSet %s)\n",
-                   s_emblemSet != (EmblemSet *)0 ? "set" : "NULL");
-        // NOT RETAIL (2026-12-02): the asset is not in these game files (OpenAssetTools lists every
-        // MP fastfile with no EMBLEM_SET), so the CALLING CARDS screen would stay empty forever.
-        // Publish the set rebuilt from mp/emblemsOrBackings.csv instead
-        // (lui_cod_mp_seam_client.cpp).
-        LUI_CoD_MPSeam_EmblemCatalogSet();
-        return;
-    }
-    {
-        EmblemSet *set = (EmblemSet *)entry->asset.header.emblemSet;
-        Com_Printf(0, "[emblem] db: 'emblemset' zona %d, icons %d, backgrounds %d, s_emblemSet %s\n",
-                   (int)entry->zoneIndex,
-                   set != (EmblemSet *)0 ? set->iconCount : -1,
-                   set != (EmblemSet *)0 ? set->backgroundCount : -1,
-                   s_emblemSet != (EmblemSet *)0 ? "set" : "NULL");
-        if (s_emblemSet == (EmblemSet *)0 && set != (EmblemSet *)0) {
-            s_emblemSet = set;
-            Com_Printf(0, "[emblem] s_emblemSet <- asset 'emblemset' (icons %d backgrounds %d)\n",
-                       set->iconCount, set->backgroundCount);
-        }
-    }
-}
-#endif
+// UNC example: player-cards/lookup.inc
 
 // T6Index.Log(message): to the console.
 static int LUI_ServerBrowser_Log(lua_State *L)
@@ -809,11 +726,7 @@ static int LUI_ServerBrowser_Log(lua_State *L)
         (strncmp((char *)message, (char *)"BARRACKS:", 9) == 0 || strncmp((char *)message, (char *)"AAR:", 4) == 0)) {
         JF_DiagWriteString(message);
     }
-    // NOT RETAIL (diagnostic, 2026-12-02): the Barracks is open, so every frontend zone (common_mp
-    // included) is in the DB. Answers whether "emblemset" exists at all and publishes it if it does.
-    if (message != (const char *)0 && strcmp((uchar *)message, (uchar *)"BARRACKS: open -> opened") == 0) {
-        EmblemSet_DiagLookup();
-    }
+// UNC example: player-cards/diagnostic.inc
 #endif
 #ifdef T6_NX
     // The browser and Find Match decisions, in the log of every build. Capped: these are rare events.
@@ -826,75 +739,19 @@ static int LUI_ServerBrowser_Log(lua_State *L)
     return 0;
 }
 
-extern "C" void UNC_UploadHeatmapImage(GfxImage *image,const unsigned char *pixels);
-static GfxImage s_uncPopulationImage;
-
-// Renderer/UI teardown invalidates the GPU object while retaining the network's CPU snapshot.
-extern "C" void LUI_ReleaseUNCHeatmap(void)
-{
-    if (!s_uncPopulationImage.texture.basemap) return;
-    R_SyncRenderThread();
-    if (rgp.heatMapImage==&s_uncPopulationImage) rgp.heatMapImage=0;
-    Image_Release(&s_uncPopulationImage);
-    memset((uchar *)&s_uncPopulationImage,0,sizeof(s_uncPopulationImage));
-}
-
-static void LUI_RasterizeUNCHeatmap(const unsigned char *cells,unsigned char *pixels)
-{
-    memset(pixels, 0, 1024*1024*4);
-    const float radius = 2.0f; // angular radius in degrees
-    for (int row=0; row<18; ++row) for (int col=0; col<36; ++col) {
-        const unsigned char strength = cells[row*36+col];
-        if (!strength) continue;
-        const float latitude = -85.0f+row*10.0f;
-        const float scale = sinf((90.0f-latitude)*0.01745329252f);
-        const float cx = (col+0.5f)*1024.0f/36.0f;
-        const float cy = (17.5f-row)*1024.0f/18.0f;
-        const int rx = (int)(radius*1024.0f/(360.0f*scale))+1;
-        const int ry = (int)(radius*1024.0f/180.0f)+1;
-        for (int y=(int)cy-ry; y<=(int)cy+ry; ++y) {
-            if (y<0 || y>=1024) continue;
-            for (int x=(int)cx-rx; x<=(int)cx+rx; ++x) {
-                const float dx=(x+0.5f-cx)*360.0f/1024.0f*scale/radius;
-                const float dy=(y+0.5f-cy)*180.0f/1024.0f/radius;
-                const float distance=dx*dx+dy*dy;
-                if (distance>=1.0f) continue;
-                // Bright center, smooth glow fading to transparent.
-                const float fade=1.0f-distance;
-                const unsigned char value=(unsigned char)(strength*fade*fade);
-                const int p=(y*1024+((x+1024)%1024))*4;
-                if (value>pixels[p])
-                    pixels[p]=pixels[p+1]=pixels[p+2]=pixels[p+3]=value;
-            }
-        }
-    }
-}
+#ifdef UNC_GLOBE_PANEL
+// UNC example: globe/render.inc
+#else
+extern "C" void LUI_ReleaseUNCHeatmap(void) {}
+#endif
 
 // T6Index.Heatmap(image) -> freshness, located, age, material/texture readiness.
 static int LUI_ServerBrowser_Heatmap(lua_State *L)
 {
-    static unsigned char previous[648];
-    static unsigned char pixels[1024*1024*4];
     unsigned char cells[648];unsigned int generation;int located,age;
     const int status=NetDirectIndex_Heatmap(cells,&generation,&located,&age);
     bool ready=false;
-    LUIElement *element=LUI_ToElement(L,1);
-    if (element) {
-        Material *base=Material_Register_FastFile((char *)"unc_population_globe",7,true,-1);
-        if (base && base->info.name && I_strcmp(base->info.name,(char *)"unc_population_globe")==0) {
-            bool changed=!s_uncPopulationImage.texture.basemap;
-            for (int i=0;i<648;++i) if (previous[i]!=cells[i]) changed=true;
-            if (changed) {
-                LUI_RasterizeUNCHeatmap(cells,pixels);
-                UNC_UploadHeatmapImage(&s_uncPopulationImage,pixels);
-                if (s_uncPopulationImage.texture.basemap) memcpy(previous,cells,648);
-            }
-            if (s_uncPopulationImage.texture.basemap) {
-                rgp.heatMapImage=&s_uncPopulationImage;
-                element->material=base;ready=true;
-            }
-        }
-    }
+// UNC example: globe/draw.inc
     hks_pushnumber(L,(float)status);hks_pushnumber(L,(float)located);hks_pushnumber(L,(float)age);
     hks_pushboolean(L,ready);
     return 4;
@@ -935,6 +792,7 @@ extern "C" void LUI_InjectServerBrowser_Install(lua_State *L)
     }
     hks_createtable(L, 0, 25);
     table = hks_gettop(L);
+// UNC example: kennel/register.inc
     LUI_ServerBrowser_SetFunction(L,table,"Heatmap",LUI_ServerBrowser_Heatmap,"(T6Index.Heatmap NOT RETAIL)");
     LUI_ServerBrowser_SetFunction(L, table, "Status", LUI_ServerBrowser_Status, "(T6Index.Status NOT RETAIL)");
     LUI_ServerBrowser_SetFunction(L, table, "Playlist", LUI_ServerBrowser_Playlist, "(T6Index.Playlist NOT RETAIL)");
@@ -954,14 +812,12 @@ extern "C" void LUI_InjectServerBrowser_Install(lua_State *L)
     LUI_ServerBrowser_SetFunction(L, table, "Rejoin", LUI_ServerBrowser_Rejoin, "(T6Index.Rejoin NOT RETAIL)");
     LUI_ServerBrowser_SetFunction(L, table, "MatchmakingRestart", LUI_ServerBrowser_MatchmakingRestart, "(T6Index.MatchmakingRestart NOT RETAIL)");
 #if defined(_WIN32) && !defined(T6_NX)
-    LUI_ServerBrowser_SetFunction(L, table, "Achievement", LUI_ServerBrowser_Achievement, "(T6Index.Achievement NOT RETAIL)");
+// UNC example: achievements/register.inc
     LUI_ServerBrowser_SetFunction(L, table, "ZombieProgress", LUI_ServerBrowser_ZombieProgress, "(T6Index.ZombieProgress NOT RETAIL)");
-    LUI_ServerBrowser_SetFunction(L, table, "ClaimTokens", LUI_ServerBrowser_ClaimTokens, "(T6Index.ClaimTokens NOT RETAIL)");
-    LUI_ServerBrowser_SetFunction(L, table, "TokensClaimed", LUI_ServerBrowser_TokensClaimed, "(T6Index.TokensClaimed NOT RETAIL)");
+// UNC example: achievements/actions.inc
     LUI_ServerBrowser_SetFunction(L, table, "UnlockTokens", LUI_ServerBrowser_UnlockTokens, "(T6Index.UnlockTokens NOT RETAIL)");
     LUI_ServerBrowser_SetFunction(L, table, "ItemPrice", LUI_ServerBrowser_ItemPrice, "(T6Index.ItemPrice NOT RETAIL)");
-    LUI_ServerBrowser_SetFunction(L, table, "LeaderboardLoad", LUI_ServerBrowser_LeaderboardLoad, "(T6Index.LeaderboardLoad NOT RETAIL)");
-    LUI_ServerBrowser_SetFunction(L, table, "LeaderboardSave", LUI_ServerBrowser_LeaderboardSave, "(T6Index.LeaderboardSave NOT RETAIL)");
+// UNC example: leaderboards/register.inc
 #if defined(_WIN32) && !defined(T6_NX) && !defined(__ANDROID__)
     LUI_ServerBrowser_SetFunction(L, table, "Motd", unc_motd::binding, "(T6Index.Motd)");
 #endif

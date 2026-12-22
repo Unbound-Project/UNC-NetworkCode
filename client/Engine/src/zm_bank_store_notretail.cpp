@@ -1,51 +1,12 @@
-// ============================================================================
-// NOT RETAIL: the Zombies bank and weapon locker, saved on each player's own PC.
-//
-// Retail keeps both in the player's stats, on Demonware:
-//   PlayerStatsByMap.<map>.depositBox
-//   PlayerStatsByMap.<map>.weaponLocker.{name,lh_clip,clip,stock,alt_clip,alt_stock}
-// and _zm_banking.gsc / _zm_weapon_locker.gsc only touch them when
-// sessionmodeisonlinegame() is true: offline the balance starts at 0 on connect
-// and the locker lives on the player entity, so both are gone after the match.
-//
-// Every lobby here is peer to peer (SOLO, system link, UNC), so a bank kept by the
-// host would be lost with the host. While Zombies runs offline:
-//
-//   <install>\players\zm_bank_locker.txt belongs to the player: one "<xuid> <map>
-//   <field> <value>" per line, for every mod and every lobby.
-//
-//   Connecting: the file travels in the unused tail of the stats the client
-//   already sends (LiveStats_CompressStats -> ZmBankStore_AppendToStats), and the
-//   server takes it out when the stats are complete (ZmBankStore_ReceivedStats).
-//
-//   Playing: the two scripts' online check answers true and their stat paths are
-//   served from the server's table (GScr_GetDStat, GScr_SetDStat). A change goes
-//   back to its owner as server command 'Q', and the client saves it. A client
-//   without this code only prints "Unknown client game command".
-//
-// Permaperks (persistent upgrades, _zm_pers_upgrades*.gsc) the same way, since 2026-11-19: their progress is
-// PlayerStatsList.pers_<name>.StatValue, read with getdstat and changed with addplayerstat /
-// addplayerstatwithgametype (incpersstat). Offline getdstat answers 0 for every stat (System Link) and
-// addplayerstat writes nothing (LiveStats_ShouldSetStats), so no permaperk could be earned or kept. Those
-// stats are kept in the same table, map "_pers" ("<xuid> _pers pers_jugg 3"), but saved to their own file,
-// <install>\players\zm_permaperks.txt; they travel to the host with the bank's lines.
-//
-// Since 2026-11-20 this applies to every Zombies session, UNC included: without Demonware a UNC lobby's
-// "online" session has no real stats either (ZmBankStore_Active). Other stats and other scripts' online
-// checks behave as before.
-//
-// Since 2026-12-16 the navcard and sidequest stats (_zm.gsc/_zm_utility.gsc and the Die Rise/Buried
-// sidequest scripts) are kept the same way: PlayerStatsList.<name>.StatValue for navcard_held_*,
-// navcard_applied_* and sq_* (getdstat/setdstat/adddstat). They are the progress of the navcards and
-// easter eggs across maps, so offline they were always 0 and the card never appeared on the next map.
-// They live in map "_sq", file <install>\players\zm_sidequests.txt.
-// ============================================================================
+// Zombies profile storage for persistent perks, Navcards and sidequests.
+// Keep the existing ZmBankStore entry points and ZMBK stats envelope so
+// older engine call sites and peers can still exchange these two groups.
 
 #ifndef BO2_NOT_RETAIL
 #define BO2_NOT_RETAIL 1   // same default as Game/Client/Executable/include/client_not_retail.h
 #endif
 
-#define ZMBANK_RELATIVE_FILE "players\\zm_bank_locker.txt"
+
 #define ZMBANK_PERS_RELATIVE_FILE "players\\zm_permaperks.txt"   // the "_pers" lines (permaperks)
 #define ZMBANK_SQ_RELATIVE_FILE "players\\zm_sidequests.txt"     // the "_sq" lines (navcards/sidequests)
 #define ZMBANK_MAX_ENTRIES 512
@@ -81,9 +42,6 @@ struct ZmBankServerEntry {
 static ZmBankServerEntry s_zmBankServer[ZMBANK_MAX_ENTRIES];
 static int s_zmBankServerCount;
 
-static uchar *s_zmBankScriptStart[2];
-static int s_zmBankScriptLen[2];
-static bool s_zmBankScriptReported[2];
 
 extern void (__cdecl *g_mtDiagSink_NotRetail)(const char *line);   // cscr_memorytree.cpp
 
@@ -96,11 +54,7 @@ static void ZmBankStore_ServerLog(const char *line)
     }
 }
 
-// Every Zombies session (the user, 2026-11-20: "UNC is not truly online"). This build has no Demonware, so
-// a UNC lobby's online session (sSessionModeState 4) has no real stats either: getdstat read the stats
-// buffer the client sends, which nothing fills (every permaperk was active from the first spawn; the bank
-// and locker read the same buffer). The bank, locker and permaperks are served from this table in SOLO,
-// System Link and UNC alike; the file travels in the stats tail (ZmBankStore_AppendToStats).
+
 static bool ZmBankStore_Active(void)
 {
     return (sSessionModeState & 0x10) != 0;
@@ -151,6 +105,7 @@ static bool ZmBankStore_ParseLine(char *line, ZmBankEntry *out)
     }
     *p = '\0';
     value = p + 1;
+    if (I_stricmp(map, (char *)"_pers") && I_stricmp(map, (char *)"_sq")) return false;
     out->xuid = xuid;
     I_strncpyz(out->map, map, ZMBANK_MAP_LEN);
     I_strncpyz(out->field, field, ZMBANK_FIELD_LEN);
@@ -162,8 +117,7 @@ static bool ZmBankStore_ParseLine(char *line, ZmBankEntry *out)
 // The client: this PC's file
 // ---------------------------------------------------------------------------
 
-// "_pers" lines (permaperks) and "_sq" lines (navcards/sidequests) go to their own files, the rest
-// (bank, locker) to the bank's.
+
 static bool ZmBankStore_IsPersEntry(const ZmBankEntry *entry)
 {
     return I_stricmp((char *)entry->map, (char *)"_pers") == 0;
@@ -187,7 +141,7 @@ static void ZmBankStore_ClientLoadFile(const char *relative)
     _snprintf(path, sizeof(path) - 1, "%s\\%s", Sys_DefaultInstallPath(), relative);
     file = CreateFileA((LPCSTR__alt1)path, 0x80000000u, 1, (LPSECURITY_ATTRIBUTES__alt1)0x0, 3, 0, (HANDLE)0x0);
     if (file == (HANDLE)-1) {
-        Com_Printf(0, "[zm bank] no %s yet\n", path);
+        Com_Printf(0, "[zm profile] no %s yet\n", path);
         return;
     }
     size = GetFileSize(file, (LPDWORD__alt1)0x0);
@@ -213,7 +167,7 @@ static void ZmBankStore_ClientLoadFile(const char *relative)
         }
         line = next == '\0' ? end : end + 1;
     }
-    Com_Printf(0, "[zm bank] %d saved value(s) from %s\n", s_zmBankClientCount - before, path);
+    Com_Printf(0, "[zm profile] %d saved value(s) from %s\n", s_zmBankClientCount - before, path);
 }
 
 static void ZmBankStore_ClientLoad(void)
@@ -223,12 +177,12 @@ static void ZmBankStore_ClientLoad(void)
     }
     s_zmBankClientLoaded = true;
     s_zmBankClientCount = 0;
-    ZmBankStore_ClientLoadFile(ZMBANK_RELATIVE_FILE);
+
     ZmBankStore_ClientLoadFile(ZMBANK_PERS_RELATIVE_FILE);
     ZmBankStore_ClientLoadFile(ZMBANK_SQ_RELATIVE_FILE);
 }
 
-// The table as lines (which: 0 all, 1 the bank's file, 2 the permaperks' file, 3 the sidequests' file).
+// Serialize both groups for the network (0) or one for disk (2 or 3).
 // The last line that doesn't fit `capacity` is left out.
 static int ZmBankStore_ClientText(char *text, int capacity, int which)
 {
@@ -240,7 +194,7 @@ static int ZmBankStore_ClientText(char *text, int capacity, int which)
         int room = capacity - length;
         const bool isPers = ZmBankStore_IsPersEntry(entry);
         const bool isSq = ZmBankStore_IsSqEntry(entry);
-        if ((which == 1 && (isPers || isSq)) || (which == 2 && !isPers) || (which == 3 && !isSq)) {
+        if ((which == 2 && !isPers) || (which == 3 && !isSq)) {
             continue;
         }
         int written = _snprintf(text + length, room > 0 ? room - 1 : 0, "%llx %s %s %s\n",
@@ -266,24 +220,23 @@ static void ZmBankStore_ClientSaveFile(const char *relative, int which)
     _snprintf(path, sizeof(path) - 1, "%s\\%s", Sys_DefaultInstallPath(), relative);
     file = CreateFileA((LPCSTR__alt1)path, 0x40000000u, 0, (LPSECURITY_ATTRIBUTES__alt1)0x0, 2, 0x80, (HANDLE)0x0);
     if (file == (HANDLE)-1) {
-        Com_PrintError(0, "[zm bank] could not write %s\n", path);
+        Com_PrintError(0, "[zm profile] could not write %s\n", path);
         return;
     }
     if (!WriteFile(file, s_zmBankText, (DWORD)length, (LPDWORD__alt1)&wrote, (LPOVERLAPPED__alt1)0x0) || wrote != (DWORD)length) {
-        Com_PrintError(0, "[zm bank] could not write all of %s\n", path);
+        Com_PrintError(0, "[zm profile] could not write all of %s\n", path);
     }
     CloseHandle(file);
 }
 
-// The three files: the bank and locker, the permaperks and the sidequests (a "_pers"/"_sq" line an
-// older build wrote into the bank's file moves to its own file here).
+
 static void ZmBankStore_ClientSave(void)
 {
     bool anyPers = false;
     bool anySq = false;
     int i;
 
-    ZmBankStore_ClientSaveFile(ZMBANK_RELATIVE_FILE, 1);
+
     for (i = 0; i < s_zmBankClientCount; ++i) {
         anyPers = anyPers || ZmBankStore_IsPersEntry(&s_zmBankClient[i]);
         anySq = anySq || ZmBankStore_IsSqEntry(&s_zmBankClient[i]);
@@ -297,8 +250,7 @@ static void ZmBankStore_ClientSave(void)
 }
 
 #ifdef T6_NX
-// The Switch writes the file 10 s after the last change: every SD-card write stutters, and the
-// bank takes deposits back to back. Leaving the match writes it at once (ZmBankStore_ClientFrame).
+// Coalesce SD card writes. Flush pending changes when leaving the match.
 #define ZMBANK_SAVE_DELAY_MS 10000
 static bool s_zmBankDirty;
 static DWORD s_zmBankChangedAt;
@@ -371,17 +323,17 @@ void __cdecl ZmBankStore_ClientApply(char *line)
             if (strcmp((uchar *)entry->value, (uchar *)change.value) == 0) {
                 return;
             }
-            Com_Printf(0, "[zm bank] %s %s: '%s' -> '%s'\n", change.map, change.field, entry->value, change.value);
+            Com_Printf(0, "[zm profile] %s %s: '%s' -> '%s'\n", change.map, change.field, entry->value, change.value);
             *entry = change;
             ZmBankStore_ClientChanged();
             return;
         }
     }
     if (s_zmBankClientCount >= ZMBANK_MAX_ENTRIES) {
-        Com_PrintError(0, "[zm bank] %s is full: %s not saved\n", ZMBANK_RELATIVE_FILE, change.field);
+        Com_PrintError(0, "[zm profile] %s is full: %s not saved\n", change.map, change.field);
         return;
     }
-    Com_Printf(0, "[zm bank] %s %s: new '%s'\n", change.map, change.field, change.value);
+    Com_Printf(0, "[zm profile] %s %s: new '%s'\n", change.map, change.field, change.value);
     s_zmBankClient[s_zmBankClientCount++] = change;
     ZmBankStore_ClientChanged();
 }
@@ -429,45 +381,9 @@ void __cdecl ZmBankStore_ReceivedStats(int clientNum, uchar *stats)
         line = next == '\0' ? end : end + 1;
     }
     memset(stats + ZMBANK_BLOB_OFFSET, 0, ZMBANK_STATS_SIZE - ZMBANK_BLOB_OFFSET);
-    ZmBankStore_ServerLog(va((char *)"[zm bank] client %d brought %d saved value(s)\n", clientNum, taken));
+    ZmBankStore_ServerLog(va((char *)"[zm profile] client %d brought %d saved value(s)\n", clientNum, taken));
 }
 
-// The script's own path of the two: PlayerStatsByMap, <map>, depositBox or
-// PlayerStatsByMap, <map>, weaponLocker, <field>. Anything else stays retail's.
-static bool ZmBankStore_ParsePath(uint count, char **map, char **field)
-{
-    static const char *const s_lockerFields[] = {"name", "lh_clip", "clip", "stock", "alt_clip", "alt_stock"};
-    uint i;
-    char *group;
-
-    if (count != 3 && count != 4) {
-        return false;
-    }
-    for (i = 0; i < count; ++i) {
-        if (Scr_GetType(SCRIPTINSTANCE_SERVER, i) != 2) {
-            return false;
-        }
-    }
-    if (I_stricmp(Scr_GetString(SCRIPTINSTANCE_SERVER, 0), (char *)"PlayerStatsByMap") != 0) {
-        return false;
-    }
-    *map = Scr_GetString(SCRIPTINSTANCE_SERVER, 1);
-    group = Scr_GetString(SCRIPTINSTANCE_SERVER, 2);
-    if (count == 3) {
-        *field = (char *)"depositBox";
-        return I_stricmp(group, *field) == 0;
-    }
-    if (I_stricmp(group, (char *)"weaponLocker") != 0) {
-        return false;
-    }
-    *field = Scr_GetString(SCRIPTINSTANCE_SERVER, 3);
-    for (i = 0; i < sizeof(s_lockerFields) / sizeof(s_lockerFields[0]); ++i) {
-        if (I_stricmp(*field, (char *)s_lockerFields[i]) == 0) {
-            return true;
-        }
-    }
-    return false;
-}
 
 static ZmBankEntry *ZmBankStore_ServerFind(int clientNum, ulong64 xuid, const char *map, const char *field)
 {
@@ -552,8 +468,8 @@ static void ZmBankStore_NotePers(void)
 {
     if (!s_zmBankPersReported) {
         s_zmBankPersReported = true;
-        ZmBankStore_ServerLog((sSessionModeState & 4) != 0 ? "[zm bank] saving permaperk progress (UNC session)\n"
-                                                            : "[zm bank] saving permaperk progress offline\n");
+        ZmBankStore_ServerLog((sSessionModeState & 4) != 0 ? "[zm profile] saving permaperk progress (UNC session)\n"
+                                                            : "[zm profile] saving permaperk progress offline\n");
     }
 }
 
@@ -561,8 +477,8 @@ static void ZmBankStore_NoteSq(void)
 {
     if (!s_zmBankSqReported) {
         s_zmBankSqReported = true;
-        ZmBankStore_ServerLog((sSessionModeState & 4) != 0 ? "[zm bank] saving navcard/sidequest progress (UNC session)\n"
-                                                            : "[zm bank] saving navcard/sidequest progress offline\n");
+        ZmBankStore_ServerLog((sSessionModeState & 4) != 0 ? "[zm profile] saving navcard/sidequest progress (UNC session)\n"
+                                                            : "[zm profile] saving navcard/sidequest progress offline\n");
     }
 }
 
@@ -572,7 +488,7 @@ static void ZmBankStore_ServerStore(int clientNum, ulong64 xuid, const char *map
 // GScr_GetDStat: true when this was one of the two, and its value is on the stack.
 bool __cdecl ZmBankStore_GetStat(int clientNum)
 {
-    char *map;
+
     char *field;
     const char *globalMap;
     const ZmBankEntry *entry;
@@ -595,20 +511,7 @@ bool __cdecl ZmBankStore_GetStat(int clientNum)
         Scr_AddInt(SCRIPTINSTANCE_SERVER, entry != (const ZmBankEntry *)0 ? atoi((char *)entry->value) : 0);
         return true;
     }
-    if (!ZmBankStore_ParsePath(gScrVmPub[0].outparamcount, &map, &field)) {
-        return false;
-    }
-    xuid = svs.xuids[clientNum];
-    if (xuid == 0) {
-        return false;
-    }
-    entry = ZmBankStore_ServerFind(clientNum, xuid, map, field);
-    if (I_stricmp(field, (char *)"name") == 0) {
-        Scr_AddString(SCRIPTINSTANCE_SERVER, entry != (const ZmBankEntry *)0 ? (char *)entry->value : (char *)"");
-    } else {
-        Scr_AddInt(SCRIPTINSTANCE_SERVER, entry != (const ZmBankEntry *)0 ? atoi((char *)entry->value) : 0);
-    }
-    return true;
+    return false;
 }
 
 // GScr_SetDStat: true when this was one of the two.
@@ -634,7 +537,7 @@ bool __cdecl ZmBankStore_SetStat(int clientNum)
         } else {
             ZmBankStore_NoteSq();
         }
-    } else if (!ZmBankStore_ParsePath(valueIndex, &map, &field)) {
+    } else {
         return false;
     }
     xuid = svs.xuids[clientNum];
@@ -651,7 +554,7 @@ bool __cdecl ZmBankStore_SetStat(int clientNum)
         _snprintf(value, sizeof(value) - 1, "%d", Scr_GetInt(SCRIPTINSTANCE_SERVER, valueIndex));
         value[sizeof(value) - 1] = '\0';
     } else {
-        // weapondata fields a weapon doesn't have
+
         I_strncpyz(value, (char *)"0", sizeof(value));
     }
     for (i = 0; value[i] != '\0'; ++i) {
@@ -751,7 +654,7 @@ static void ZmBankStore_ServerStore(int clientNum, ulong64 xuid, const char *map
     entry = ZmBankStore_ServerFind(clientNum, xuid, map, field);
     if (entry == (ZmBankEntry *)0) {
         if (s_zmBankServerCount >= ZMBANK_MAX_ENTRIES) {
-            ZmBankStore_ServerLog("[zm bank] the server's table is full\n");
+            ZmBankStore_ServerLog("[zm profile] the server's table is full\n");
             return;
         }
         s_zmBankServer[s_zmBankServerCount].clientNum = clientNum;
@@ -771,46 +674,6 @@ static void ZmBankStore_ServerStore(int clientNum, ulong64 xuid, const char *map
          value[0] != '\0' ? value : "-");
 }
 
-// Scr_LoadScriptInternal: where the two scripts' code is, for the check below.
-void __cdecl ZmBankStore_NoteScript(scriptInstance_t inst, const char *assetName, uchar *code, int len)
-{
-    static const char *const s_names[2] = {"_zm_banking.gsc", "_zm_weapon_locker.gsc"};
-    int nameLen;
-    int i;
-
-    if (inst != SCRIPTINSTANCE_SERVER) {
-        return;
-    }
-    nameLen = (int)strlen((uchar *)assetName);
-    for (i = 0; i < 2; ++i) {
-        int suffixLen = (int)strlen((uchar *)s_names[i]);
-        if (nameLen >= suffixLen && I_stricmp((char *)assetName + nameLen - suffixLen, (char *)s_names[i]) == 0) {
-            s_zmBankScriptStart[i] = code;
-            s_zmBankScriptLen[i] = len;
-        }
-    }
-}
-
-// Scr_SessionModeIsOnlineGame: is the script asking one of the two? The VM stores
-// the caller's position in its frame before it calls a builtin.
-bool __cdecl ZmBankStore_CallerWantsOnline(void)
-{
-    const uchar *pos;
-    int i;
-
-    if (!ZmBankStore_Active() || gScrVmPub[0].function_frame == (function_frame_t *)0) {
-        return false;
-    }
-    pos = gScrVmPub[0].function_frame->fs.pos;
-    for (i = 0; i < 2; ++i) {
-        if (s_zmBankScriptStart[i] != (uchar *)0 && pos > s_zmBankScriptStart[i] &&
-            pos <= s_zmBankScriptStart[i] + s_zmBankScriptLen[i]) {
-            if (!s_zmBankScriptReported[i]) {
-                s_zmBankScriptReported[i] = true;
-                ZmBankStore_ServerLog(i == 0 ? "[zm bank] saving the bank offline\n" : "[zm bank] saving the weapon locker offline\n");
-            }
-            return true;
-        }
-    }
-    return false;
-}
+// Compatibility hooks for engines that still call the old script filters.
+void __cdecl ZmBankStore_NoteScript(scriptInstance_t, const char *, uchar *, int) {}
+bool __cdecl ZmBankStore_CallerWantsOnline(void) { return false; }

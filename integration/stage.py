@@ -1,6 +1,7 @@
 """Prepare a clean review tree. Never writes to the supplied game checkout."""
 import argparse
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -40,12 +41,50 @@ def reference(repo, dest):
     print(f"Read {len(paths)} engine references at {REV}")
 
 
+EXAMPLES = {
+    "achievements": "Achievement menus and local token redemption",
+    "achievement-popups": "HUD notification, medal and sound",
+    "leaderboards": "Local Zombies leaderboards",
+    "player-cards": "Emblems and calling cards",
+    "globe": "Population globe panel, textures and shaders",
+}
+MARKER = re.compile(r"^(?:--|//) UNC example: ([a-z-]+)/([a-z-]+[.](?:lua|inc))$", re.M)
+
+
+def add_examples(tree, enabled):
+    for name in sorted(enabled):
+        source = ROOT / "optional" / name / "client"
+        if source.is_dir():
+            shutil.copytree(source, tree / "client", dirs_exist_ok=True)
+        elif name in ("achievement-popups", "globe", "leaderboards"):
+            raise ValueError(f"Missing {name} assets. Stage from the full UNC checkout.")
+
+    def expand(match):
+        group, filename = match.groups()
+        if group == "kennel":
+            return (ROOT / "project-kennel" / filename).read_text().rstrip() if group in enabled else ""
+        if group not in EXAMPLES:
+            raise ValueError(f"Unknown example {group}")
+        if group not in enabled:
+            return ""
+        fragment = ROOT / "optional" / group / filename
+        return fragment.read_text(encoding="utf-8").rstrip()
+
+    browser = tree / "client" / BROWSER
+    for path in (browser / "pc_index_browser.lua", browser.parent / "lui_inject_server_browser.cpp",
+                 tree / "ports/ppc/browser.lua"):
+        source = path.read_text(encoding="utf-8")
+        path.write_bytes(MARKER.sub(expand, source).encode("utf-8"))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--engine", type=Path, help="Local T6 engine Git repository containing the reference revision")
-    parser.add_argument("--with-achievement-popups", action="store_true",
-                        help="Add the optional client HUD popup, medal and sound files")
+    for name, description in EXAMPLES.items():
+        parser.add_argument("--with-" + name, action="append_const", const=name,
+                            dest="examples", help=description)
+    parser.add_argument("--with-kennel", action="store_true", help="Include the separate k9 playlist content")
     args = parser.parse_args()
     out = args.output.resolve()
     if out.exists() or ROOT in out.parents or (args.engine and args.engine.resolve() in out.parents):
@@ -54,19 +93,28 @@ def main():
         tree = Path(tmp) / "review"
         if args.engine:
             reference(args.engine, tree / "engine-reference")
-        for folder in (".github", "client", "ports", "vendor", "project-kennel", "integration", "tests"):
+        for folder in (".github", "client", "ports", "vendor", "integration", "tests"):
             shutil.copytree(ROOT / folder, tree / folder,
                             ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         for name in ("CMakeLists.txt", "README.md", "LICENSE", "THIRD_PARTY.md"):
             shutil.copyfile(ROOT / name, tree / name)
-        addon = Path("optional/achievement-popups")
-        (tree / addon).mkdir(parents=True)
-        shutil.copyfile(ROOT / addon / "README.md", tree / addon / "README.md")
-        if args.with_achievement_popups:
-            source = ROOT / addon / "client"
-            if not source.is_dir():
-                parser.error("Run --with-achievement-popups from the full UNC-NetworkCode checkout")
-            shutil.copytree(source, tree / "client", dirs_exist_ok=True)
+        for folder in ("optional", "project-kennel"):
+            (tree / folder).mkdir()
+            shutil.copyfile(ROOT / folder / "README.md", tree / folder / "README.md")
+        popup = Path("optional/achievement-popups")
+        (tree / popup).mkdir()
+        shutil.copyfile(ROOT / popup / "README.md", tree / popup / "README.md")
+        if args.with_kennel:
+            if not (ROOT / "project-kennel/assets").is_dir():
+                parser.error("Stage Kennel from the full UNC checkout")
+            shutil.copytree(ROOT / "project-kennel", tree / "project-kennel", dirs_exist_ok=True,
+                            ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        else:
+            # The standalone policy test uses only this header and fixture.
+            shutil.copytree(ROOT / "project-kennel/Engine", tree / "project-kennel/Engine")
+            test = "project-kennel/test_kennel_policy.cpp"
+            shutil.copyfile(ROOT / test, tree / test)
+        add_examples(tree, set(args.examples or []) | ({"kennel"} if args.with_kennel else set()))
         subprocess.run([sys.executable, "-I", str(tree / "client/tools/lui/server_browser/embed_lua.py")],
                        check=True)
         if not (tree / "client" / BROWSER / "lui_server_browser_lua.inc").stat().st_size:

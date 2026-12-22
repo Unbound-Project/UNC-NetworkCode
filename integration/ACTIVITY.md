@@ -4,7 +4,7 @@
 
 # Server stats and the online globe
 
-The Online menu needs two numbers and a map. Get the numbers from the directory and let the globe reuse the last good snapshot. A player who opens the menu five times in a minute should see the same map.
+Player counts and the heatmap protocol stay in core. The globe graphics are optional. Add `--with-globe` when staging to include the example panel and assets. Get the numbers from the directory and let the globe reuse the last good snapshot. A player who opens the menu five times in a minute should see the same map.
 
 | What you want | Where to get it | When to refresh |
 | --- | --- | --- |
@@ -56,13 +56,13 @@ T6IX1 heatmap <generation> 900 <available> <located>
 1. Accept a reply only from the selected directory while a request is pending. Check the interval and the entire body before replacing the last good map. Ignore generation zero and unavailable snapshots.
 2. Decode to 648 intensity bytes in row order. Row zero is south, column zero is west. Each cell spans ten degrees. Intensity controls brightness. The located count can be lower than the online count.
 3. Calculate the age from the generation time in Unix seconds. The Windows cache waits at least 30 seconds before refreshing and otherwise uses the remainder of the 900-second interval. Unanswered requests back off from three seconds to a minute. A directory change clears the cache.
-4. In Lua, read `freshness, located, age, ready = T6Index.Heatmap(globe)`. Freshness is 0 before a usable snapshot, 1 for current and 2 for stale. Use `ready` for visibility. The one-second UI timer checks the cache locally.
+4. Without the panel, use `T6Index.Heatmap()` to refresh the cache without allocating a texture. With the graphics package installed, read `freshness, located, age, ready = T6Index.Heatmap(globe)`. Freshness is 0 before a usable snapshot, 1 for current and 2 for stale. Use `ready` for visibility. The one-second UI timer checks the cache locally.
 
-## Put the globe behind the menu
+## Put the globe behind the menu (optional)
 
-- **Windows** · Install [both PC files](../client/assets/globe/pc/zone/all) together under `zone/all`. Load the `unc_globe` zone before looking up `unc_population_globe`. Compare `cl_ui_client.cpp` and `lui_element_hud.cpp` in the staged engine reference. Keep Online usable when the pack is missing.
+- **Windows** · Install [both PC files](../optional/globe/client/assets/globe/pc/zone/all) together under `zone/all`. Load the `unc_globe` zone before looking up `unc_population_globe`. Compare `cl_ui_client.cpp` and `lui_element_hud.cpp` in the staged engine reference. Keep Online usable when the pack is missing.
 - **Rendering** · [The native binding](../client/Game/Client/Executable/modules/lui_pc/lui_inject_server_browser.cpp) draws soft dots on a 1024 × 1024 texture. Use [the upload hook](../client/Game/Client/Executable/modules/r_init_pc/unc_globe_upload.inc) once in `r_image_tex.cpp` if your engine lacks it. Upload on changed cells or texture loss. Release the texture on teardown.
-- **Placement** · In [pc_index_browser.lua](../client/Game/Client/Executable/modules/lui_pc/server_browser/pc_index_browser.lua), find `setupGlobe()`. The 720 × 720 panel uses centered bounds of −810 to −90 horizontally and −260 to 460 vertically, with priority −100. Keep the left edge cropped and both menu columns readable.
-- **Other ports** · Use the [material and zone inputs](../client/assets/globe/source) with your platform's renderer. Wii U has its own [receiver](../ports/ppc/heat.inc) and [globe adapter](../ports/ppc/globe.inc). Check [credits and asset terms](../client/assets/globe/CREDITS.txt) before packaging.
+- **Placement** · In [the panel example](../optional/globe/panel.lua), find `setupGlobe()`. The 720 × 720 panel uses centered bounds of −810 to −90 horizontally and −260 to 460 vertically, with priority −100. Keep the left edge cropped and both menu columns readable.
+- **Other ports** · Use the [material and zone inputs](../optional/globe/client/assets/globe/source) with your platform's renderer. Wii U has its own [receiver](../ports/ppc/heat.inc) and [globe adapter](../ports/ppc/globe.inc). Check [credits and asset terms](../optional/globe/client/assets/globe/CREDITS.txt) before packaging.
 
 **Quick check** · Open MP, return to the menu, then open Zombies. Confirm the counts can change while the globe stays put. Drop a refresh in your test environment and check that the last dots remain. If the globe is blank, log freshness and texture readiness separately. A current snapshot with `ready=false` points to the material or upload path.

@@ -41,7 +41,8 @@ Use a private test index and disposable profiles. Keep development traffic off p
 | Host migration | Follow the [handover checks](https://github.com/Unbound-Project/UNC-NetworkCode/blob/main/integration/MIGRATION.md). Record the first failed stage, player counts and scores on both sides. |
 | Progression | Compare XP before the match, in the report and after a restart. Check that Unlock All leaves earned classes intact. |
 | Mod support | Run [the inventory test](https://github.com/Unbound-Project/UNC-NetworkCode/blob/main/integration/MODS.md#test-a-change) and check both a script-only host and a guest that needs files. |
-| Menus or globe | Include a screenshot and check the inputs your port supports. Verify that UNC remains visible and the [activity cache](https://github.com/Unbound-Project/UNC-NetworkCode/blob/main/integration/ACTIVITY.md) survives a menu refresh. |
+| Optional examples | Stage once without the example and once with it. Check both builds can join the same lobby and earn normal match XP. |
+| Menus or globe | Include a screenshot and check the inputs your port supports. Verify that UNC stays visible in the Server Browser and matchmaking menus, release builds show platform icons and the [activity cache](https://github.com/Unbound-Project/UNC-NetworkCode/blob/main/integration/ACTIVITY.md) survives a menu refresh. |
 | PowerPC | Run the [PowerPC checks](https://github.com/Unbound-Project/UNC-NetworkCode/blob/main/ports/ppc/README.md#check-a-port). List host fixtures, cross-compilation and hardware testing separately. |
 
 Keep build folders, personal saves, generated browser includes, engine reference trees and private server configuration out of the pull request.

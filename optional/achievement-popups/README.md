@@ -4,7 +4,7 @@
 
 ## Leave popups out
 
-Use the [normal staging command](../../README.md#build-and-test-on-windows). You can keep the Achievements menu, local unlock records and token claims. A port with its own notification system can use it instead.
+Use the [normal staging command](../../README.md#build-and-test-on-windows). Add `--with-achievements` separately if you want the achievement menu and token claims. Local unlock tracking works without either example. A port with its own notification system can use it instead.
 
 The staging tool never edits your engine checkout. If you use `--engine`, the reference files are exact copies of the pinned revision and can still contain popup hooks. When merging those files, skip the popup includes, display calls, Lua sound registration, HUD installer and custom zone loading. Keep the code that records each achievement.
 

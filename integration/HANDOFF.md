@@ -22,9 +22,13 @@ On your project page or GitHub README, mention Unbound Network Crossplay by name
 
 In game, keep **UNC** clearly visible on the online menus so players can tell which network they're connected to. A heading like **UNC Online** or a label like **Network: UNC** works well, especially if your project offers more than one network.
 
-**Optional UI changes**
+**What players need to see**
 
-The supplied UNC menus can be used as they are. Layout, styling, navigation and input prompts may vary by platform. For example, a handheld can use larger touch targets for the same lobby actions.
+Keep the Server Browser and matchmaking menus in your port. Players should see UNC while they browse, choose a playlist, search and wait in the lobby. Keep the label visible when a title changes. Layout, colors and input prompts can fit the device.
+
+Every build must report its platform ID, including early builds and betas. Those builds may leave out the artwork while the renderer is under development. Public releases must show the host icon in the browser and player icons in the lobby and scoreboard wherever the platform is known. Leave unknown platforms blank.
+
+The [optional examples](../optional/README.md) are there for your players. Customize them or skip them. Joining a match and playing by the same rules must work either way.
 
 **Required for crossplay**
 
@@ -75,7 +79,7 @@ You can copy this message and fill in the details.
 Run [stage.py](stage.py) as shown in the [README](../README.md). The output folder must be new and its parent must exist. With `--engine`, Git needs commit `aba263b9ea93cc9219d2aa359e2e1a130447f5bb` in your checkout. If your checkout lacks that revision, omit the flag to stage the UNC kit on its own.
 
 * `client/` follows the engine's folder layout. The staging tool generates `lui_server_browser_lua.inc` beside the two Lua files. Run it again after editing the menus.
-* `engine-reference/` contains the [mixed engine files](engine-files.txt) from that exact commit. Compare them with your own branch. Take the UNC calls and their dependencies, preserving your platform's layout, save format and rendering code. Keep this tree local.
+* `engine-reference/` contains the [mixed engine files](engine-files.txt) from that exact commit. Compare them with your own branch. Take the UNC calls and their dependencies, preserving your platform's layout, save format and rendering code. Keep this tree local. It includes unrelated client features. Skip recording controls, bank and locker hooks, and optional UI you did not select. Use the staged browser files for your selection.
 * The extracted `unc_progression.inc`, `unc_matchmaking.inc`, `unc_awards.inc`, `unc_migration_admission.inc` and `unc_migration_frame*.inc` show the relevant parts of larger source files. If you use the full functions from the reference, skip the matching excerpts. Compiling both defines the same symbols twice.
 
 To link the reusable pieces from a submodule, add the following after defining your executable target. Replace `your_game` with its CMake name.
@@ -106,7 +110,7 @@ For **[platform icons](platform-icons/README.md)**, use the directory's `plat` f
 
 See [stats and globe](ACTIVITY.md) and [modded lobby checks](MODS.md).
 
-Register `CoD.T6Index` through [lui_inject_server_browser.cpp](../client/Game/Client/Executable/modules/lui_pc/lui_inject_server_browser.cpp). Connect the LUI events in the reference's `lui_cod_*` files and load both browser scripts in MP and Zombies. Use the cached heatmap for the globe. Keep the stock input prompts and test switching between keyboard and controller while a menu is open.
+Register `CoD.T6Index` through [lui_inject_server_browser.cpp](../client/Game/Client/Executable/modules/lui_pc/lui_inject_server_browser.cpp). Connect the LUI events in the reference's `lui_cod_*` files and load both browser scripts in MP and Zombies. If you draw the globe, use the cached heatmap. Keep the stock input prompts and test switching between keyboard and controller while a menu is open.
 
 For Message of the Day, follow [the Windows reader](../client/Game/Client/Executable/modules/lui_pc/server_browser/unc_motd_win.cpp). It uses HTTPS on `connect.unc-bo2.fun/api/mod/motd/current` independently of `net_index`. Stub that request in offline tests. Read a numeric ID, title and body separated by newlines. The ID has up to 16 digits, the title up to 64 characters and the body up to 480. Keep the text checks and one-minute request limit. Save the dismissed ID per profile. A failed fetch must leave Online usable.
 
@@ -124,11 +128,13 @@ Mount the local profile before LUI asks for stats. Windows uses `%LOCALAPPDATA%\
 | `g_scr_main.cpp`, `script_gscr_weapon.cpp`, `cg_core_1.cpp` | Send and consume reliable weapon events in batches. Keep the item, attachments, flags, value and stat together for each `T uncwstat` entry. Weapons without attachments skip weapon XP. Check Gold and Diamond against earned challenges. |
 | `g_scr_main.cpp`, `sv_client_mp.cpp`, `live_stats.cpp` | Apply the host's eligibility checks. Block earned credit for PIN lobbies, mods and loose scripts. Keep local fallback scoring separate from server awards. Preserve receipts so retries and takeovers cannot pay twice. |
 | `lui_cod_functions_lobby_players_mp.cpp`, `cl_rank.cpp`, `cg_draw_names.cpp` | Feed the lobby, scoreboard, Barracks and after-action report from the same rank and match totals. Capture results before tearing down the session. |
-| `script_gscr_player.cpp`, `zm_bank_store_notretail.cpp`, `unc_leaderboards/` | Save Zombies counters, quest and Navcard progress locally. Check the leaderboard views after a restart. These files do not provide a global ranking service. |
+| `script_gscr_player.cpp`, `zm_bank_store_notretail.cpp` | Save Zombies counters, quest and Navcard progress locally. The legacy filename and ZMBK envelope remain for compatibility. Only perk and quest groups use this store. |
 
-### Optional add-on for achievement popups
+### Local extras
 
-Skip the [HUD popup, medal and chime](../optional/achievement-popups/README.md) unless your port wants them. They are off by default in the staged client. Players can still earn achievements and claim tokens without the popup. Hosts and guests can make this choice independently.
+[Choose examples when staging](../optional/README.md). The achievement menu and token redemption are separate from popups. Neither is required by UNC. A claim can change the local token balance. Test duplicate claims separately from normal match awards.
+
+Keep the heatmap request and cache even if you skip the globe artwork. For a build without Kennel, hide the playlist and explain missing content before joining a k9 server. Other GSC modes may be required for specific community events in the future.
 
 ## Host migration
 
@@ -139,14 +145,14 @@ Follow [the handover guide](MIGRATION.md) for candidate eligibility, checkpoint 
 - [ ] Include the license and applicable notices with your release. Check that you can redistribute each third-party file.
 - [ ] Check that your project page or GitHub README credits UNC and links to both the website and the network repository.
 - [ ] Open the online menus in each supported mode and confirm the UNC label is easy to see.
-- [ ] If you show platform icons, check a mixed lobby, a sorted scoreboard, a reused player slot and a host change. Unknown players should have no badge.
+- [ ] Before release, check platform icons in a mixed lobby, a sorted scoreboard, a reused player slot and a host change. Unknown players should have no badge.
 - [ ] Confirm the platform ID in client and host traffic. Send the exact ID and display name to tonytrawl on Discord.
 - [ ] To be featured on the UNC site, include your project name, website, public Discord invite and GitHub repository in that message.
 - [ ] Join a waiting lobby and a running match from a second platform. Try a full lobby, an incorrect PIN and missing content. Check counts after each refusal.
 - [ ] Finish two rounds. Keep the same group, vote again and check that only one listing remains.
 - [ ] Record a kill before migration and another afterwards. Compare the scoreboard, report and saved XP after restart. Replay an award and check that XP stays put.
 - [ ] Switch Unlock All on and back off. Confirm earned classes, weapon progress and Prestige survive. Check that a PIN match leaves earned XP untouched.
-- [ ] Check MOTD dismissal, globe, voice mute, Zombies ready status and a Kennel to regular MP transition on the target device.
+- [ ] Check UNC labels, MOTD dismissal, voice mute, Zombies ready status and the heatmap cache. If included, check the globe in both modes and return from Kennel to regular MP.
 - [ ] Record both build revisions and the connection type. Share redacted failures with the owner before public testing.
 
 The standalone tests cover checkpoint framing, front matter and VM validation. The optional writer round trip requires the engine's Win32 MemoryFile reader, [test bridge](../client/tools/unc/tests/migration_memoryfile_adapter.cpp) built with the game prelude, and LZO decoder. Pass their object or library paths as a semicolon-separated CMake list in `UNC_READER_OBJECTS`. Run the resulting `checkpoint_writer` test in addition to the in-game checks.

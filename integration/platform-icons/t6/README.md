@@ -4,6 +4,8 @@
 
 The [installer](install.py) targets a separate T6 checkout at `aba263b9ea93cc9219d2aa359e2e1a130447f5bb`. It updates the engine's binding resolver, font measurement and rendering, player rows, browser and Recent history. Run it on a clean test copy. The staged review tree contains only selected files and cannot build the game by itself.
 
+Public releases need platform icons. This installer is one way to render them. Early builds and betas can leave out the artwork while keeping platform identification active. Merge the icon changes into your selected browser files before embedding Lua. Copying a complete stock browser over the staged one will undo your feature choices.
+
 ## Check and install
 
 Run from the UNC-NetworkCode root. Replace the example path with your test checkout. The first command checks the source locations without writing. Stop if it reports a mismatch.

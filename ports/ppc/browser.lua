@@ -599,7 +599,7 @@ LUI.createMenu.UnboundPCServerBrowser = function (LocalClientIndex)
 
 	self.close = browser.Close
 	self.m_ownerController = LocalClientIndex
-	self:addTitle("SERVER BROWSER (BETA)")
+	self:addTitle("UNC SERVER BROWSER (BETA)")
 
 	local TitleHeight = CoD.Menu.TitleHeight
 	local HeaderTop = TitleHeight + CoD.CoD9Button.Height
@@ -843,7 +843,7 @@ LUI.createMenu[connectIdentity] = function(controller)
 	menu.controller = controller
 	connectMenu = menu
 	if menu.addLargePopupBackground then menu:addLargePopupBackground() end
-	menu:addTitle("CONNECTING")
+	menu:addTitle("UNC / CONNECTING")
 	menu:addBackButton()
 	menu.dots = {}
 	for i = 1, SPIN_DOTS do
@@ -981,7 +981,7 @@ end
  end
 LUI.createMenu.UnboundUNCPin=function(controller)
  local job=pinJob;pinJob=nil
- local m=CoD.Menu.New("UnboundUNCPin");m:setOwner(controller);m:addLargePopupBackground();m:addTitle(job and job.host and "LOBBY PIN" or "PRIVATE LOBBY");m:addBackButton()
+ local m=CoD.Menu.New("UnboundUNCPin");m:setOwner(controller);m:addLargePopupBackground();m:addTitle(job and job.host and "UNC / LOBBY PIN" or "UNC / PRIVATE LOBBY");m:addBackButton()
  label(m,0,CoD.Menu.TitleHeight+30,850,20,job and job.message or "Enter the lobby's four-digit PIN")
  local digits={0,0,0,0};local chosen=1;local cells={};local finished=false
  if job and pinValid(job.initial) then for i=1,4 do digits[i]=tonumber(string.sub(job.initial,i,i)) end end
@@ -1251,7 +1251,7 @@ CoD.UnboundBrowserFilters=CoD.UnboundBrowserFilters or {full=false,private=false
 local filters=CoD.UnboundBrowserFilters
 S.FilterFunc=function(s) return not ((filters.full and isFull(s)) or (filters.private and s.lock) or (filters.mod and (s.mod or "")~="") or (filters.match and rowState(s)=="match")) end
 LUI.createMenu.UnboundUNCFilters=function(controller)
- local m=CoD.Menu.New("UnboundUNCFilters");m:setOwner(controller);m:addLargePopupBackground();m:addTitle("SERVER FILTERS");m:addBackButton()
+ local m=CoD.Menu.New("UnboundUNCFilters");m:setOwner(controller);m:addLargePopupBackground();m:addTitle("UNC / SERVER FILTERS");m:addBackButton()
  local list=CoD.ButtonList.new();m.buttonList=list;list:setLeftRight(true,false,0,700);list:setTopBottom(true,false,CoD.Menu.TitleHeight+35,CoD.Menu.TitleHeight+260);m:addElement(list)
  if m.addSelectButton then m:addSelectButton() end
  for _,entry in ipairs({{"full","HIDE FULL"},{"private","HIDE PRIVATE"},{"mod","HIDE MODDED"},{"match","HIDE MATCHES IN PROGRESS"}}) do
@@ -1564,7 +1564,7 @@ LUI.createMenu[identity]=function(controller)
 end
 
 LUI.createMenu.UnboundProtariumSessionInfo=function(controller)
- local m=CoD.Menu.New("UnboundProtariumSessionInfo");m:setOwner(controller);m:addLargePopupBackground();m:addTitle("SESSION DETAILS");m:addBackButton()
+ local m=CoD.Menu.New("UnboundProtariumSessionInfo");m:setOwner(controller);m:addLargePopupBackground();m:addTitle("UNC / SESSION DETAILS");m:addBackButton()
  m.ubInfo=label(m,0,CoD.Menu.TitleHeight+30,850,20,"")
  m.ubSource=label(m,0,CoD.Menu.TitleHeight+60,850,16,"")
  label(m,0,CoD.Menu.TitleHeight+90,850,18,read("source")=="UNC" and "Details come from the host heartbeat published to UNC." or "Live details need a responding host.")
@@ -1807,56 +1807,7 @@ LUI.createMenu.UnboundZombieStats=function(controller)
  m:registerEventHandler("button_prompt_back",function(self) self:goBack(controller);return true end)
  return m
 end
-LUI.createMenu.UnboundZombieBests=function(controller)
- local m=CoD.Menu.New("UnboundZombieBests")
- m:setOwner(controller);m:addLargePopupBackground();m:addTitle("LOCAL LEADERBOARDS");m:addBackButton()
- local maps={"Green Run","Nuketown","Great Leap Forward","Alcatraz Island","Resolution 1295","Excavation Site 64"}
- local titles={"Kills","Shots fired","Downs","Revives","Grenade kills","Headshots","Deaths","Gibs","Perks","Doors","Hits","Distance"}
- local modes={"ALL GAMES","SURVIVAL","CLASSIC","GRIEF"}
- local mode,count,stat=0,1,1
- local y=CoD.Menu.TitleHeight+18
- local l=CoD.ButtonList.new();l:setLeftRight(true,false,15,835);l:setTopBottom(true,false,y,y+108);m:addElement(l)
- local field=l:addButton("");local game=l:addButton("");local players=l:addButton("")
- local rows={}
- for i,map in ipairs(maps) do
-  label(m,20,y+100+i*31,490,23,map)
-  rows[i]=label(m,600,y+100+i*31,230,23,"-")
- end
- local note=label(m,20,y+328,816,20,"")
- local function refresh()
-  local key=tostring(mode==0 and 0 or mode*10+count)
-  local ready=uncRead("zm_loaded")==key
-  note:setText(ready and "Personal bests from eligible games on this profile." or "Reading local records...")
-  for i,row in ipairs(rows) do
-   local result="-"
-   if ready then
-    local column=0
-    for n in string.gmatch(uncRead("zm_best_"..i),"%d+") do
-     column=column+1;if column==stat then result=n;break end
-    end
-   end
-   row:setText(result)
-  end
-  return true
- end
- local function selectFilter()
-  field:setLabel("STAT    /    "..titles[stat]);game:setLabel("MODE    /    "..modes[mode+1])
-  players:setLabel(mode==0 and "PLAYERS    /    ALL" or "PLAYERS    /    "..count)
-  Engine.SetDvar("ub_unc_zm_filter",tostring(mode==0 and 0 or mode*10+count))
-  return refresh()
- end
- field:registerEventHandler("button_action",function() stat=stat==12 and 1 or stat+1;return selectFilter() end)
- game:registerEventHandler("button_action",function() mode=mode==3 and 0 or mode+1;return selectFilter() end)
- players:registerEventHandler("button_action",function()
-  if mode==0 then mode=1 else count=count==8 and 1 or count+1 end
-  return selectFilter()
- end)
- m:registerEventHandler("ub_unc_board",refresh)
- m:addElement(LUI.UITimer.new(500,"ub_unc_board",false,m))
- m:registerEventHandler("button_prompt_back",function(self) self:goBack(controller);return true end)
- selectFilter();field:processEvent({name="gain_focus",controller=controller})
- return m
-end
+-- UNC example: leaderboards/ppc-boards.lua
 -- M52: UNC's own profile in the menus (RPL F121). The RPL keeps a saved profile for UNC, apart from the game's online
 -- stats, and says what it holds in dvars: ub_unc_profile (earned, unlockall, or empty when none is mounted),
 -- ub_unc_level, ub_unc_prestige, ub_unc_xp, ub_unc_prestige_ok. The menu writes two: ub_unc_unlock_all (0 or 1: which
@@ -1950,21 +1901,7 @@ local function installUncBarracks()
    error(err,0)
   end
   barracks.AddPrestigeCarousel(Engine.Localize("MPUI_PRESTIGE_MODE_CAPS"),list,controller)
-  -- M56: ACHIEVEMENTS, as PC's Barracks: the five Multiplayer ones, from ub_unc_ach_mp (RPL F125; five digits, 1 = earned)
-  local flags=uncRead("ach_mp")
-  if #flags==5 then
-   local achievements=list:addCardCarousel("ACHIEVEMENTS")
-   barracks.SetupCardCarouselTitleTextPosition(achievements,list)
-   local titles={"Welcome to the Club","Welcome to the Penthouse","Big Leagues","Trained Up","Party Animal"}
-   for i=1,5 do
-    local earned=string.sub(flags,i,i)=="1"
-    local medal=achievements:addNewCard()
-    if earned then medal:setupCenterImage("menu_prestige_icon_awards",100,100,1.5,true) elseif barracks.SetupLockedImage then barracks.SetupLockedImage(medal) end
-    barracks.SetupCarouselCard(medal,titles[i])
-    medal.hintText=earned and "Earned" or "Locked"
-    medal.popup=menu
-   end
-  end
+-- UNC example: achievements/ppc-carousel.lua
   local options=list:addCardCarousel(Engine.Localize("MENU_OPTIONS_CAPS"))
   barracks.SetupCardCarouselTitleTextPosition(options,list)
   local card=options:addNewCard()
@@ -2759,7 +2696,7 @@ LUI.createMenu[frontendIdentity]=function(controller)
   end)
  else
   frontButton(m,"STAT SUMMARY",function(self,c) self:openPopup("UnboundZombieStats",c) end)
-  frontButton(m,"LOCAL LEADERBOARDS",function(self,c) self:openPopup("UnboundZombieBests",c) end)
+-- UNC example: leaderboards/ppc-button.lua
  end
  -- M53: OPTIONS, as on PC's Online menu. The stock Options menu, over UNC ONLINE; a failure to open is noted and nothing else happens.
  if m.buttonList.addSpacer then m.buttonList:addSpacer(24) end
@@ -2855,41 +2792,6 @@ CoD.Menu.New=function(name,...)
  return m
 end
 
--- Option rows the RPL owns (tilt lean since F78, performance mode since F94): each cycles a dvar the RPL reads and saves.
--- {dvar, label, hint, value names, default name, next values, default next}
-local tiltNew=CoD.Menu.New
-local tiltRows={
- {"ub_tilt_lean","GAMEPAD & NUNCHUK LEAN: ","Tilt the GamePad or Nunchuk left or right to lean. Reversed swaps the sides. Saved to the SD card.",{["0"]="OFF",["2"]="REVERSED"},"ON",{["0"]="1",["2"]="0"},"2"},
- {"ub_perf_mode","PERFORMANCE MODE: ","Fewer effects for a higher frame rate. Saved to the SD card.",{["1"]="BALANCED",["2"]="MAXIMUM"},"OFF",{["1"]="2",["2"]="0"},"1"},
-}
-CoD.Menu.New=function(name,...)
- local m=tiltNew(name,...)
- if name~="OptionsMenu" then return m end
- m:registerEventHandler("ub_tilt_attach",function(self)
-  local list=self.buttonList;local n=(self.ubTiltTries or 0)+1;self.ubTiltTries=n
-  -- Below Keyboard & Mouse, which the base adds the same way, deferred until the stock rows exist.
-  if n<4 and not (list and self.ubInputButton) then return true end
-  if list and not self.ubTiltButton then pcall(function()
-   for _,r in ipairs(tiltRows) do
-    local b=list:addButton("");self.ubTiltButton=b
-    b.hintText=r[3]
-    local function value() local ok,v=pcall(UIExpression.DvarString,nil,r[1]);return ok and v or "" end
-    local function show() b:setLabel(r[2]..(r[4][value()] or r[5])) end
-    b:registerEventHandler("button_action",function()
-     Engine.SetDvar(r[1],r[6][value()] or r[7]);show();return true
-    end)
-    show()
-    if type(list.listHeight)=="number" then
-     list.listHeight=list.listHeight+CoD.CoD9Button.Height;list:setTopBottom(false,false,-list.listHeight/2,list.listHeight/2)
-    end
-   end
-  end) end
-  if self.ubTiltTimer then self.ubTiltTimer:close();self.ubTiltTimer=nil end
-  return true
- end)
- m.ubTiltTimer=LUI.UITimer.new(100,"ub_tilt_attach",false,m);m:addElement(m.ubTiltTimer)
- return m
-end
 
 -- UNC progression is optional. Do not fabricate or modify a saved profile.
 local function uncWeaponProfileScope(controller)
@@ -2964,7 +2866,7 @@ local function session()
 end
 local function back(m,c)Engine.SetDvar("ub_mm_active","0");CoD.Menu.goBack(m,c)end
 local function popup(name,c,title)
- local m=CoD.Menu.New(name);m:setOwner(c);m:addLargePopupBackground();m:addTitle(title or "FIND GAME");m:addBackButton()
+ local m=CoD.Menu.New(name);m:setOwner(c);m:addLargePopupBackground();m:addTitle("UNC / "..(title or "FIND GAME"));m:addBackButton()
  m.note=label(m,0,CoD.Menu.TitleHeight+30,850,20,"");return m
 end
 local function host(target,c)
@@ -3127,7 +3029,7 @@ local function installPublic()
   for _,key in ipairs({"GetPlaylistName","GetPlaylistCategoryName","GetPlaylistID","GetPlaylistCategoryFilter"})do
    -- As PC: the playlist name and category in both modes; the ID and category filter only in Zombies.
    local original=api[key];local field=key
-   if original then api[field]=function(...)if session()and(CoD.isZombie or field=="GetPlaylistName" or field=="GetPlaylistCategoryName")then if field=="GetPlaylistName" then return get("ub_mm_session_name")elseif field=="GetPlaylistCategoryName" then return "MATCHMAKING LOBBY"elseif field=="GetPlaylistID" then return 0 else return "player"end end;return original(...)end end
+   if original then api[field]=function(...)if session()and(CoD.isZombie or field=="GetPlaylistName" or field=="GetPlaylistCategoryName")then if field=="GetPlaylistName" then return get("ub_mm_session_name")elseif field=="GetPlaylistCategoryName" then return "UNC MATCHMAKING LOBBY"elseif field=="GetPlaylistID" then return 0 else return "player"end end;return original(...)end end
   end
  end
  for _,key in ipairs({"MatchmakingProgress","AddDetailedStatusText"})do local original=CoD.PublicGameLobby[key];if original then CoD.PublicGameLobby[key]=function(...)if session()then return end;return original(...)end end end

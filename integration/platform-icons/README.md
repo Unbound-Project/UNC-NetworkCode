@@ -2,7 +2,7 @@
 
 # Platform icons
 
-All UNC ports can use the same eleven icons. The icon **before a lobby title** identifies the host. The icon **after a player name** identifies that player. A PC host can have guests on several different platforms.
+All ports must identify their platform from the first build. Early builds and betas can defer the artwork. Include icons in the Server Browser, lobby and scoreboard before public release. Use the same eleven icons across ports. The icon **before a lobby title** identifies the host. The icon **after a player name** identifies that player. A PC host can have guests on several different platforms.
 
 ## Pick a rendering path
 

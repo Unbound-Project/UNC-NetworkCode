@@ -41,7 +41,7 @@ int host_stats_to_pc(const U8*native,U32 n,const U8*pc_baseline,U8*out,U32 cap){
    native leaves match; PC's appended preferredping has no native consumer.
    DDL_ResetAndAssociateBuffer profile headers do not carry the online stats
    CRC. Never validate or finalize an offline profile using stats.ddl. */
-/* A PC Zombies client outside online mode appends its offline bank file to the System Link profile: "ZMBK" at 0xb400,
+/* A PC Zombies client outside online mode appends its local quest and perk records to the System Link profile: "ZMBK" at 0xb400,
    then text (zm_bank_store_notretail.cpp ZmBankStore_AppendToStats). Zombies keeps no profile payload, so the tail is
    accepted and ignored; anywhere else the profile is exactly 849 bytes. */
 static int offline_length(const U8*src,U32 n){

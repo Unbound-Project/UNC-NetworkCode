@@ -46,7 +46,7 @@ You'll need a T6 engine checkout, game content, your platform's build tools and 
 
 | Task | Guide |
 | --- | --- |
-| Show player counts and the spinning globe in MP and Zombies | [Server stats and globe](integration/ACTIVITY.md) |
+| Show player counts and the optional spinning globe in MP and Zombies | [Server stats and globe](integration/ACTIVITY.md) |
 | Keep a match going when the host leaves | [Host migration](integration/MIGRATION.md) |
 | Tell guests whether they need a mod before joining | [Modded lobbies](integration/MODS.md) |
 | Add Project Kennel to Party Games | [Kennel setup](project-kennel/README.md) |
@@ -60,7 +60,7 @@ You'll need a T6 engine checkout, game content, your platform's build tools and 
 | Feature | Files |
 | --- | --- |
 | Directory, presence, lobby listings, joins and relays | [Network transport](client/Game/Client/Executable/modules/net_direct_pc) |
-| Online menus, browser, globe and Message of the Day | [Lua and native bindings](client/Game/Client/Executable/modules/lui_pc/server_browser) |
+| Online menus, browser and Message of the Day | [Lua and native bindings](client/Game/Client/Executable/modules/lui_pc/server_browser) |
 | Player and lobby host icons | [Shared icons and setup for all platforms](integration/platform-icons/README.md) · [PPC console atlas](ports/ppc/platform-icons/README.md) |
 | Find Match, playlists and map votes | [Party code](client/Game/Client/Executable/modules/cl_party_pc) and [example catalog](client/tools/unc/playlists.json) |
 | XP, weapon attachments, camos, Prestige and Zombies stats | [Progression](client/Engine/src/live/live_stats/unc_progression.inc), [local saves](client/Game/Client/Executable/modules/cl_ui_pc) and [host awards](client/Game/Server/Modules/unc_awards.inc) |
@@ -69,9 +69,13 @@ You'll need a T6 engine checkout, game content, your platform's build tools and 
 | Voice | [Device and packet code](client/Game/Client/Executable/modules/snd_pc) and [codec](vendor/unc_voice/codec) |
 | PowerPC (PPC) | [Platform example and porting notes](ports/ppc/README.md) |
 
-### Optional client add-ons
+### What ships with a port
 
-[Achievement popups](optional/achievement-popups/README.md) add a HUD card, medal and sound when a player earns an achievement. UNC works without them. The default staging command leaves them out. Add `--with-achievement-popups` if your port wants them.
+Keep the **Server Browser** and **matchmaking** menus, with UNC visible throughout both. Every build identifies its platform. Public releases also show [platform icons](integration/platform-icons/README.md) for hosts and players. Early builds and betas may wait on the artwork.
+
+The [optional examples](optional/README.md) cover achievement popups, the achievement menu and token claims, emblems and calling cards, local Zombies leaderboards and globe graphics. The default staging command leaves them out. Pick the ones that suit your players. Heatmap data stays in core.
+
+[Project Kennel](project-kennel/README.md) is a separate playlist package. A normal clone contains its source assets. Add `--with-kennel` to stage them for a port that supports `k9`.
 
 ## PowerPC platform example
 

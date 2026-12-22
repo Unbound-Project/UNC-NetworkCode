@@ -4,7 +4,17 @@
 
 # Project Kennel
 
+**Separate playlist package.** Players can use UNC without Kennel. Only show this playlist when the required content is installed. Other GSC modes may be required to join specific UNC community events in the future.
+
+From the full repository, add `--with-kennel` to [stage.py](../integration/stage.py) to include the assets, scripts, HUD references and registry inputs. If you received the content ZIP, extract it at the root of the UNC source tree before staging. The staging tool also wires `T6Index.KennelReady()` into the playlist picker. On other ports check the same files before offering a rotation that includes k9. Run the commands below from `project-kennel/`. These are build inputs for your port.
+
 Kennel runs as the MP Party mode `k9`. Keep `fs_game` empty. Players should be able to go straight from a regular match into Kennel and back.
+
+To share the playlist with another UNC port, run this from the repository root. Use a new filename and pair the archive with the same revision of the core kit.
+
+```powershell
+git archive --format=zip -o D:\UNC-Kennel.zip HEAD project-kennel LICENSE THIRD_PARTY.md
+```
 
 ## Build the content
 
