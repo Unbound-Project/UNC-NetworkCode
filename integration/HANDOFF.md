@@ -102,6 +102,8 @@ The C library covers endpoints, voice framing and the migration follower. Supply
 
 ## Menus and matchmaking
 
+For **[platform icons](platform-icons/README.md)**, use the directory's `plat` for lobby titles and the host's `t6plat` table for players in a match. The two have different meanings for `nx`. Keep the icon out of the saved name, clan tag and packets. The shared artwork works across ports. The [PPC console atlas](../ports/ppc/platform-icons/README.md) packs the same eleven icons into a single material.
+
 See [stats and globe](ACTIVITY.md) and [modded lobby checks](MODS.md).
 
 Register `CoD.T6Index` through [lui_inject_server_browser.cpp](../client/Game/Client/Executable/modules/lui_pc/lui_inject_server_browser.cpp). Connect the LUI events in the reference's `lui_cod_*` files and load both browser scripts in MP and Zombies. Use the cached heatmap for the globe. Keep the stock input prompts and test switching between keyboard and controller while a menu is open.
@@ -135,6 +137,7 @@ Follow [the handover guide](MIGRATION.md) for candidate eligibility, checkpoint 
 - [ ] Include the license and applicable notices with your release. Check that you can redistribute each third-party file.
 - [ ] Check that your project page or GitHub README credits UNC and links to both the website and the network repository.
 - [ ] Open the online menus in each supported mode and confirm the UNC label is easy to see.
+- [ ] If you show platform icons, check a mixed lobby, a sorted scoreboard, a reused player slot and a host change. Unknown players should have no badge.
 - [ ] Confirm the platform ID in client and host traffic. Send the exact ID and display name to tonytrawl on Discord.
 - [ ] To be featured on the UNC site, include your project name, website, public Discord invite and GitHub repository in that message.
 - [ ] Join a waiting lobby and a running match from a second platform. Try a full lobby, an incorrect PIN and missing content. Check counts after each refusal.

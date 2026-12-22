@@ -13,6 +13,8 @@ Start with the directory client and a single lobby. That gives you a working con
 
 ## Where to start
 
+For player names and lobby titles, see the [PPC console atlas](platform-icons/README.md). It uses the same [platform IDs and artwork](../../integration/platform-icons/README.md) as the other ports. The DDS and cell coordinates are shared across console renderers. The GX2M build targets Wii U.
+
 | Bring up | Read first | What to check on your platform |
 | --- | --- | --- |
 | Directory and presence | [unc.c](unc.c), [endpoint.c](endpoint.c), [resolve.c](resolve.c), [host_index.c](host_index.c) | Send a list request, handle a cookie and confirm your platform appears correctly as both guest and host. |

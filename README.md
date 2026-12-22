@@ -61,6 +61,7 @@ You'll need a T6 engine checkout, game content, your platform's build tools and 
 | --- | --- |
 | Directory, presence, lobby listings, joins and relays | [Network transport](client/Game/Client/Executable/modules/net_direct_pc) |
 | Online menus, browser, globe and Message of the Day | [Lua and native bindings](client/Game/Client/Executable/modules/lui_pc/server_browser) |
+| Player and lobby host icons | [Shared icons and setup for all platforms](integration/platform-icons/README.md) · [PPC console atlas](ports/ppc/platform-icons/README.md) |
 | Find Match, playlists and map votes | [Party code](client/Game/Client/Executable/modules/cl_party_pc) and [example catalog](client/tools/unc/playlists.json) |
 | XP, weapon attachments, camos, Prestige and Zombies stats | [Progression](client/Engine/src/live/live_stats/unc_progression.inc), [local saves](client/Game/Client/Executable/modules/cl_ui_pc) and [host awards](client/Game/Server/Modules/unc_awards.inc) |
 | Host migration | [Frame loop](client/Game/Client/Executable/modules/com_frame_pc), [checkpoints](client/Engine/Include) and [host code](client/Game/Server/Modules) |

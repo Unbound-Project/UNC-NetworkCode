@@ -1,6 +1,8 @@
 * text=auto eol=lf
 *.iwi binary
 *.dds binary
+*.gx2 binary
+*.png binary
 *.glb binary
 *.ff binary
 *.ipak binary
