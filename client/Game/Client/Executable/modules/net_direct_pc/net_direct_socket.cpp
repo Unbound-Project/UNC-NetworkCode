@@ -180,13 +180,20 @@ extern "C" int NetDirectSock_Recv(unsigned int *ip, unsigned short *port, unsign
     }
     len = recvfrom(netdirect_sock, (char *)data, maxsize, 0, (sockaddr *)&from, &fromLen);
     if (len == SOCKET_ERROR) {
-        // WSAEWOULDBLOCK: nothing waiting. WSAEMSGSIZE: larger than the game
-        // ever sends, dropped. WSAECONNRESET: ICMP port unreachable from an
-        // earlier send, not an error for UDP.
+#if UNC_CLIENT_TIMING && defined(_WIN32) && !defined(T6_NX) && !defined(__ANDROID__)
+        // Winsock consumes oversized datagrams and UDP resets. Data behind
+        // them may be ready now. Stop on would-block or a persistent error.
+        const int error = WSAGetLastError();
+        if (error == WSAEMSGSIZE || error == WSAECONNRESET) return -1;
+#endif
         return 0;
     }
     if (len <= 0 || fromLen < (int)sizeof(from) || from.sin_family != AF_INET) {
+#if UNC_CLIENT_TIMING
+        return -1;
+#else
         return 0;
+#endif
     }
     *ip = from.sin_addr.s_addr;
     *port = from.sin_port;

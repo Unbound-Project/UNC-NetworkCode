@@ -527,6 +527,14 @@ extern "C" int NetDirectIndex_TakeHostEvent(int *type, unsigned int *ip, unsigne
 // Browser: list, ping, join
 // ---------------------------------------------------------------------------
 static unsigned int ix_pingGeneration; // survives RequestList/Cancel resets
+#if UNC_CLIENT_TIMING
+enum { IX_DIRECT_TRIES = 3, IX_DIRECT_RETRY_MS = 400, IX_PING_WINDOW_MS = 4000 };
+struct IxDirectPing {
+    DWORD sent[IX_DIRECT_TRIES];
+    unsigned char attempts;
+    bool echoReady;
+};
+#endif
 static struct {
     int state;
     DWORD start;
@@ -543,16 +551,46 @@ static struct {
     char error[96];
     unsigned int pingGen;
     DWORD pingSent;
+#if UNC_CLIENT_TIMING
+    IxDirectPing direct[NETDIRECT_INDEX_MAX_ENTRIES];
+#endif
     DWORD routeSent[NETDIRECT_INDEX_MAX_ENTRIES];
     unsigned char routeStage[NETDIRECT_INDEX_MAX_ENTRIES];
     unsigned int routeIp[NETDIRECT_INDEX_MAX_ENTRIES];       // routeaddr: the host's own endpoint
     unsigned short routePort[NETDIRECT_INDEX_MAX_ENTRIES];
 } ix_list;
 
-// ix_list.routeStage: where a hidden host's ping is. The relay probe runs 1 -> 2 -> 3, a direct
-// ping 4 -> 3; a direct ping that never answers goes back to 1 (relay) instead of staying 4.
+// A hidden host starts at PROBE. Prefer a direct echo when the directory offers an endpoint.
 enum { IX_ROUTE_NONE = 0, IX_ROUTE_PROBE = 1, IX_ROUTE_SENT = 2, IX_ROUTE_DONE = 3, IX_ROUTE_DIRECT = 4 };
+#if UNC_CLIENT_TIMING
+#define IX_ROUTE_DIRECT_MS (IX_DIRECT_TRIES * IX_DIRECT_RETRY_MS)
+
+static void Ix_SendDirectPing(int i, DWORD now)
+{
+    IxDirectPing &p = ix_list.direct[i];
+    if (p.attempts >= IX_DIRECT_TRIES) return;
+    // Hosts echo the existing generation:row token. Give each retry its own generation
+    // so a delayed pong measures the packet it answered, even after another send.
+    char packet[64];
+    int n = _snprintf(packet, sizeof(packet), IX_PREFIX "ping %u:%d", ix_list.pingGen + p.attempts, i);
+    if (n <= 0 || n >= (int)sizeof(packet)) return;
+    p.sent[p.attempts++] = now;
+    Ix_Send(ix_list.routeIp[i], ix_list.routePort[i], packet, n);
+}
+
+static void Ix_SendRoutePing(int i, DWORD now)
+{
+    char packet[96];
+    int n = _snprintf(packet, sizeof(packet), IX_PREFIX "routeping %s %u:%d %s",
+                      Ix_Cookie(), ix_list.pingGen, i, ix_list.entries[i].id);
+    if (n <= 0 || n >= (int)sizeof(packet)) return;
+    ix_list.routeSent[i] = now;
+    ix_list.routeStage[i] = IX_ROUTE_SENT;
+    Ix_SendIndexer(packet, n);
+}
+#else
 #define IX_ROUTE_DIRECT_MS 1200u   // the direct way gets three tries before the relay answers instead
+#endif
 
 static struct {
     int state;
@@ -1088,11 +1126,19 @@ extern "C" void NetDirectIndex_PingList(void)
     int i;
 
     Ix_Lock();
+#if UNC_CLIENT_TIMING
+    ix_list.pingGen = ix_pingGeneration + 1u;
+    ix_pingGeneration += IX_DIRECT_TRIES;
+#else
     ix_list.pingGen = ++ix_pingGeneration;
+#endif
     ix_list.pingSent = GetTickCount();
     for (i = 0; i < ix_list.count; ++i) {
         ix_list.entries[i].pingMs = -1;
         ix_list.entries[i].pingViaUnc = 0;
+#if UNC_CLIENT_TIMING
+        ix_list.direct[i] = IxDirectPing{};
+#endif
         ix_list.routeStage[i] = IX_ROUTE_NONE;
         ix_list.routeIp[i] = 0;
         ix_list.routePort[i] = 0;
@@ -1233,6 +1279,10 @@ extern "C" void NetDirectIndex_ClientFrame(void)
     char why[96];
 
     Ix_Lock();
+#if UNC_CLIENT_TIMING
+    // The receive thread may have started a new probe while we waited.
+    now = GetTickCount();
+#endif
     if (ix_list.state == NETDIRECT_INDEX_WAITING) {
         if (ix_ip == 0 && ix_addrError[0] != '\0') {
             Ix_FailRequest(&ix_list.state, ix_list.error, (int)sizeof(ix_list.error), ix_addrError);
@@ -1277,6 +1327,32 @@ extern "C" void NetDirectIndex_ClientFrame(void)
             ++ix_mod.tries;
         }
     }
+#if UNC_CLIENT_TIMING
+    // The first send fixes the direct deadline. Retries only move the next resend time.
+    for (int i = 0; i < ix_list.count; ++i) {
+        if (ix_list.routeStage[i] != IX_ROUTE_DIRECT) continue;
+        IxDirectPing &p = ix_list.direct[i];
+        if (now - ix_list.pingSent >= IX_PING_WINDOW_MS) {
+            ix_list.routeStage[i] = IX_ROUTE_DONE;
+            continue;
+        }
+        if (now - p.sent[0] >= IX_ROUTE_DIRECT_MS) {
+            if (p.echoReady) {
+                Ix_SendRoutePing(i, now);
+                continue;
+            }
+            // Recover a lost probeready once, using the original directory token.
+            char packet[96];
+            ix_list.routeStage[i] = IX_ROUTE_PROBE;
+            int n = _snprintf(packet, sizeof(packet) - 1, IX_PREFIX "probe %s %u:%d %s", Ix_Cookie(),
+                          ix_list.pingGen, i, ix_list.entries[i].id);
+            packet[sizeof(packet) - 1] = '\0';
+            if (n > 0 && n < (int)sizeof(packet)) Ix_SendIndexer(packet, n);
+            continue;
+        }
+        if (p.attempts && now - p.sent[p.attempts - 1] >= IX_DIRECT_RETRY_MS) Ix_SendDirectPing(i, now);
+    }
+#else
     // A hidden host that answered routeaddr: repeat the ping while its router opens the way, so a
     // first packet lost in the setup does not cost the browser's number. When the direct way never
     // answers (a symmetric router), ask the relay again: the browser then shows the relay's RTT
@@ -1304,6 +1380,7 @@ extern "C" void NetDirectIndex_ClientFrame(void)
         packet[sizeof(packet) - 1] = '\0';
         if (n > 0 && n < (int)sizeof(packet)) Ix_Send(ix_list.routeIp[i], ix_list.routePort[i], packet, n);
     }
+#endif
     if (ix_count.state == NETDIRECT_INDEX_WAITING) {
         // An indexer that predates `count` never answers: the menus then show no number.
         if ((ix_ip == 0 && ix_addrError[0] != '\0') || now - ix_count.start >= IX_LIST_TIMEOUT_MS) {
@@ -1703,6 +1780,10 @@ extern "C" int NetDirectIndex_TakePacket(unsigned int ip, unsigned short port, c
     }
 
     Ix_Lock();
+#if UNC_CLIENT_TIMING
+    // Compare replies with timestamps from the current locked generation.
+    now = GetTickCount();
+#endif
     fromIndexer = ix_ip != 0 && ip == ix_ip && ntohs(port) == ix_port;
     if (!fromIndexer) {
         // Browser pings to a published host, and their answers.
@@ -1720,6 +1801,24 @@ extern "C" int NetDirectIndex_TakePacket(unsigned int ip, unsigned short port, c
         } else if (strcmp(tok[0], "pong") == 0 && ntok == 2) {
             unsigned int gen=0;int index=-1;
             const bool parsed=Ix_ParsePingToken(tok[1],&gen,&index);
+#if UNC_CLIENT_TIMING
+            const unsigned int attempt = gen - ix_list.pingGen;
+            const bool known = parsed && index >= 0 && index < ix_list.count &&
+                now - ix_list.pingSent < IX_PING_WINDOW_MS;
+            const bool routed = known && ix_list.routeStage[index] == IX_ROUTE_DIRECT &&
+                attempt < ix_list.direct[index].attempts &&
+                now - ix_list.direct[index].sent[0] < IX_ROUTE_DIRECT_MS &&
+                ix_list.routeIp[index] == ip && ix_list.routePort[index] == ntohs(port);
+            const bool listed = known && gen == ix_list.pingGen && ix_list.routeStage[index] == IX_ROUTE_NONE &&
+                ix_list.entries[index].ip == ip && ix_list.entries[index].port == ntohs(port);
+            if (routed) {
+                ix_list.entries[index].pingMs = (int)(now - ix_list.direct[index].sent[attempt]);
+                ix_list.entries[index].pingViaUnc = 0;
+                ix_list.routeStage[index] = IX_ROUTE_DONE;
+            } else if (listed && ix_list.entries[index].pingMs < 0) {
+                ix_list.entries[index].pingMs = (int)(now - ix_list.pingSent);
+            }
+#else
             const bool known = parsed && gen == ix_list.pingGen && index >= 0 && index < ix_list.count;
             const bool routed = known && ix_list.routeStage[index] == IX_ROUTE_DIRECT &&
                 ix_list.routeIp[index] == ip && ix_list.routePort[index] == ntohs(port);
@@ -1733,6 +1832,7 @@ extern "C" int NetDirectIndex_TakePacket(unsigned int ip, unsigned short port, c
             } else if (listed && now-ix_list.pingSent<4000u && ix_list.entries[index].pingMs < 0) {
                 ix_list.entries[index].pingMs = (int)(now - ix_list.pingSent);
             }
+#endif
         }
         Ix_Unlock();
         return 1;
@@ -1741,6 +1841,14 @@ extern "C" int NetDirectIndex_TakePacket(unsigned int ip, unsigned short port, c
     if ((strcmp(tok[0], "probeready") == 0 || strcmp(tok[0], "routepong") == 0) && ntok == 3) {
         unsigned int gen=0;int index=-1;
         const bool valid=Ix_ParsePingToken(tok[1],&gen,&index);
+#if UNC_CLIENT_TIMING
+        if (valid && gen == ix_list.pingGen && index >= 0 && index < ix_list.count &&
+            ix_list.entries[index].ip == 0 && strcmp(ix_list.entries[index].id, tok[2]) == 0 &&
+            now - ix_list.pingSent < IX_PING_WINDOW_MS) {
+            if (strcmp(tok[0], "probeready") == 0) {
+                if (ix_list.routeStage[index] == IX_ROUTE_DIRECT) ix_list.direct[index].echoReady = true;
+                else if (ix_list.routeStage[index] == IX_ROUTE_PROBE) Ix_SendRoutePing(index, now);
+#else
         if (valid && gen == ix_list.pingGen && index >= 0 && index < ix_list.count &&
             ix_list.entries[index].ip == 0 && strcmp(ix_list.entries[index].id, tok[2]) == 0 &&
             now - ix_list.pingSent < 4000) {
@@ -1752,6 +1860,7 @@ extern "C" int NetDirectIndex_TakePacket(unsigned int ip, unsigned short port, c
                               Ix_Cookie(), tok[1], tok[2]);
                 reply[sizeof(reply) - 1] = '\0';
                 if (n > 0 && n < (int)sizeof(reply)) Ix_SendIndexer(reply, n);
+#endif
             } else if (strcmp(tok[0], "routepong") == 0 && ix_list.routeStage[index] == IX_ROUTE_SENT) {
                 ix_list.entries[index].pingMs = (int)(now - ix_list.routeSent[index]);
                 ix_list.entries[index].pingViaUnc = 1;
@@ -1769,14 +1878,22 @@ extern "C" int NetDirectIndex_TakePacket(unsigned int ip, unsigned short port, c
         unsigned short directPort=0;
         if (Ix_ParsePingToken(tok[1],&gen,&index) && gen == ix_list.pingGen && index >= 0 &&
             index < ix_list.count && ix_list.entries[index].ip == 0 &&
+#if UNC_CLIENT_TIMING
+            ix_list.routeStage[index] == IX_ROUTE_PROBE && !ix_list.direct[index].attempts &&
+            now - ix_list.pingSent < IX_PING_WINDOW_MS &&
+#endif
             strcmp(ix_list.entries[index].id, tok[2]) == 0 && Ix_ParseAddr(tok[3], &directIp, &directPort)) {
             ix_list.routeIp[index] = directIp;
             ix_list.routePort[index] = directPort;
             ix_list.routeStage[index] = IX_ROUTE_DIRECT;
+#if UNC_CLIENT_TIMING
+            Ix_SendDirectPing(index, now);
+#else
             ix_list.routeSent[index] = now;
             n = _snprintf(reply, sizeof(reply) - 1, IX_PREFIX "ping %u:%d", ix_list.pingGen, index);
             reply[sizeof(reply) - 1] = '\0';
             if (n > 0 && n < (int)sizeof(reply)) Ix_Send(directIp, directPort, reply, n);
+#endif
         }
     } else if (strcmp(tok[0], "cookie") == 0 && ntok >= 2 && strlen(tok[1]) < sizeof(ix_cookie)) {
         // The address is proven with this; whatever waited for it goes again now.

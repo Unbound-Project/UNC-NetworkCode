@@ -10,6 +10,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 REV = "aba263b9ea93cc9219d2aa359e2e1a130447f5bb"
 BROWSER = Path("Game/Client/Executable/modules/lui_pc/server_browser")
+SOCKET_HEADER = Path("client/Game/Client/Executable/modules/net_direct_pc/net_direct_socket.h")
 
 
 def reference(repo, dest):
@@ -85,6 +86,8 @@ def main():
         parser.add_argument("--with-" + name, action="append_const", const=name,
                             dest="examples", help=description)
     parser.add_argument("--with-kennel", action="store_true", help="Include the separate k9 playlist content")
+    parser.add_argument("--with-client-timing", action="store_true",
+                        help="Enable browser ping and UDP receive improvements in the staged client")
     args = parser.parse_args()
     out = args.output.resolve()
     if out.exists() or ROOT in out.parents or (args.engine and args.engine.resolve() in out.parents):
@@ -115,6 +118,13 @@ def main():
             test = "project-kennel/test_kennel_policy.cpp"
             shutil.copyfile(ROOT / test, tree / test)
         add_examples(tree, set(args.examples or []) | ({"kennel"} if args.with_kennel else set()))
+        if args.with_client_timing:
+            header = tree / SOCKET_HEADER
+            source = header.read_bytes()
+            default = b"#define UNC_CLIENT_TIMING 0"
+            if source.count(default) != 1:
+                raise ValueError("Expected one UNC_CLIENT_TIMING default in the staged socket header")
+            header.write_bytes(source.replace(default, b"#define UNC_CLIENT_TIMING 1"))
         subprocess.run([sys.executable, "-I", str(tree / "client/tools/lui/server_browser/embed_lua.py")],
                        check=True)
         if not (tree / "client" / BROWSER / "lui_server_browser_lua.inc").stat().st_size:

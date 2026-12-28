@@ -7,6 +7,11 @@
 
 #include "client_not_retail.h"
 
+// Keep this setting consistent across the socket, browser and their callers.
+#ifndef UNC_CLIENT_TIMING
+#define UNC_CLIENT_TIMING 0
+#endif
+
 #if BO2_NOT_RETAIL // NOT RETAIL: direct UDP transport
 
 #define NETDIRECT_DEFAULT_PORT 4976   // net_port default (NET_OpenIP, 0x1370)
@@ -31,8 +36,8 @@ int NetDirectSock_TestRandom(unsigned char *out, int length);
 unsigned int NetDirectSock_RouteIp(unsigned int peerIp);
 #endif
 
-// One datagram, non-blocking. Returns its length, 0 when nothing is waiting
-// (or the datagram was dropped: too large, not IPv4).
+// Positive length for data, 0 to stop reading. With UNC_CLIENT_TIMING enabled,
+// count -1 (discarded datagram or consumed UDP reset) against the read budget.
 int NetDirectSock_Recv(unsigned int *ip, unsigned short *port, unsigned char *data, int maxsize);
 
 // Returns the bytes sent, or -1.

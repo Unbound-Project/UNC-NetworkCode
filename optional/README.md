@@ -15,6 +15,7 @@ python integration/stage.py D:\UNC-review --with-player-cards --with-globe
 | `--with-player-cards` | Emblem editor and calling card presentation. Rank and Prestige still come from the player profile. |
 | `--with-leaderboards` | Local Zombies records. These are personal results on the device. UNC does not publish a global ranking. |
 | `--with-globe` | The T6 globe panel, textures and shaders. [Heatmap data](../integration/ACTIVITY.md) and player counts stay in core. |
+| `--with-client-timing` | [Client packet timing](../integration/CLIENT_TIMING.md) for browser pings and UDP reads. The optional 32 ms input change requires a separate edit in your engine. |
 
 A token claim can change a player's local balance. If you include redemption, check that the player earned the achievement and that a second claim pays nothing. Keep regular weapon unlocks, match XP and award receipts independent of the menu. Never award extra match XP for installing an example.
 

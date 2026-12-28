@@ -3036,7 +3036,12 @@ static int __cdecl NetDirect_RecvHook(netadr_t *from, uchar *data, int maxsize)
     // to a cap that keeps a flood from holding the frame.
     for (tries = 0; tries < NETDIRECT_READS_PER_CALL; ++tries) {
         len = NetDirectSock_Recv(&ip, &port, (unsigned char *)data, maxsize);
+#if UNC_CLIENT_TIMING
+        if (len < 0) continue;
+        if (len == 0) {
+#else
         if (len <= 0) {
+#endif
             return 0;
         }
 #if defined(_WIN32) && !defined(T6_NX) && !defined(__ANDROID__)
@@ -3093,7 +3098,12 @@ void NetDirect_PumpFencedDonorStandby()
     if (NetDirectSock_Port() == 0) return;
     for (int tries = 0; tries < NETDIRECT_READS_PER_CALL; ++tries) {
         const int len = NetDirectSock_Recv(&ip, &port, data, (int)sizeof(data));
+#if UNC_CLIENT_TIMING
+        if (len < 0) continue;
+        if (len == 0) break;
+#else
         if (len <= 0) break;
+#endif
         if (TakeStandby(ip, port, data, len)) ++standbyPackets;
     }
     if (standbyPackets && !logged) {
