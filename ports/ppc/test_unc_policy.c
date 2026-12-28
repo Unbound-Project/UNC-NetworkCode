@@ -30,6 +30,7 @@ void Dvar_SetFromStringByName(const char*k,const char*v){
 }
 int native_party_in(void*p){assert(p==native_lobby);return party;}
 int native_party_host(void*p){assert(p==native_lobby);return leader;}
+static int public_mm;int unc_public_mm_host(void){return public_mm;}
 int unc_local_unlock(void){return preference;}
 int host_enabled(void){return hosting;}
 U32 Sys_Milliseconds(void){return now;}
@@ -44,6 +45,8 @@ int main(void){
  session_modes=2;assert(!unc_effective_unlock());home="0";assert(unc_effective_unlock());
  session_modes=6;assert(!unc_effective_unlock());session_modes=2;
  host="1";assert(!unc_effective_unlock());preference=1;assert(unc_effective_unlock());
+ public_mm=1;assert(!unc_effective_unlock()&&preference);mod="mods/test";assert(unc_match_modified());
+ mod="";public_mm=0;assert(unc_effective_unlock()&&preference);
  host="";party=1;active=1;stage=3;assert(!unc_effective_unlock());
  U8*m=native_lobby+MEMBERS+3*STRIDE;
  set32(native_lobby+HOST_NUM,3);set32(m+FLAGS,0x84);assert(!unc_effective_unlock());
@@ -64,4 +67,3 @@ int main(void){
  active=0;session_modes=2;home="1";assert(unc_effective_unlock()&&preference);
  puts("PASS: host MP flag, inactive seats, System Link, version isolation, transfer policy, mod veto, ZM report and saved preference");
 }
-

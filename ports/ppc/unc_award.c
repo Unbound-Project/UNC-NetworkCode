@@ -1,6 +1,7 @@
+#include "unc_badges.h"
 /* F148: earning into the local UNC profile. The matching PC protocol is 0706af4f.
 
-   The UNC Windows client awards
+   The Windows build of UNC (Erick's, ERICK-upstream-20261122, WII_U_MATCHMAKING_PROGRESSION_MIGRATION.md) awards
    rank XP, career totals, wins and the match report with reliable server commands of its own, because a System
    Link match has no stats link between host and player. This file is both ends of those commands on the console,
    word for word the Windows formats, so a Wii U player earns on a Windows host and a Windows player on a Wii U host.
@@ -326,6 +327,60 @@ static void add_win(U8*stats,int start,int award){
 }
 /* F122: the Windows build's eleven Zombies stats, in the order of their numbers on the wire (unc_zombie_stats.h) */
 static const char*const ZM_STATS[11]={"time_played_total","weighted_downs","weighted_rounds_played","kills","rounds","downs","deaths","headshots","revives","wins","losses"};
+
+/* All eleven fields use the existing T unczm order. Sources are exclusive:
+   never combine stock with earned, or pass either read-only view to an award. */
+extern const U8*zr_earned(void),*zr_stock(void);
+static int zr_row(const U8*set,char*text){
+ char*p=text;int any=0;
+ if(!set)return 0;
+ for(int i=0;i<11;++i){
+  U32 n=get_stat(set,ZM_STATS[i]);
+  if(n>0x7fffffffu)return 0;
+  any|=n!=0;
+  if(i)*p++=',';
+  p=dec(p,n);
+ }
+ return any;
+}
+static void zr_frontend(int local){
+ static int last_owner=-1,last_slot=-1,source;
+ static char last[128];
+ static U32 check;
+ static int rescan;
+ int owner=(session_modes&(ZOMBIES|ONLINE))==ZOMBIES?unc_profile_owner():-1;
+ int slot=owner>=0?unc_profile_slot():-1;
+ if((U32)owner>=4||slot<0){
+  if(last_owner>=0){
+   Dvar_SetFromStringByName("ub_unc_zm_source","");
+   Dvar_SetFromStringByName("ub_unc_zm_career","");
+   Dvar_SetFromStringByName("ub_unc_zm_owner","");
+   source=0;last[0]=0;last_owner=last_slot=-1;
+  }
+  return;
+ }
+ if(primed(local)||is_server_running()||(active&&stage!=3)||migrating){rescan=1;return;}
+ U32 now=Sys_Milliseconds();
+ int changed=rescan||last_owner!=owner||last_slot!=slot;
+ if(!changed&&(int)(now-check)<0)return;
+ check=now+1000;rescan=0;
+ char text[128],who[12];int next;
+ /* On a cold sandbox entry the first read can touch the card. Never poll
+    that file. A profile switch or return from gameplay invalidates the view. */
+ if(!changed&&slot==1&&source==1)return;
+ if((changed||slot==0)&&zr_row(zr_earned(),text))next=1;
+ else if(zr_row(zr_stock(),text))next=2;
+ else{next=0;text[0]=0;}
+ if(last_owner!=owner||source!=next||!is(text,last)){
+  if(source)Dvar_SetFromStringByName("ub_unc_zm_source","");
+  dec(who,(U32)owner);Dvar_SetFromStringByName("ub_unc_zm_owner",who);
+  Dvar_SetFromStringByName("ub_unc_zm_career",text);
+  Dvar_SetFromStringByName("ub_unc_zm_source",next==1?"earned":next==2?"stock":"");
+  source=next;put(last,text);
+ }
+ last_owner=owner;last_slot=slot;
+}
+
 static void add_zm(U8*stats,U32 stat,int delta){
  if(stat>=11||delta<-1000||delta>1000||!delta){++n_refused;return;}
  const char*p[3]={LIST,ZM_STATS[stat],VALUE};
@@ -371,13 +426,13 @@ static void add_gun(U8*stats,int item,U32 amount){
 enum{ZM_NAMES=24,ZM_NAME_LEN=40};
 typedef struct{char name[ZM_NAME_LEN];int value,block;}ZmEntry;
 enum{ZM_BLOCKS=12,ZM_GROUPS=6};
-typedef struct{int count;ZmEntry entry[ZM_NAMES];int board[ZM_BLOCKS];}ZmRow;
+typedef struct{int count;ZmEntry entry[ZM_NAMES];int board[ZM_BLOCKS],credit[ZM_BLOCKS];}ZmRow;
 static ZmRow zm_rows[SLOTS];
 static int zm_started;
 static void reset_rows(void){
  for(int i=0;i<SLOTS;++i){
   zm_rows[i].count=0;
-  for(int j=0;j<ZM_BLOCKS;++j)zm_rows[i].board[j]=0;
+  for(int j=0;j<ZM_BLOCKS;++j)zm_rows[i].board[j]=zm_rows[i].credit[j]=0;
  }
  zm_self=-1;
 }
@@ -407,6 +462,7 @@ static int saturated(int old,int delta){
  return delta>0x7fffffff-old?0x7fffffff:old+delta;
 }
 static void zm_delta(int slot,const char*name,int delta){
+ if(same_name(name,"weighted_downs"))return;
  ZmEntry*entries=zm_rows[slot].entry;
  int n=zm_rows[slot].count;
  for(int i=0;i<n;++i)if(is(entries[i].name,name)){
@@ -425,6 +481,7 @@ int unc_zm_match_stat(int client,int block){
   ZmEntry*e=&zm_rows[client].entry[i];
   if(e->block==block)sum=saturated(sum,e->value);
  }
+ if(zm_rows[client].credit[block-1]>sum)sum=zm_rows[client].credit[block-1];
  int scoreboard=zm_rows[client].board[block-1];
  return scoreboard>sum?scoreboard:sum;
 }
@@ -437,9 +494,22 @@ static void remember_self(int local){
      slot before accepting the first delta for the local user there. */
   zm_rows[client]=zm_rows[zm_self];
   zm_rows[zm_self].count=0;
-  for(int i=0;i<ZM_BLOCKS;++i)zm_rows[zm_self].board[i]=0;
+  for(int i=0;i<ZM_BLOCKS;++i)zm_rows[zm_self].board[i]=zm_rows[zm_self].credit[i]=0;
  }
  zm_self=client;
+}
+
+
+/* F122 hosts may supply only the numbered local event. It is another
+   observation of a counter, never a second contribution to a named event.
+   Weighted downs and rounds are distinct career fields. */
+static void zr_credit(int local,U32 stat,int delta){
+ static const U8 blocks[11]={0,0,0,1,0,3,7,6,4,0,0};
+ if(stat>=11||!blocks[stat]||delta<-1000||delta>1000||!delta)return;
+ remember_self(local);
+ if((U32)zm_self>=8)return;
+ int *p=zm_rows[zm_self].credit+blocks[stat]-1;
+ *p=saturated(*p,delta);
 }
 
 /* Local bests. The PC menu stores per-player maxima grouped by map, mode and
@@ -547,7 +617,9 @@ static void finish_zm(void){
 }
 static int best_filter(void){
  U32 v;
- if(!word(string_dvar("ub_unc_zm_filter"),&v)||v<11||v>38||v%10<1||v%10>8)return 0;
+ extern const char*mm_dvar_text(const void*);
+ void*d=Dvar_FindVar("ub_unc_zm_filter");
+ if(!d||!word(mm_dvar_text(d),&v)||v<11||v>38||v%10<1||v%10>8)return 0;
  return (int)v;
 }
 static void best_row(int group,const Best*best){
@@ -576,8 +648,7 @@ static void best_frontend(void){
  if(owner>=0)change_owner(owner);
  if(best_owner<0)return;
  U32 now=Sys_Milliseconds();
- if(retry_at&&(int)(now-retry_at)<0)return;
- if(waiting){
+ if(waiting&&(!retry_at||(int)(now-retry_at)>=0)){
   /* One key per frame. Keep its old bank if writing/reading the new bank fails. */
   for(int group=0;group<ZM_GROUPS;++group)for(int index=0;index<BEST_FILTERS;++index){
    if(!pending[group][index].dirty)continue;
@@ -595,9 +666,13 @@ static void best_frontend(void){
   selected_filter=filter;next_group=1;
   Dvar_SetFromStringByName("ub_unc_zm_loaded","");
  }
+ static U32 read_retry;static int read_filter=-1,read_owner=-1;
+ if(read_filter!=filter||read_owner!=owner){read_filter=filter;read_owner=owner;read_retry=0;}
  if(next_group<=ZM_GROUPS){
+  if(read_retry&&(int)(now-read_retry)<0)return;
   Best row;
-  if(!read_best(next_group,filter,&row,0)){retry_at=now+15000;return;}
+  if(!read_best(next_group,filter,&row,0)){read_retry=now+15000;return;}
+  read_retry=0;
   best_row(next_group++,&row);
   if(next_group>ZM_GROUPS){
    char key[12];dec(key,(U32)filter);Dvar_SetFromStringByName("ub_unc_zm_loaded",key);
@@ -624,9 +699,10 @@ static void sample_zm(int local){
  int found=0;
  for(U32 row=0;row<count;++row)if(*(const volatile int*)(board+row*SB_ROW+SB_ROW_CLIENT)==zm_self)found=1;
  if(!found)return;
+ /* A verified roster can precede the optional native score row. */
+ run.players=(int)count;
  const U8*score=native_score_row(local,zm_self);
  if(!score)return;
- run.players=(int)count;
  /* CG_GetColumnValue uses offset 0x20 + 4 * column for these five types.
     A reliable stat and a scoreboard column are two views of the same total. */
  for(int i=0;i<5;++i){
@@ -645,6 +721,7 @@ static void connected(int local){
  }
 }
 void unc_award_join(int blocked){
+ unc_badge_reset();
  finish_zm();
  remote_armed=blocked>=0;join_denied=blocked!=0;
  match_denied=migrating=authority_seen=guest_playing=0;
@@ -653,6 +730,7 @@ void unc_award_join(int blocked){
  if(remote_armed)reset_rows(); /* leave the last scoreboard available after disconnect */
 }
 void unc_award_migrating(void){
+ unc_badge_reset();
  if(!remote_armed)return;
  if(modded())match_denied=1;
  if(match_denied)run.blocked=1;
@@ -712,6 +790,7 @@ static void command(int local,int count,const char*const*w){
   int stat,delta;
   if(count!=4||!number(w[2],&stat)||!number(w[3],&delta)||stat<0||!reliable(local)){++n_refused;return;}
   add_zm(stats,(U32)stat,delta);
+  zr_credit(local,(U32)stat,delta);
  }else ++n_other;
  if(!(session_modes&ZOMBIES))check_achievements(local,stats);
 }
@@ -725,6 +804,7 @@ void unc_cg_deploy(int local){
  /* F125: the stock achievement command; recorded for the primary local player, then the game's own (empty) handling */
  if(count>=2&&w&&w[0]&&w[0][0]=='#'&&!w[0][1]&&w[1]&&earning(local,!!(session_modes&ZOMBIES)))unc_achievement(w[1],local);
  /* F131: a chat line of the match's server ("+" say, "j" say_team): shown by unc_chat.c; the game's handler has no case for it */
+ if(!migrating&&unc_badge_command(local,count,w))return;
  if(unc_chat_command(local,count,w))return;
  /* F127: T uncmig... is the host-migration follower's (unc_migrate_game.c); every other T unc... is an award */
  if(count>=2&&w&&w[0]&&w[0][0]=='T'&&!w[0][1]&&w[1]&&w[1][0]=='u'&&w[1][1]=='n'&&w[1][2]=='c'){if(!unc_migrate_command(local,count,w))command(local,count,w);return;}
@@ -756,6 +836,7 @@ static int active_slot(int slot){
  return *(const int*)c==SV_ACTIVE&&!*(const U32*)(c+0x40288); /* SV_IsTestClient */
 }
 void unc_award_new_game(void){
+ unc_badge_sv_new_game();
  if(!ended&&is_server_running())return;                    /* a round restart: the same match */
  __atomic_store_n(&host_denied,0,__ATOMIC_RELEASE);
  notice_sent=0;zm_started=0;
@@ -766,6 +847,7 @@ void unc_award_new_game(void){
 /* The game server owns both the slot array and the reliable queue. Never send its
    policy on a UI callback. Clear a departed player's bit so a replacement is told. */
 void unc_award_host_frame(void){
+ if(hosting()&&is_server_running())unc_badge_sv_tick(slot_count());
  if(!hosting()||!is_server_running()||ended||!unc_award_host_blocked())return;
  int count=slot_count();
  U32 humans=0;
@@ -806,6 +888,7 @@ static void score_fallback(int local){
 void unc_award_frame(void){
  static int reconciled;
  int local=primary_client();
+ zr_frontend(local);
  connected(local);
  if((session_modes&(ONLINE|ZOMBIES))||unc_profile_slot()!=0||!native_rank_table[RANK_TABLE_VALID])reconciled=0;
  else if(!reconciled&&(!(active||hosting())||!unc_award_blocked())){

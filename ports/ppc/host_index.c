@@ -1,3 +1,4 @@
+#include "port_target.h"
 #include "host_runtime.h"
 extern const char*unc_mm_id(void),*unc_mm_revision(void),*unc_mm_name(void);
 extern volatile U32 session_modes;
@@ -179,7 +180,7 @@ static void make_info(int match){
  U32 count=0;if(match&&host_clients){for(int i=0;i<max;++i)if(*(U32*)(host_clients+(U32)i*0x4e100)>4)++count;}
  else {int members=host_party_count(native_lobby);count=members>0?(U32)members:0;}
  if(count>(U32)max)count=(U32)max;
- p=text(p,"\\players\\");p=decimal(p,count);p=text(p,"\\max\\");p=decimal(p,(U32)max);p=text(p,"\\plat\\wiiu");const char*pin=get("ub_unc_host_pin");if(pin_ok(pin)){p=text(p,"\\pin\\");text(p,pin);}
+ p=text(p,"\\players\\");p=decimal(p,count);p=text(p,"\\max\\");p=decimal(p,(U32)max);p=text(p,"\\plat\\" UNC_DIRECTORY_ID);const char*pin=get("ub_unc_host_pin");if(pin_ok(pin)){p=text(p,"\\pin\\");p=text(p,pin);}
  if(unc_match_modified()||(!zm&&unc_effective_unlock()))text(p,"\\modded\\1");
  Dvar_SetFromStringByName("ub_unc_host_listing_state",match?"match":"lobby");
 }

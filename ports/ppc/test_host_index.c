@@ -155,6 +155,7 @@ int main(void){
  int sampled=lan_queries;for(int i=0;i<60;++i)host_index_frame();
  assert(sampled==1&&lan_queries==sampled);
  unlocked=1;make_info(0);assert(strstr(current_info,"\\modded\\1"));
+ pin="0123";make_info(0);assert(strstr(current_info,"\\pin\\0123\\modded\\1"));pin="";
  session_modes=18;make_info(0);assert(!strstr(current_info,"\\modded\\1"));
  modified=1;make_info(1);assert(strstr(current_info,"\\modded\\1"));
  modified=unlocked=0;session_modes=2;make_info(0);assert(!strstr(current_info,"\\modded\\1"));
@@ -237,7 +238,7 @@ int main(void){
  const char *old_cookie="T6IX1 cookie aaaaaaaaaaaaaaaa";
  host_index_receive(IX_IP,IX_PORT,(const U8*)old_cookie,(U32)strlen(old_cookie));
  host_index_frame();assert(head==tail&&idle_status_writes==2);
- request="1";name="";pin="0123";host_index_frame();assert(strstr(sent,"Tony's lobby")&&strstr(sent,"\\plat\\wiiu\\pin\\0123"));
+ request="1";name="";pin="0123";host_index_frame();assert(strstr(sent,"Tony's lobby")&&strstr(sent,"\\plat\\" UNC_DIRECTORY_ID "\\pin\\0123"));
  before=sends;now+=1999;host_index_frame();assert(sends==before);++now;host_index_frame();assert(sends==before+1);
  receive(c);receive("T6IX1 ok NEW234 2");assert(interval_ms==2000);
  pin="12x4";now+=1000;host_index_frame();assert(!strstr(sent,"\\pin\\"));

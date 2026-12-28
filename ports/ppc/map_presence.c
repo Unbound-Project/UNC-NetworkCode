@@ -182,6 +182,8 @@ void map_presence_frame(void){if(__atomic_load_n(&publish_pending,__ATOMIC_RELAX
 
 /* UI_LoadMaps, entry hook. */
 void unc_load_maps(void){
+ extern void atlas_detach(void);
+ atlas_detach();
  saved_load_maps();
  capture();
  if(Sys_IsMainThread())cm_refresh();        /* the custom map table, so the Custom Maps pin's row has its answer */

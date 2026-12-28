@@ -138,7 +138,7 @@ Keep the heatmap request and cache even if you skip the globe artwork. For a bui
 
 ## Host migration
 
-Follow [the handover guide](MIGRATION.md) for candidate eligibility, checkpoint recovery, lobby registration and the three-client test. The Wii U F148 example can follow a Windows host over a private direct connection. Treat console hosting and relay recovery as separate work.
+Follow [the handover guide](MIGRATION.md) for candidate eligibility, checkpoint recovery, lobby registration and the three-client test. The Wii U PL1UB6 example can follow a Windows host over a private direct connection. Treat console hosting and relay recovery as separate work.
 
 ## Before you ship
 

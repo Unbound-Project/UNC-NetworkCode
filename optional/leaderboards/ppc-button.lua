@@ -1,1 +1,2 @@
-  frontButton(m,"LOCAL LEADERBOARDS",function(self,c) self:openPopup("UnboundZombieBests",c) end)
+  local row=frontButton(m,"BARRACKS",openZombieBarracks)
+  row.hintText="Your Zombies stats and personal bests."

@@ -204,7 +204,14 @@ void dc_connect(void){
  dc_zm_location_hint("");
  if(dc_connect_address(arg)){unc_clear_route();unc_policy_leave();unc_award_join(0);}
 }
-int dc_connect_lobby(const char*arg){if(!dc_connect_address(arg))return 0;lobby_request=1;return 1;}
+static U32 lobby_crc;
+int dc_connect_lobby(const char*arg,U32 hint){
+ if(!dc_connect_address(arg))return 0;
+ /* Only the two variants already supported by getinfo and schema.c.
+    Legacy lists without this key retain the proven cold-start dialect. */
+ lobby_crc=hint==pc_schema_crc?pc_schema_crc:pc_schema_cold_crc;
+ lobby_request=1;return 1;
+}
 int dc_connect_address(const char*arg){
  if(active){status("Direct connection already active; leave it before joining");return 0;}
  if(resolving){status("Direct address lookup already in progress");return 0;}
@@ -366,7 +373,7 @@ void dc_frame(void){
   if(profile_reports){Dvar_SetFromStringByName("ub_unc_local_profile","");Dvar_SetFromStringByName("ub_unc_roster_name","");profile_reports=0;}
   tx=rx=bad_packets=0;info_ready=0;dc_fail=0;map[0]=gametype[0]=zm_location[0]=0;active=1;stage=1;started_at=now;last_query=now-1000;
   Dvar_SetFromStringByName("ub_dc_active","1");status("Requesting direct host map and game mode...");
-  if(lobby_request){mode_changed=1;for(int m=0;m<4;++m)session_set(m,m==1||m==3);stage=3;selected_schema_crc=pc_schema_cold_crc;pc_party_start();status("Joining PC lobby through native party lifecycle...");}
+  if(lobby_request){mode_changed=1;for(int m=0;m<4;++m)session_set(m,m==1||m==3);stage=3;selected_schema_crc=lobby_crc==pc_schema_crc?pc_schema_crc:pc_schema_cold_crc;pc_party_start();status("Joining PC lobby through native party lifecycle...");}
   OSReport("[Unbound PC1] target %u.%u.%u.%u:%u\n",ip[0],ip[1],ip[2],ip[3],e.port);
  }
  if(!active)return;
@@ -381,7 +388,7 @@ void dc_frame(void){
   if((U32)(now-started_at)>8000){dc_fail=2;ended();if(unc_retry())return;status("Host info timed out: check address, UDP reachability and ub_pc_framed");return;}
   if((U32)(now-last_query)>=1000){last_query=now;
    static const U8 query[]={255,255,255,255,'g','e','t','i','n','f','o',' ','u','b','_','d','c','1'};
-   
+
    dc_send(client_network(join_local),(int)sizeof(query),query,&peer);
   }
  }else if(stage==3){if(pc_party_tick()<0){int refused=pc_party_refused();dc_fail=refused==1?1:refused?3:2;unc_follow_note(refused==1?"lobby full":"party ended");ended();

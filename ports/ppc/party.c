@@ -53,7 +53,8 @@ void pc_party_handshake(void*p){
  if(!active||!pc_party_enabled){saved_party_handshake(p);return;}
  int e=pc_scope_enter();if(!e)return;
  U8 buf[512];Msg m;MSG_Init(&m,buf,sizeof(buf));party_string(&m,"2joinParty");
- native_long(&m,2091);native_long(&m,pc_schema_cold_crc);native_long(&m,0);
+ extern U32 selected_schema_crc;
+ native_long(&m,2091);native_long(&m,selected_schema_crc==pc_schema_crc?pc_schema_crc:pc_schema_cold_crc);native_long(&m,0);
  party_int64(&m,0);native_byte(&m,255);native_short(&m,0);native_long(&m,0x1cf6f4);
  native_byte(&m,1);native_byte(&m,1);native_long(&m,get(p,0x1dd4));native_long(&m,0);
  native_bit1(&m);party_int64(&m,party_xuid(client_controller(join_local)));native_bit0(&m);

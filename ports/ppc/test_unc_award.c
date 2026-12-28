@@ -115,7 +115,15 @@ int unc_profile_note_write(const char*name,const char*text,U32 n){
  if(index==note_count){assert(note_count<16);strcpy(notes[note_count++].name,name);}
  memcpy(notes[index].data,text,n);return 0;
 }
+static char zr_text[144],zr_who[8],zr_kind[10];
+static int zr_reads,zr_updates,zr_retail;
+const U8*zr_stock(void){return zr_retail?stable_set:0;}
+const U8*zr_earned(void){++zr_reads;return normal_set;}
+const char*mm_dvar_text(const void*d){return Dvar_GetString(d);}
 void Dvar_SetFromStringByName(const char*key,const char*value){
+ if(!strcmp(key,"ub_unc_zm_career")){assert(strlen(value)<sizeof zr_text);strcpy(zr_text,value);++zr_updates;return;}
+ if(!strcmp(key,"ub_unc_zm_owner")){assert(strlen(value)<sizeof zr_who);strcpy(zr_who,value);return;}
+ if(!strcmp(key,"ub_unc_zm_source")){assert(strlen(value)<sizeof zr_kind);strcpy(zr_kind,value);return;}
  if(!strcmp(key,"ub_unc_zm_loaded")){assert(strlen(value)<8);strcpy(loaded_now,value);return;}
  int group;
  assert(sscanf(key,"ub_unc_zm_best_%d",&group)==1&&group>=1&&group<=6&&strlen(value)<144);
@@ -586,5 +594,42 @@ int main(void){
  puts("PASS: earning into UNC's profile (F120): uncxp once for each stamp with rank-ups and tokens, unccareer and uncaar once for a match, uncwin once for a connection; the host's sends for a UNC matchmaking match and the game's own routines otherwise");
  parity_cases();
  board_cases();
+ /* Numbered-only host, dual events, no native score row, denied award,
+    current profile vs existing retail, no stale counters after exit. */
+ {
+  wipe();session_modes=8|16;slot_now=0;mounted=1;modified=hosting_now=server_running=0;
+  client_now=1;score_valid=0;stage=2;active=1;state(0,10);
+  *(volatile U32*)(native_match_scoreboard+SB_COUNT)=2;
+  *(volatile int*)(native_match_scoreboard+SB_ROW_CLIENT)=1;
+  strcpy(map_now,"zm_nuked");strcpy(game_type,"zstandard");strcpy(filter_now,"12");
+  unc_award_join(0);
+  int oldreads=zr_reads;
+  receive("T unczm 3 5");receive("T unczm 3 4");receive("T unczm 8 2");
+  receive("T unczm 1 7");receive("T unczmstat 1 weighted_downs 7");
+  receive("T unczmstat 1 kills 9");receive("T unczm 7 4");receive("T unczm 7 -1");
+  clock_ms+=300;unc_award_frame();
+  assert(unc_zm_match_stat(1,1)==9&&unc_zm_match_stat(1,3)==0&&unc_zm_match_stat(1,4)==2&&unc_zm_match_stat(1,6)==3);
+  assert(zr_reads==oldreads);
+  unc_award_join(-1);state(0,0);active=0;
+  for(int n=0;n<12;++n)unc_award_frame();
+  assert(!strcmp(zr_text,"0,7,0,9,0,0,0,3,2,0,0")&&!strcmp(zr_who,"0")&&!strcmp(zr_kind,"earned"));
+  assert(!strcmp(best_lines[1],"9,0,0,2,0,3,0,0,0,0,0,0"));
+  int saved=note_writes,updates=zr_updates;
+  for(int n=0;n<360;++n){clock_ms+=16;unc_award_frame();}
+  assert(zr_updates==updates);
+  cell(stable_set,"PlayerStatsList.kills.StatValue",1)->value=51;zr_retail=1;
+  clock_ms+=1001;unc_award_frame();assert(!strcmp(zr_kind,"earned"));
+  slot_now=1;unc_award_frame();assert(!strcmp(zr_kind,"earned"));
+  memset(cells[0],0,sizeof cells[0]);slot_now=0;unc_award_frame();
+  assert(!strcmp(zr_kind,"stock")&&!strcmp(zr_text,"0,0,0,51,0,0,0,0,0,0,0"));
+  assert(!cell(normal_set,"PlayerStatsList.kills.StatValue",0));
+  active=1;state(0,10);unc_award_join(1);receive("T unczm 3 5");clock_ms+=300;unc_award_frame();
+  assert(!unc_zm_match_stat(1,1));unc_award_join(-1);active=0;state(0,0);unc_award_frame();
+  assert(note_writes==saved&&!strcmp(zr_kind,"stock"));
+  zr_retail=0;clock_ms+=1001;unc_award_frame();assert(!*zr_kind&&!*zr_text);
+  session_modes=2;unc_award_frame();assert(!*zr_who);
+  puts("PASS: UI2 Zombies career, no-source clearing, legacy numbered-only events, no double count, eligible filtered best, PIN gate");
+ }
+
  return 0;
 }

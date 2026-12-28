@@ -17,14 +17,18 @@ int Dvar_GetBool(const void*p){return Dvar_GetInt(p)!=0;}
 void Dvar_SetFromStringByName(const char*k,const char*v){if(!strncmp(k,"ub_unc_net_",11))++telemetry_writes;KV*p=Dvar_FindVar(k);if(!p){assert(used<512);p=vars+used++;p->type=8;snprintf(p->k,sizeof(p->k),"%s",k);}snprintf(p->v,sizeof(p->v),"%s",v);}
 U32 native_utc(void){return 1793100500;}
 U32 Sys_Milliseconds(void){return clock_ms;}
-int pc_socket_open(void){return 1;}void pc_index_poll(void){}
+int pc_socket_open(void){return 1;}static int poll_calls;void pc_index_poll(void){++poll_calls;}
 int pc_socket_room(void){return 0;}   /* F143 */
 int pc_index_send(U32 ip,unsigned short port,const char*b,int n){assert(ip&&port&&n<160);memcpy(sent,b,n);sent[n]=0;++sends;return 1;}
 int dc_index_resolve(const char*s){assert(!strcmp(s,"129.80.133.88:20800"));return 1;}
 static int refuse_connect,ui_state,cancel_count;
 static int accepted,accept_on_ask;int dc_join_ui_state(void){if(accept_on_ask){accepted=1;return 0;}return ui_state;}   /* F131: as in direct.c, asking is what notices a lobby's party took us */void dc_join_ui_cancel(void){++cancel_count;ui_state=0;}
 int dc_connect_address(const char*s){if(refuse_connect){Dvar_SetFromStringByName("ub_dc_status","Session is locked during a transition; wait and retry");return 0;}snprintf(address,sizeof(address),"%s",s);++connects;ui_state=1;return 1;}
-int dc_connect_lobby(const char*s){return dc_connect_address(s);}
+static U32 test_hint;
+int dc_connect_lobby(const char*s,U32 hint){test_hint=hint;return dc_connect_address(s);}
+static int test_profile;
+int unc_profile_slot(void){return test_profile;}
+void unc_profile_follow_policy(void){}
 static int last_failure;int dc_join_accepted(void){return accepted;}int dc_last_failure(void){return last_failure;}
 static char zm_hint_seen[25];void dc_zm_location_hint(const char*s){snprintf(zm_hint_seen,sizeof zm_hint_seen,"%s",s);}
 void pc_log_write(void){}
@@ -49,15 +53,37 @@ static void take(char*);static void index_reply(const char*s){char b[128];snprin
 static int follow_ready=1;
 static void packet(const char*s){assert(unc_receive(0x0a0000a1,20800,(const U8*)s,(U32)strlen(s)));unc_frame();}
 int main(void){
+ {
+  /* No frame throttling while work is pending. Unsigned wrap is intentional. */
+  U32 tick=0xfffffff0u;
+  assert(need_index_poll(0,tick));
+  for(U32 d=1;d<1000;++d)assert(!need_index_poll(0,tick+d));
+  tick+=1000;assert(need_index_poll(0,tick));
+  assert(need_index_poll(1,tick));
+  active=1;assert(!need_index_poll(1,tick));active=0;
+#define TEST_PENDING(v) do{(v)=1;assert(need_index_poll(0,tick));(v)=0;}while(0)
+  TEST_PENDING(operation);TEST_PENDING(resolving);TEST_PENDING(connecting);
+  TEST_PENDING(ping_running);TEST_PENDING(following);TEST_PENDING(follow_waiting);
+  TEST_PENDING(follow_joining);TEST_PENDING(mm_join_wait);TEST_PENDING(mm_catalog.waiting);
+  TEST_PENDING(mm_searching);TEST_PENDING(mm_checking);
+  heat_sent=online_sent=tick;
+  TEST_PENDING(heat_waiting);TEST_PENDING(online_waiting);
+  heat_waiting=online_waiting=1;assert(need_index_poll(0,tick+5999u));
+  assert(!need_index_poll(0,tick+6000u));
+  heat_waiting=online_waiting=0;heat_sent=online_sent=0;
+#undef TEST_PENDING
+  puts("PASS: browser idle drain, active ownership, follow, joins, relay and timed background requests");
+ }
+
  Dvar_SetFromStringByName("ub_unc","129.80.133.88:20800");setnum("ub_pb_active",1);setnum("ub_pb_request",1);
  ((KV*)Dvar_FindVar("ub_pb_active"))->type=1;((KV*)Dvar_FindVar("ub_pb_request"))->type=6;
  setnum("ub_pb_selected",0);((KV*)Dvar_FindVar("ub_pb_selected"))->type=6;
  setnum("ub_pb_join_request",0);((KV*)Dvar_FindVar("ub_pb_join_request"))->type=6;
  setnum("ub_pb_join_epoch",0);((KV*)Dvar_FindVar("ub_pb_join_epoch"))->type=6;
  unc_frame();assert(!resolving&&operation==1&&value("ub_pb_active")==1&&ix_ip==0x81508558&&ix_port==20800&&net_sent==1);
- Endpoint e={{0},20800};U8 ip[]={10,0,0,161};resolving=1;unc_resolved(&e,ip,0);assert(!strcmp(sent,"T6IX1 list - 2091 * mp - wiiu"));
+ Endpoint e={{0},20800};U8 ip[]={10,0,0,161};resolving=1;unc_resolved(&e,ip,0);assert(!strcmp(sent,"T6IX1 list - 2091 * mp - " UNC_DIRECTORY_ID));
  assert(unc_receive(0x0a0000a2,20800,(const U8*)"T6IX1 cookie 0123456789abcdef",29));unc_frame();assert(!*cookie);
- packet("T6IX1 cookie 0123456789abcdef");assert(!strcmp(sent,"T6IX1 list 0123456789abcdef 2091 * mp - wiiu"));
+ packet("T6IX1 cookie 0123456789abcdef");assert(!strcmp(sent,"T6IX1 list 0123456789abcdef 2091 * mp - " UNC_DIRECTORY_ID));
  const char*pg2="T6IX1 servers 2 2 2\nABC234 - \\hostname\\Second\\mapname\\mp_skate\\gametype\\tdm\\players\\2\\max\\18\\state\\lobby\\protocol\\2091\\mode\\mp";
  packet(pg2);assert(count==0&&mask==2&&operation==1);packet(pg2);assert(count==0);int retry_sends=sends;clock_ms+=1501;unc_frame();assert(sends==retry_sends+1&&mask==2);
  packet("T6IX1 servers 1 2 2\nDEF567 - \\hostname\\First\\mapname\\mp_la\\gametype\\gun\\players\\3\\max\\8\\state\\match\\protocol\\2091\\mode\\mp");
@@ -246,33 +272,86 @@ int main(void){
  mm_search_begin();assert(mm_searching);operation=0;mm_list_complete=1;count=0;mm_search_tick();assert(!strcmp(get("ub_mm_action"),"host")&&!strcmp(unc_mm_id(),"custom"));
  unc_mm_clear();mm_search_begin();operation=0;mm_list_complete=1;count=2;memset(rows,0,2*sizeof(Row));
  for(int i=0;i<2;++i){strcpy(rows[i].id,i?"DEF567":"ABC234");strcpy(rows[i].mm,"custom");strcpy(rows[i].mode,"dom");strcpy(rows[i].map,"mp_skate");strcpy(rows[i].state,i?"match":"lobby");rows[i].players=i?3:1;rows[i].max=8;rows[i].netfieldchk=pc_schema_cold_crc;}
+ mm_badge_pick("nx");assert(!*mm_pick_plat);
+ mm_badge_pick("pc;anything");assert(!*mm_pick_plat);
+ strcpy(rows[1].plat,"pc");
  /* F84: modded, mod-running and unplayable-checksum sessions are skipped, as PC skips them. */
  rows[1].modded=1;assert(!mm_matches_search(rows+1));rows[1].modded=0;strcpy(rows[1].mod,"zombieblood");assert(!mm_matches_search(rows+1));rows[1].mod[0]=0;
  rows[1].netfieldchk=12345;assert(!mm_matches_search(rows+1));rows[1].netfieldchk=pc_schema_crc;assert(mm_matches_search(rows+1));rows[1].netfieldchk=pc_schema_cold_crc;
  mm_search_tick();assert(!strcmp(get("ub_mm_action"),"searching")&&mm_checking&&operation==2&&join_row==1&&!strcmp(get("ub_mm_search_status"),"Searching for an available matchmaking lobby or match...")); /* fuller running match wins; no lobby is named */
+ assert(!*get("ub_mm_host_plat")&&!strcmp(mm_pick_plat,"pc"));
+ strcpy(rows[1].plat,"switch"); /* this later listing cannot change the committed pick */
  /* F87: the pick is announced ("joining", CONNECTING) only once its host has taken us. */
  mm_search_tick();assert(!strcmp(get("ub_mm_action"),"searching"));
  /* F131: a lobby join that completes in this very frame: nothing is pending any more, and the join is only seen as accepted by asking for its state. It counts as joined (it used to be written off as no_answer). */
  operation=0;accept_on_ask=1;mm_search_tick();assert(!strcmp(get("ub_mm_action"),"joining")&&!mm_checking&&!strcmp(get("ub_mm_checked"),"DEF567=joined"));accepted=0;accept_on_ask=0;
- /* F87: a full pick is skipped for the next fullest, a silent one after 15 s, a refusing one too; after three picks it hosts. */
+ assert(!strcmp(get("ub_mm_host_plat"),"pc")&&!*mm_pick_plat);
+ /* UI2 checks each candidate within the search budget. */
  unc_mm_clear();operation=0;mm_search_begin();operation=0;mm_list_complete=1;count=4;memset(rows,0,4*sizeof(Row));
  for(int i=0;i<4;++i){snprintf(rows[i].id,7,"MMR23%d",i+2);strcpy(rows[i].mm,"custom");strcpy(rows[i].mode,"dom");strcpy(rows[i].map,"mp_skate");strcpy(rows[i].state,"lobby");strcpy(rows[i].name,"Lobby");rows[i].players=(U32)i+1;rows[i].max=8;rows[i].netfieldchk=pc_schema_cold_crc;}
+ assert(!*get("ub_mm_host_plat"));strcpy(rows[3].plat,"ios");strcpy(rows[2].plat,"apk");
  mm_search_tick();assert(mm_checking&&join_row==3&&operation==2&&!strcmp(selected,"MMR235"));
+ assert(!strcmp(mm_pick_plat,"ios")&&!*get("ub_mm_host_plat"));
  /* A failed join leaves the scan error set; the next pick must not read it as an unfinished search. */
  Dvar_SetFromStringByName("ub_pb_scan_errors","1");operation=0;ui_state=0;last_failure=1;clock_ms+=300;mm_search_tick();
  assert(!mm_checking&&mm_searching&&!strcmp(get("ub_mm_search_status"),"Searching for an available matchmaking lobby or match...")&&!strcmp(get("ub_mm_checked"),"MMR235=full")&&!strcmp(get("ub_mm_action"),"searching"));
+ assert(!*mm_pick_plat);
  mm_search_tick();assert(mm_checking&&join_row==2&&!strcmp(selected,"MMR234"));
+ assert(!strcmp(mm_pick_plat,"apk")&&!*get("ub_mm_host_plat"));
+ puts("PASS: accepted host only, retry clears stale device, directory allowlist");
  ui_state=1;clock_ms+=MM_CHECK_MS-1;mm_search_tick();assert(mm_checking);
  int cancels=cancel_count;clock_ms+=1;mm_search_tick();assert(!mm_checking&&cancel_count==cancels+1&&!ui_state&&strstr(get("ub_mm_checked"),"MMR234=no_answer")&&!strcmp(get("ub_mm_search_status"),"Searching for an available matchmaking lobby or match..."));
  mm_search_tick();assert(mm_checking&&join_row==1);
  operation=0;ui_state=0;last_failure=3;mm_search_tick();assert(strstr(get("ub_mm_checked"),"MMR233=refused"));
- mm_search_tick();assert(!mm_checking&&!strcmp(get("ub_mm_action"),"host")&&!strcmp(get("ub_mm_checked"),"MMR235=full MMR234=no_answer MMR233=refused"));
- /* F87: speed first: once 15 s have gone on checks, a failed pick hosts instead of trying another. */
+ mm_search_tick();assert(mm_checking&&join_row==0&&!strcmp(selected,"MMR232"));
+ operation=0;ui_state=0;last_failure=1;mm_search_tick();
+ mm_search_tick();assert(!mm_checking&&!strcmp(get("ub_mm_action"),"host")&&!strcmp(get("ub_mm_checked"),"MMR235=full MMR234=no_answer MMR233=refused MMR232=full"));
+ /* The total time budget still bounds the wait on stale hosts. */
  unc_mm_clear();operation=0;mm_search_begin();operation=0;mm_list_complete=1;count=4;mm_search_tick();assert(mm_checking&&mm_tried_n==1);
  ui_state=1;clock_ms+=MM_CHECK_MS;mm_search_tick();assert(!mm_checking&&mm_searching);
  mm_search_tick();assert(mm_checking&&mm_tried_n==2);
  operation=0;ui_state=0;last_failure=1;clock_ms+=MM_BUDGET_MS-MM_CHECK_MS;mm_search_tick();mm_search_tick();
  assert(!mm_checking&&!strcmp(get("ub_mm_action"),"host")&&mm_tried_n==MM_TRIES&&!strcmp(get("ub_mm_search_status"),"Searching for an available matchmaking lobby or match..."));
+ /* Exercise an actual packet through collect() and search. F147's earlier
+    checks constructed rows directly and missed rejection of 10-digit CRCs. */
+ {
+  Row save_rows[4];memcpy(save_rows,rows,sizeof save_rows);
+  U32 save_epoch=epoch;
+  const char *list="T6IX1 servers 1 1 5\n"
+   "ABC234 - \\protocol\\2091\\mode\\mp\\netfieldchk\\1437611153\\state\\lobby\\players\\1\\max\\18\\gametype\\dom\\mm\\custom\\mmrev\\fedcba9876543210\\plat\\pc\n"
+   "DEF567 - \\protocol\\2091\\mode\\mp\\netfieldchk\\71093125\\state\\lobby\\players\\2\\max\\18\\gametype\\dom\\mm\\custom\\mmrev\\fedcba9876543210\\plat\\wiiu\n"
+   "BAD234 - \\protocol\\2091\\mode\\mp\\netfieldchk\\5732578449\\state\\match\\players\\7\\max\\18\\gametype\\dom\\mm\\custom\\mmrev\\fedcba9876543210\\plat\\pc\n"
+   "MOD234 - \\protocol\\2091\\mode\\mp\\netfieldchk\\71093125\\state\\lobby\\players\\6\\max\\18\\gametype\\dom\\mm\\custom\\mmrev\\fedcba9876543210\\modded\\1\n"
+   "PIN234 - \\protocol\\2091\\mode\\mp\\netfieldchk\\71093125\\state\\lobby\\players\\5\\max\\18\\gametype\\dom\\mm\\custom\\mmrev\\fedcba9876543210\\lock\\1";
+  U32 limit=0;
+  assert(heat_uint("4294967295",&limit)&&limit==~0u);
+  assert(!heat_uint("4294967296",&limit)&&!heat_uint("-1",&limit));
+  assert(!heat_uint("1437611153x",&limit));
+  unc_mm_clear();operation=0;ui_state=connecting=0;count=1;
+  rows[0]=(Row){0};strcpy(rows[0].id,"ABC234");rows[0].ping=28;rows[0].ping_stage=3;rows[0].probe_at=clock_ms;
+  mm_search_begin();char payload[1400];strcpy(payload,list);take(payload);
+  assert(mm_list_complete&&count==5&&rows[0].netfieldchk==pc_schema_crc&&rows[1].netfieldchk==pc_schema_cold_crc&&!rows[2].netfieldchk);
+  mm_search_tick();assert(mm_checking&&!strcmp(selected,"ABC234")&&strstr(sent,"ABC234 direct -"));
+  assert(!strcmp(get("ub_mm_diag"),"pick N5 B2 C1 E2 M0"));
+  assert(mm_join_mods("\\mods\\0\\mods\\1")<0&&mm_join_mods("\\mods\\")<0&&mm_join_mods("\\mods\\2")<0);
+  int before_mod=connects;
+  index_reply("T6IX1 joinok ABC234 10.0.0.161 4980 lobby direct\n\\mm\\custom\\mmrev\\fedcba9876543210\\mods\\1");
+  assert(!operation&&before_mod==connects);
+  operation=2;index_reply("T6IX1 joinok ABC234 10.0.0.161 4980 lobby direct\n\\mm\\custom\\mmrev\\fedcba9876543210\\mods\\0");
+  assert(test_hint==pc_schema_crc&&connecting&&!unc_public_mm_host());
+  connecting=ui_state=operation=0;forget_follow();last_failure=1;mm_search_tick();mm_search_tick();
+  assert(mm_checking&&!strcmp(selected,"DEF567")&&strstr(sent,"DEF567 direct -"));
+  index_reply("T6IX1 joinok DEF567 10.0.0.161 4980 lobby relay\n\\mm\\custom\\mmrev\\fedcba9876543210");
+  assert(test_hint==pc_schema_cold_crc&&connecting&&relay);
+  connecting=ui_state=operation=0;forget_follow();mm_search_tick();mm_search_tick();
+  assert(!mm_checking&&unc_public_mm_host()&&!strcmp(get("ub_mm_action"),"host"));
+  unc_mm_clear();assert(!unc_public_mm_host());
+  test_profile=1;mm_search_begin();operation=0;mm_list_complete=1;count=0;mm_search_tick();
+  assert(!unc_public_mm_host()&&!strcmp(get("ub_mm_action"),"error"));
+  test_profile=0;last_failure=0;memcpy(rows,save_rows,sizeof save_rows);count=4;epoch=save_epoch;ping_reset();
+  puts("PASS: UI2 packet to search, unsigned checksum checks, ping ordering, PC and Wii U relay, mod and private gates, public earned slot");
+ }
+
  /* F87: Back while a pick is checked cancels its join. */
  unc_mm_clear();operation=0;mm_search_begin();operation=0;mm_list_complete=1;count=4;mm_search_tick();assert(mm_checking&&mm_tried_n==1&&!*get("ub_mm_checked"));
  cancels=cancel_count;char cancel_value[12];snprintf(cancel_value,sizeof cancel_value,"%u",value("ub_mm_cancel")+1);Dvar_SetFromStringByName("ub_mm_cancel",cancel_value);
@@ -417,9 +496,39 @@ int main(void){
  forget_follow();operation=0;assert(!moved_ip&&!follow_seek&&!*moved_id);
  active=1;stage=2;copy(selected,"ABC234",sizeof(selected));copy(follow_id,selected,sizeof(follow_id));copy(follow_pin,"1234",sizeof(follow_pin));follow_relay=0;
  Dvar_SetFromStringByName("ub_unc_join_origin","1");follow_log_start("join match direct");
+ join_row=0;join_epoch=epoch-1;Dvar_SetFromStringByName("ub_unc_join_name","Departed");
  assert(unc_follow_moved(0x0a000005,4977)&&unc_follow_listing("NEW234"));
  unc_disconnect_reason("EXE_MATCHENDED");assert(following&&!follow_seek&&eq(follow_id,"NEW234")&&eq(selected,"NEW234")&&strstr(get("ub_unc_follow"),"moved listing"));
  active=0;stage=0;clock_ms+=2000;sent[0]=0;follow_tick(1);assert(follow_waiting&&operation==2&&strstr(sent,"NEW234 direct - 1234"));
+ assert(join_row==1&&join_epoch==epoch&&eq(get("ub_unc_join_name"),rows[1].name));
+ {
+  U32 started_at=follow_start,origin_at=follow_origin;
+  char gone[]="T6IX1 err noserver not listed";take(gone);
+  assert(following&&follow_seek&&!follow_waiting&&!operation&&!*moved_id&&eq(follow_pin,"1234"));
+  sent[0]=0;follow_tick(1);assert(!operation&&!*sent);
+  clock_ms+=2000;follow_tick(1);assert(operation==1&&strstr(sent,"T6IX1 list "));
+  /* Ambiguous aliases must not receive a join. A stale match alias must not
+     hide the one real lobby when the next complete list arrives. */
+  char aliases[]="T6IX1 servers 1 1 2\nNEW234 10.0.0.5:4977 \\hostname\\Stale\\protocol\\2091\\mode\\mp\\players\\1\\max\\18\\state\\lobby\n"
+   "NOW234 10.0.0.5:4977 \\hostname\\Reopened\\protocol\\2091\\mode\\mp\\players\\3\\max\\18\\state\\lobby";
+  take(aliases);assert(count==2&&following&&follow_seek&&!operation&&eq(selected,"NEW234"));
+  clock_ms+=2000;follow_tick(1);assert(operation==1);
+  char reopened[]="T6IX1 servers 1 1 3\nNEW234 10.0.0.5:4977 \\hostname\\Stale\\protocol\\2091\\mode\\mp\\players\\1\\max\\18\\state\\match\n"
+   "DIF234 10.0.0.5:4978 \\hostname\\Other\\protocol\\2091\\mode\\mp\\players\\1\\max\\18\\state\\lobby\n"
+   "NOW234 10.0.0.5:4977 \\hostname\\Reopened\\protocol\\2091\\mode\\mp\\players\\3\\max\\18\\state\\lobby";
+  take(reopened);assert(!follow_seek&&eq(follow_id,"NOW234")&&join_row==2&&join_epoch==epoch);
+  follow_tick(1);assert(follow_waiting&&operation==2&&strstr(sent,"NOW234 direct - 1234"));
+  assert(follow_start==started_at&&follow_origin==origin_at);
+  char refused[]="T6IX1 err badpin wrong PIN";take(refused);assert(!following&&!operation&&!follow_seek&&!*follow_pin);
+ }
+ /* An announcement can be fresher than the last list. Keep the announced
+    id without stale hints, and never reset the original timeout on a relist. */
+ active=1;stage=2;copy(selected,"ABC234",sizeof(selected));copy(follow_id,selected,sizeof(follow_id));
+ assert(unc_follow_moved(0x0a000005,4977)&&unc_follow_listing("FRE234"));
+ unc_disconnect_reason("EXE_MATCHENDED");assert(following&&!follow_seek&&eq(selected,"FRE234")&&join_row>=count&&!*get("ub_unc_join_name"));
+ active=0;stage=0;clock_ms+=2000;follow_tick(1);assert(follow_waiting&&operation==2);
+ {char gone[]="T6IX1 err noserver gone";take(gone);assert(follow_seek);}
+ clock_ms=follow_start+FOLLOW_WAIT_MS;follow_tick(1);assert(!following&&!operation&&!moved_ip);
  forget_follow();operation=0;
  /* a match that did not move returns to the listing it joined, as before */
  active=1;stage=2;copy(selected,"ABC234",sizeof(selected));copy(follow_id,selected,sizeof(follow_id));copy(follow_pin,"1234",sizeof(follow_pin));
@@ -494,3 +603,7 @@ int main(void){
 
 U8 native_population_generated;int pc_party_enabled;int dc_follow_ready(void){return follow_ready;}int pc_party_follow_joined(void){return party_joined;}
 void saved_disconnect_reason(const char*s){(void)s;}
+
+void atlas_frame(void){}
+
+void remote_pointer_frame(void){}

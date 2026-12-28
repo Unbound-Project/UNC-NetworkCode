@@ -45,6 +45,7 @@ static int lobby_flag(void){
  const U8*m=native_lobby+MEMBERS+host*STRIDE;
  return read32(m)>=2&&(read32(m+FLAGS)&0x80)!=0;
 }
+extern int unc_public_mm_host(void);
 int unc_effective_unlock(void){
  if(session_modes&(ZM|ONLINE))return 0;
  if(active){
@@ -56,6 +57,7 @@ int unc_effective_unlock(void){
   }
   return lobby_flag();
  }
+ if(unc_public_mm_host())return 0;
  if(host_enabled()||one(value("ub_unc_host")))return unc_local_unlock();
  /* Native System Link can be selected before a party exists. UNC's home
     menu also runs in this mode and must keep its own selection. */

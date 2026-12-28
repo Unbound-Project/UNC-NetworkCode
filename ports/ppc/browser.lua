@@ -1,10 +1,175 @@
 if CoD.UnboundProtariumP7 then return end
 CoD.UnboundProtariumP7={errors=0}
+-- UI2. Only draw cell handles while the native loose image has been validated.
+local uncIcons={}
+do
+ local hosts={ps3=0,xbox=1,x360=1,wiiu=2,android=3,apk=3,ios=4,pc=5,macos=6,mac=6,linux=7,lin=7,vita=8,lhh=9,switch=10,nx2=10}
+ local players={PS3=0,XBOX=1,X360=1,WIIU=2,APK=3,IOS=4,PC=5,VITA=8,NX=10,NX2=10}
+ local function localBadge() return players[UIExpression.DvarString(0,"ub_unc_local_plat") or ""] end
+ local ratios={[0]=91/74,1,78/60,68/78,65/78,1,78/72,66/78,2,100/54,1}
+ local material,ready={},false
+ local keys={"0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17"}
+ local notes={}
+ function uncIcons.status(k,v)
+  if notes[k]~=v then notes[k]=v;Engine.SetDvar("ub_ui_badge_"..k,v) end
+ end
+ function uncIcons.available()
+  local on=tonumber(UIExpression.DvarString(0,"ub_unc_atlas"))==1
+  if on~=ready then material={};ready=on end
+  return on
+ end
+ function uncIcons.host(s)
+  if s and type(s.plat)=="string" then return hosts[string.lower(s.plat)] end
+ end
+ local function lookup(i,h)
+  local ratio=ratios[i]
+  if not ratio or not uncIcons.available() then return end
+  if not material[i] then
+   local ok,m=pcall(RegisterMaterial,"menu_unc_platforms_"..keys[i+1])
+   if not ok or not m then uncIcons.status("material","unavailable");return end
+   uncIcons.status("material","bound")
+   material[i]=m
+  end
+  local height=h*math.min(0.72,0.98/ratio)
+  return material[i],height*ratio,height
+ end
+ function uncIcons.hide(row)
+  if row and row.uncPlatformView then row.uncPlatformView:setAlpha(0) end
+ end
+ local function draw(row,handle,w,h,x,dy,alpha,center)
+  local e=row.uncPlatformView
+  if not e then
+   e=LUI.UIImage.new()
+   e:setAlpha(0)
+   row:addElement(e)
+   row.uncPlatformView=e
+  end
+  e:setImage(handle)
+  e:setLeftRight(not center,false,x,x+w)
+  e:setTopBottom(false,false,dy-h/2,dy+h/2)
+  e:setAlpha(alpha or 1)
+ end
+ local function measure(s,font,size)
+  if type(GetTextDimensions)=="function" then
+   local ok,x,_,right=pcall(GetTextDimensions,s,font,size)
+   if ok and type(x)=="number" and type(right)=="number" then return math.abs(right-x) end
+  end
+ end
+ -- Cut only the display string. Keep UTF-8 sequences intact even when the byte limit falls inside a glyph.
+ local function prefix(s,n)
+  local b=string.byte(s,n+1)
+  while n>0 and b and b>=128 and b<192 do n=n-1;b=string.byte(s,n+1) end
+  if n>0 and string.sub(s,n,n)=="^" then n=n-1 end
+  return string.sub(s,1,n)
+ end
+ local function fit(s,font,h,budget,tail)
+  local w=measure(s..tail,font,h)
+  if not w then return s..tail end
+  if w<=budget then return s..tail,w end
+  local a,b=0,#s
+  while a<b do
+   local mid=math.floor((a+b+1)/2)
+   local t=prefix(s,mid).."..."..tail
+   if (measure(t,font,h) or budget+1)<=budget then a=mid else b=mid-1 end
+  end
+  local t=prefix(s,a).."..."..tail
+  return t,measure(t,font,h)
+ end
+ function uncIcons.title(row,label,s,name,x,right,h,dy,alpha,fallback)
+  uncIcons.hide(row)
+  local handle,w,height=lookup(uncIcons.host(s),h)
+  if handle then draw(row,handle,w,height,x,dy,alpha);x=x+w+4 end
+  label:setLeftRight(true,false,x,right)
+  local title=fit(name,CoD.fonts.Default,h,right-x,handle and "" or fallback or "")
+  return title,handle~=nil
+ end
+ function uncIcons.connect(row,s)
+  local m,w,h=lookup(uncIcons.host(s),26)
+  if m then draw(row,m,w,h,-w/2,18,1,true) end
+ end
+ local function badge(row,key,name,left,width,font,size,alpha)
+  local m,w,h=lookup(key,size)
+  if not m or not name or name=="" then return false end
+  -- Both retail modes reserve a separate voice column. Never change the stored gamertag or player-option identity.
+  local limit=width-w-5
+  local fitted,advance
+  if name==row.ubRawTag and row.ubLimit==limit and row.ubFont==font and row.ubSize==size then
+   fitted,advance=row.ubShortTag,row.ubAdvance
+  else
+   fitted,advance=fit(name,font,size,limit,"")
+   row.ubRawTag,row.ubLimit,row.ubFont,row.ubSize=name,limit,font,size
+   row.ubShortTag,row.ubAdvance=fitted,advance
+  end
+  if not advance or advance>limit then
+   -- Some UI states have no text measurement yet. Reserve the end of the same cell.
+   row.playerName:setLeftRight(true,false,left,left+limit)
+   advance=limit
+  end
+  draw(row,m,w,h,left+advance+4,0,alpha)
+  if fitted~=name then row.playerName:setText(fitted) end
+  return true
+ end
+ function uncIcons.score(row,mine,mode)
+  uncIcons.hide(row)
+  local slot=row.clientNum
+  if mode=="theater" or row.scoreboardIndex==nil or not row.playerName or type(slot)~="number" or not keys[slot+1] then return end
+  -- The sixth stock setClient argument is the same local slot used to paint the name yellow.
+  if mine==nil and Engine.GetClientNum then
+   local owner=tonumber(UIExpression.DvarString(0,"ub_unc_owner"))
+   if owner and owner>=0 and owner<4 then
+    local ok,n=pcall(Engine.GetClientNum,owner)
+    if ok then mine=n end
+   end
+  end
+  local key
+  if mine==slot then key=localBadge()
+  else
+   local records=UIExpression.DvarString(0,"ub_unc_platforms") or ""
+   key=players[string.match(";"..records,";"..keys[slot+1].."=([A-Z0-9]+);")]
+  end
+  if not key then return end
+  -- patch_mp and patch_zm share scoreboard.luac. Status 27, MP rank 18+2, rank icon 27+4.
+  local split=Engine.GameModeIsMode and Engine.GameModeIsMode(CoD.GAMEMODE_LOCAL_SPLITSCREEN)
+  local left=split and 27 or (CoD.isZombie and 58 or 78)
+  local shown=badge(row,key,row.playerName.gamertag,left,split and 82 or 232,CoD.fonts.ExtraSmall,CoD.textSize.ExtraSmall,1)
+  if mine==slot then uncIcons.status("score",shown and "local" or "pending") end
+ end
+ function uncIcons.lobby(row,data)
+  uncIcons.hide(row)
+  if not row or not data or not row.playerName or not row.name then return end
+  local own=data.isLocal==1 or data.isLocal==true or data.isLocal=="1"
+  if not own and data.isLocal==nil and type(data.xuid)=="string" and string.find(data.xuid,"[1-9]") and Engine.GetXUIDStringForController then
+   local ok,id=pcall(Engine.GetXUIDStringForController,data.controller or 0)
+   own=ok and id==data.xuid
+  end
+  local key=own and localBadge() or nil
+  if not key and type(data.xuid)=="string" and data.xuid~="" and data.xuid~="0"
+      and data.xuid==UIExpression.DvarString(nil,"ub_unc_party_host_xuid") then
+   key=uncIcons.host({plat=UIExpression.DvarString(nil,"ub_unc_party_host_plat")})
+  end
+  if not key then return end
+  if Engine.PartyShowTruePlayerInfo and data.clientNum~=nil and Engine.PartyShowTruePlayerInfo(data.clientNum)==false then return end
+  if Engine.GameModeIsMode and Engine.GameModeIsMode(CoD.GAMEMODE_LEAGUE_MATCH) then return end
+  local font=CoD.PlayerListRow.Font
+  local left=(CoD.isZombie and not row.isReady) and 40 or 70
+  local shown=badge(row,key,row.name,left,276-left,CoD.fonts[font],CoD.textSize[font],1)
+  if own then uncIcons.status("lobby",shown and "local" or "pending") end
+  if not shown and row.registerEventHandler and LUI.UITimer and (row.ubIconTry or 0)<8 then
+   row.ubIconTry=(row.ubIconTry or 0)+1
+   row:registerEventHandler("ub_retry_icon",function(self)
+    if self.playerClientNum==data.clientNum and self.playerXuid==data.xuid then pcall(uncIcons.lobby,self,data) end
+    return true
+   end)
+   row:addElement(LUI.UITimer.new(250,"ub_retry_icon",true,row))
+  end
+ end
+end
+-- End UI2 cells
 -- M70T. Preserve an explicit off or planned-only setting on menu reload.
 do
  local mode=UIExpression.DvarString(0,"ub_unc_migration") or ""
  if mode=="" then mode="2";Engine.SetDvar("ub_unc_migration",mode) end
- Engine.SetDvar("ub_ui_test_menu","M70T migration="..mode)
+ Engine.SetDvar("ub_ui_test_menu","M76U migration="..mode)
 end
 do
 CoD.UnboundPCServerListButton = {}
@@ -160,18 +325,14 @@ list.UpdateButtons = function(self)
 end
 
 list.SetPositionText = function (self)
-	local textField = self.m_positionText.textFieldSelected
-	local text = ""
-
-	if list.SelectedIndex ~= nil then
-		text = Engine.Localize(CoD.ListBox.POSITION_TEXT_DEFAULT, list.SelectedIndex, self.m_totalItems)
-	end
-
-	textField:setText(text)
-
-	local _, __, textWidth, ___ = GetTextDimensions(text .. " ", textField.font, textField.fontHeight)
-
-	textField:setLeftRight(false, false, 0, math.abs(textWidth))
+ local field=self.ubPosition
+ if not field then return end
+ local index,total=list.SelectedIndex,self.m_totalItems or 0
+ local text=""
+ if index and index>0 and index<=total then
+  text=Engine.Localize(CoD.ListBox.POSITION_TEXT_DEFAULT,index,total)
+ end
+ field:setText(text)
 end
 
 list.Generate = function(self, index)
@@ -433,6 +594,7 @@ list.ServerListRefresh = function(self, event)
 		end
 
 		self:setTotalItems(#list.Servers, index)
+		if #list.Servers==0 then list.SetPositionText(self) end
 	end
 end
 
@@ -474,21 +636,8 @@ list.new = function (defaultAnimationState, LocalClientIndex)
 
 	self.m_positionTextString = ""
 
-	self.m_positionText.textFieldSelected = LUI.UIText.new({
-		left = 0,
-		top = -CoD.textSize.ExtraSmall / 2,
-		right = 0,
-		bottom = CoD.textSize.ExtraSmall / 2,
-		leftAnchor = false,
-		topAnchor = false,
-		rightAnchor = false,
-		bottomAnchor = false,
-		font = CoD.fonts.ExtraSmall,
-		alignment = LUI.Alignment.Left
-	})
-	self.m_positionText.textFieldSelected.font = CoD.fonts.ExtraSmall
-	self.m_positionText.textFieldSelected.fontHeight = -CoD.textSize.ExtraSmall / 2 - CoD.textSize.ExtraSmall / 2
-	self.m_positionText:addElement(self.m_positionText.textFieldSelected)
+	-- The stock footer lands inside the nine-row server grid.
+	self.m_positionText:setAlpha(0)
 
 	-- update buttons after everything else
 	self:registerEventHandler("listbox_button_gain_focus", list.UpdateButtons)
@@ -553,6 +702,24 @@ browser.UpdateHeader = function(headerButton)
 		end
 	end
 
+	if headerButton.headerText and headerButton.ubTextWidth then
+  local active=sortHeader==headerButton.column
+  if headerButton.ubSorted~=active then
+   headerButton.ubSorted=active
+   local margin=CoD.UnboundPCServerListButton.TextOffset
+   local right=list.Columns[headerButton.column].Width-margin
+   local size,arrow=CoD.textSize.Condensed,14
+   local room=right-margin-(active and (arrow+3) or 0)
+   local h=math.max(1,math.floor(size*math.min(1,room/headerButton.ubTextWidth)))
+   headerButton.headerText:setLeftRight(true,false,margin,margin+room)
+   headerButton.headerText:setTopBottom(false,false,-h/2,h/2)
+   if active then
+    local x=math.min(right-arrow,margin+math.ceil(headerButton.ubTextWidth*h/size)+3)
+    headerButton.headerArrow:setLeftRight(true,false,x,x+arrow)
+    headerButton.headerArrow:setTopBottom(false,false,-arrow/2,arrow/2)
+   end
+  end
+ end
 	if headerButton.headerArrow ~= nil then
 		if sortHeader == headerButton.column then
 			headerButton.headerArrow:setAlpha(1)
@@ -718,10 +885,8 @@ LUI.createMenu.UnboundPCServerBrowser = function (LocalClientIndex)
 			HeaderArrow:setLeftRight(false, false, -CoD.textSize.Condensed / 2, CoD.textSize.Condensed / 2)
 			HeaderArrow:setTopBottom(false, false, -CoD.textSize.Condensed / 2, CoD.textSize.Condensed / 2)
 		elseif list.Columns[Column].Text ~= nil then
-			local _, __, textWidth, ___ = GetTextDimensions(list.Columns[Column].Text, CoD.fonts.Condensed, CoD.textSize.Condensed)
-
-			HeaderArrow:setLeftRight(true, false, CoD.UnboundPCServerListButton.TextOffset + textWidth, CoD.UnboundPCServerListButton.TextOffset + textWidth + CoD.textSize.Condensed)
-			HeaderArrow:setTopBottom(false, false, -CoD.textSize.Condensed / 2, CoD.textSize.Condensed / 2)
+			local left, _, right = GetTextDimensions(list.Columns[Column].Text, CoD.fonts.Condensed, CoD.textSize.Condensed)
+			HeaderButton.ubTextWidth=math.max(1,math.abs((right or 0)-(left or 0)))
 		end
 
 		HeaderArrow:setImage(RegisterMaterial("ui_arrow_right"))
@@ -924,10 +1089,11 @@ LUI.createMenu[connectIdentity] = function(controller)
 end
 
 -- The browsers' polls: a join on its way gets the CONNECTING window over the browser.
-showConnecting=function(menu, controller)
+showConnecting=function(menu, controller, host)
 	if connecting() then return end
 	connectOpen = true
 	local ok, err = pcall(function() menu:openPopup(connectIdentity, controller) end)
+	if ok and connectMenu and host and uncIcons then pcall(uncIcons.connect,connectMenu,host) end
 	if not ok then connectOpen = nil; set("status","Could not open connecting screen: "..tostring(err)) end
 end
 
@@ -942,7 +1108,7 @@ local function commitJoin(s,pin,checked)
  set("join_pin",pinValid(pin) and pin or "")
  set("selected",s.token);set("join_epoch",s.epoch);set("join_request",num("join_request")%1000000+1)
  if currentBrowser.ubHide then currentBrowser.ubHide=99 end
- set("connect_status","Requesting connection...");showConnecting(currentBrowser,owner)
+ set("connect_status","Requesting connection...");showConnecting(currentBrowser,owner,s)
 end
 local function submitJoin(s,pin)
  -- M42: a lobby on a custom map this console does not have is not joined; a map package with loose files is loaded first.
@@ -964,7 +1130,7 @@ local function submitJoin(s,pin)
  set("request",num("request")%1000000+1)
  -- The press shows CONNECTING at once: the check refreshes the list first, which can take seconds, and with only
  -- the status line to show for it players pressed again. The screen takes every press but Back until it's done.
- set("connect_status","Checking lobby availability...");showConnecting(m,owner)
+ set("connect_status","Checking lobby availability...");showConnecting(m,owner,s)
 end
 -- Close a CONNECTING screen opened for a check, so a popup the check opens (the PIN entry) is on top.
 local function dropConnecting()
@@ -1195,7 +1361,7 @@ local function rowState(s) return (s.state and s.state~="" and s.state) or (stri
 local function stateShort(s) return ({wait="LOBBY",ready="READY",start="START",play="MATCH",["return"]="RETURN"})[s.phase] or (rowState(s)=="match" and "MATCH" or "LOBBY") end
 local function pingColor(s) if not s.ping or s.ping<0 then return GREY end;return s.ping<80 and GREEN or (s.ping<150 and YELLOW or RED) end
 local modeNames={tdm="Team Deathmatch",dm="Free-for-All",dom="Domination",sd="Search & Destroy",dem="Demolition",ctf="Capture the Flag",conf="Kill Confirmed",koth="Hardpoint",gun="Gun Game",hq="Headquarters",oneflag="One Flag CTF",sas="Sticks and Stones",shrp="Sharpshooter",oic="One in the Chamber",zclassic="Classic",zstandard="Survival",zgrief="Grief",zcleansed="Turned"}
-local platNames={pc="PC",switch="Switch",android="Android",nx="Switch/Android",wiiu="Wii U",ps3="PS3",xbox="Xbox 360"}
+local platNames={pc="PC",switch="Switch",android="Android",nx="Switch/Android",wiiu="Wii U",ps3="PS3",xbox="Xbox 360",x360="Xbox 360",nx2="Switch",apk="Android",mac="macOS",macos="macOS",ios="iOS",lin="Linux",linux="Linux",vita="Vita",lhh="Linux handheld"}
 local function verified(s) return s.details==2 or s.details==4 end
 local function freshness(s) if read("source")=="UNC" then return "UNC host-advertised details" end;return s.details==2 and "Live host reply" or s.details==4 and "Stale / cached host reply" or s.details==3 and "Unverified / no host response" or "Unverified / checking host" end
 local function modeText(s)
@@ -1289,10 +1455,13 @@ S.SortFunc=function(a,b)
 end
 S.GetButtonData=function(controller,index,element,parent)
  local s=S.Servers[index];local button=element.serverListButton
- button.server=s;button.parent=parent;button.index=index;if not s then return end
+ button.server=s;button.parent=parent;button.index=index;if not s then uncIcons.hide(button.Columns[3]);return end
  local full=isFull(s);local name=hostText(s)
- if s.plat and s.plat~="" and s.plat~="pc" then name=name.."  ["..(platNames[s.plat] or s.plat).."]" end
- local values={"","",cut(name,30),mapText(s),stateShort(s),modeText(s),playerText(s),s.details==2 and s.ping>=0 and (tostring(s.ping).." ms") or "--"}
+ local title=button.Columns[3]
+ local fallback=s.plat and s.plat~="" and "  ["..(platNames[s.plat] or s.plat).."]" or ""
+ local style=CoD.UnboundPCServerListButton
+ name=uncIcons.title(title,title.Text,s,name,style.TextOffset,S.Columns[3].Width-style.TextOffset,style.TextHeight,0,full and 0.45 or 1,fallback)
+ local values={"","",name,mapText(s),stateShort(s),modeText(s),playerText(s),s.details==2 and s.ping>=0 and (tostring(s.ping).." ms") or "--"}
  local colors={WHITE,WHITE,WHITE,WHITE,rowState(s)=="match" and ORANGE or GREEN,WHITE,full and RED or WHITE,pingColor(s)}
  local alpha=full and 0.45 or 1
  for c=1,#S.Columns do
@@ -1341,7 +1510,12 @@ LUI.createMenu[identity]=function(controller)
  m.backgroundGroup:setTopBottom(true,true,CoD.Menu.TitleHeight+76+CoD.CoD9Button.Height,-80)
  m.ubStatus=label(m,0,CoD.Menu.TitleHeight,865,16,"Starting server scan...")
  m.ubProgress=label(m,0,CoD.Menu.TitleHeight+23,865,16,"UNC server index | Refresh updates available lobbies")
- m.ubSortHint=label(m,430,CoD.Menu.TitleHeight+48,435,19,"D-PAD LEFT/RIGHT: SORT | L/R: REVERSE")
+ -- Leave the host action its own 420px on the left. Keep the localized
+ -- row count flush with the right edge of the table above the headings.
+ m.ubSortHint=label(m,430,CoD.Menu.TitleHeight+48,265,19,"D-PAD LEFT/RIGHT: SORT | L/R: REVERSE")
+ m.serverList.ubPosition=label(m,S.TotalWidth-150,CoD.Menu.TitleHeight+48,145,19,"")
+ m.serverList.ubPosition:setAlignment(LUI.Alignment.Right)
+ S.SetPositionText(m.serverList)
  if read("source")~="UNC" then
  m.ubHostActions=CoD.ButtonList.new()
  m.ubHostActions:setLeftRight(true,false,0,420)
@@ -1417,6 +1591,7 @@ LUI.createMenu[identity]=function(controller)
      local index=(row and row.m_index) or S.SelectedIndex or S.HoveredIndex
      if index and S.Servers[index] then
       S.SelectedIndex=index;S.HasSelected=true;S.FocusSelected=true
+      S.SetPositionText(self.serverList)
       S.JoinServer(self,event)
       if not self.ubCheck then self.ubStatus:setText("UNC: requesting connection...") end
      else
@@ -1504,8 +1679,10 @@ LUI.createMenu[identity]=function(controller)
     end
    end
   end
-  local nextRevision=read("revision");if nextRevision==revision then return end;revision=nextRevision
-  local changed=false
+  local nextRevision=read("revision");local ready=uncIcons.available()
+  local changed=ready~=m.ubHasAtlas
+  if nextRevision==revision and not changed then return end
+  revision=nextRevision;m.ubHasAtlas=ready
   if num("epoch")~=epoch and chosen and chosen.id~="" then m.ubRestoreServer=chosen.id end
   if num("epoch")~=epoch then epoch=num("epoch");snapshot={};S.SelectedIndex=nil;changed=true end
   if num("count")~=lastCount then lastCount=num("count");changed=true;if lastCount==0 then snapshot={} end end
@@ -1780,33 +1957,6 @@ local function openUncEditor(menu,controller,name)
  return menu:openPopup(name,controller)
 end
 local function uncRead(k) return UIExpression.DvarString(owner,"ub_unc_"..k) or "" end
--- M70T Zombies. The last game is a display snapshot. Never add this row to
--- the saved PlayerStatsList counters, even on a repeated visit to the menu.
-LUI.createMenu.UnboundZombieStats=function(controller)
- local m=CoD.Menu.New("UnboundZombieStats")
- m:setOwner(controller);m:addLargePopupBackground();m:addTitle("STAT SUMMARY");m:addBackButton()
- local values={}
- for number in string.gmatch(uncRead("zm_row"),"%d+") do values[#values+1]=tonumber(number) end
- local valid=#values==13 and values[1]<18
- local names={"Kills","Shots fired","Downs","Revives","Grenade kills","Headshots","Deaths","Gibs","Perks","Doors","Accuracy","Distance"}
- local saved={"kills",false,"downs","revives",false,"headshots","deaths"}
- local y=CoD.Menu.TitleHeight+14
- label(m,16,y,300,22,"ZOMBIES"):setRGB(1,.67,.30)
- label(m,352,y,250,22,valid and "LAST GAME" or "NO GAME YET"):setRGB(1,.67,.30)
- label(m,620,y,215,22,"CAREER"):setRGB(1,.67,.30)
- for i,name in ipairs(names) do
-  local v=valid and values[i+1] or "-"
-  if valid and i==11 then v=values[3]>0 and (math.floor(values[12]*100/values[3]+.5).."%") or "0%" end
-  local lifetime="-"
-  if saved[i] and uncRead("profile")=="earned" then
-   local ok,n=pcall(function() return Engine.GetPlayerStats(controller).PlayerStatsList[saved[i]].StatValue:get() end)
-   if ok and type(n)=="number" then lifetime=tostring(n) end
-  end
-  label(m,16,y+26*i,290,20,name);label(m,352,y+26*i,240,20,tostring(v));label(m,620,y+26*i,210,20,lifetime)
- end
- m:registerEventHandler("button_prompt_back",function(self) self:goBack(controller);return true end)
- return m
-end
 -- UNC example: leaderboards/ppc-boards.lua
 -- M52: UNC's own profile in the menus (RPL F121). The RPL keeps a saved profile for UNC, apart from the game's online
 -- stats, and says what it holds in dvars: ub_unc_profile (earned, unlockall, or empty when none is mounted),
@@ -1958,16 +2108,6 @@ local function installUncBarracks()
   return result
  end
  uncBarracks.active=active
- uncBarracks.career=function(menu,c)
-  if CoD.isZombie then return menu:openPopup("UnboundZombieStats",c) end
-  if not LUI.createMenu.CRCareer or not CoD.CRCommon or not menu.openMenu then return false end
-  local cr=CoD.CRCommon
-  local xuid,other,mode=cr.CurrentXuid,cr.OtherPlayerCRMode,cr.CRMode
-  cr.CurrentXuid="0";cr.OtherPlayerCRMode=false;cr.CRMode=false
-  local ok,opened=pcall(openLocal,menu.openMenu,menu,"CRCareer",c)
-  cr.CurrentXuid=xuid;cr.OtherPlayerCRMode=other;cr.CRMode=mode
-  return ok and opened~=nil
- end
  uncBarracks.installed=true
 end
 -- BARRACKS, from UNC ONLINE or from the matchmaking lobby. A failure is noted for the support log and leaves the menu as it was.
@@ -2085,6 +2225,11 @@ CoD.UnboundMatchUi=function()
   local setClient=row.setClient
   row.setClient=function(self,...)
    local result=setClient(self,...)
+   if uncIcons then
+    local a,b,c,d,mode,mine=...
+    local ok,err=pcall(uncIcons.score,self,mine,mode)
+    if not ok then Engine.SetDvar("ub_ui_lobby_error","badge: "..tostring(err)) end
+   end
    local ok,err=pcall(uncScoreboardRank,self)
    if not ok then Engine.SetDvar("ub_ui_lobby_error","scoreboard: "..tostring(err)) end
    return result
@@ -2294,7 +2439,7 @@ local function cut(text, n)
 end
 
 local modeNames={tdm="Team Deathmatch",dm="Free-for-All",dom="Domination",sd="Search & Destroy",dem="Demolition",ctf="Capture the Flag",conf="Kill Confirmed",koth="Hardpoint",gun="Gun Game",hq="Headquarters",oneflag="One Flag CTF",sas="Sticks and Stones",shrp="Sharpshooter",oic="One in the Chamber",zclassic="Classic",zstandard="Survival",zgrief="Grief",zcleansed="Turned"}
-local platNames={pc="PC",switch="Switch",android="Android",nx="Switch/Android",wiiu="Wii U",ps3="PS3",xbox="Xbox 360"}
+local platNames={pc="PC",switch="Switch",android="Android",nx="Switch/Android",wiiu="Wii U",ps3="PS3",xbox="Xbox 360",x360="Xbox 360",nx2="Switch",apk="Android",mac="macOS",macos="macOS",ios="iOS",lin="Linux",linux="Linux",vita="Vita",lhh="Linux handheld"}
 local function mapText(s)
 	if s.map=="" then return "Unknown map" end
 	local text=s.map
@@ -2478,10 +2623,11 @@ local function quickJoin(menu, controller)
 	local function show(b, s, live)
 		b.used, b.s, b.host = true, live, s.host
 		b:setAlpha(live and 1 or 0.55)
-		b.name:setText(cut(s.host, 32))
 		local info = live or s
+		local name,badge=uncIcons.title(b,b.name,info,s.host,16,QUICK_WIDTH-205,23,-9.5,1,"")
+		b.name:setText(name)
 		local parts = {mapText(info), modeText(info)}
-		if live and platText(live) ~= "" then parts[#parts + 1] = platText(live) end
+		if not badge and platText(info) ~= "" then parts[#parts + 1] = platText(info) end
 		if live and live.mod ~= "" then parts[#parts + 1] = "Mod " .. live.mod end
 		b.sub:setText(cut(table.concat(parts, " | "), 46))
 		b.count:setText(live and playerText(live) or "")
@@ -2497,6 +2643,7 @@ local function quickJoin(menu, controller)
 	end
 	local function hide(b)
 		if p.selected == b then paint(b, false); p.selected = nil end
+		uncIcons.hide(b)
 		b.used, b.s, b.host = false, nil, nil
 		b:setAlpha(0)
 	end
@@ -2509,7 +2656,9 @@ local function quickJoin(menu, controller)
 			end
 		end
 		local message,busy,indexer=read("status"),num("busy")~=0,UIExpression.DvarString(controller,"ub_unc") or ""
-		if not changed and previousStatus==message and previousBusy==busy and previousIndexer==indexer then return end
+		local ready=uncIcons.available()
+		if ready==p.ubHasAtlas and not changed and previousStatus==message and previousBusy==busy and previousIndexer==indexer then return end
+		p.ubHasAtlas=ready
 		previousStatus,previousBusy,previousIndexer=message,busy,indexer
 		local all,byId={},{}
 		for i=1,#quickKeys do
@@ -2685,17 +2834,7 @@ LUI.createMenu[frontendIdentity]=function(controller)
   end)
   local barracksRow=frontButton(m,"BARRACKS",function(self,c) if not self.ubBarracksWait then barracksWhenReady(self,c,8) end end)
   barracksRow.hintText="Your UNC rank, career and Prestige, and the Unlock All option."
-  frontButton(m,"CAREER",function(self,c)
-   if uncRead("profile")~="" then
-    Engine.SessionModeSetOnlineGame(false);Engine.SessionModeSetSystemLink(true)
-    pcall(require,"T6.Menus.CombatRecord");pcall(require,"T6.Menus.CRCareer")
-    local ok,opened=pcall(function() installUncBarracks();return uncBarracks.career(self,c) end)
-    if ok and opened then return true end
-   end
-   return barracksWhenReady(self,c,8)
-  end)
  else
-  frontButton(m,"STAT SUMMARY",function(self,c) self:openPopup("UnboundZombieStats",c) end)
 -- UNC example: leaderboards/ppc-button.lua
  end
  -- M53: OPTIONS, as on PC's Online menu. The stock Options menu, over UNC ONLINE; a failure to open is noted and nothing else happens.
@@ -2886,7 +3025,10 @@ LUI.createMenu.UnboundMMSearch=function(c)
  m:registerEventHandler("ub_mm_search_tick",function(self)
   if self.finished then return true end
   local action=get("ub_mm_action");local text=get("ub_mm_search_status");if text~="" then self.note:setText(text)end
-  if action=="joining" then self.finished=true;currentBrowser=self;owner=c;showConnecting(self,c)
+  if action=="joining" then self.finished=true;currentBrowser=self;owner=c
+   local device=get("ub_mm_host_plat")
+   Engine.SetDvar("ub_mm_host_plat","")
+   showConnecting(self,c,{plat=device})
   elseif action=="host" then self.finished=true;local target=MM.zombieTarget or mainMenu;back(self,c);host(target,c)
   elseif action=="error" then self.finished=true end
   return true
@@ -3068,16 +3210,26 @@ end
 -- Zombies ready bubbles. The stock row draws one from the member's native ready flag only for the "playermatch"
 -- category; ours is "player", as PC's. Report "playermatch" while a row is built, and only then.
 local function readyRows()
- local row=not MM.rows and CoD.PlayerListRow and CoD.PlayerListRow.CreateRow;if not row then return end;MM.rows=true
- CoD.PlayerListRow.CreateRow=function(...)
-  if not session()then return row(...)end
-  if not CoD.isZombie then
-   -- M52: a Multiplayer matchmaking row shows its level number
-   local r=row(...);local a={...};pcall(uncRankCell,r,a[2]);return r
+ local row=CoD.PlayerListRow and CoD.PlayerListRow.CreateRow
+ if not row or row==MM.rows then return end
+ MM.rows=function(...)
+  local _,data=...
+  local r
+  if not session() then
+   r=row(...)
+  elseif not CoD.isZombie then
+   r=row(...);pcall(uncRankCell,r,data)
+  else
+   local f=CoD.PlaylistCategoryFilter;CoD.PlaylistCategoryFilter="playermatch"
+   local ok;ok,r=pcall(row,...);CoD.PlaylistCategoryFilter=f;if not ok then error(r,0) end
   end
-  local f=CoD.PlaylistCategoryFilter;CoD.PlaylistCategoryFilter="playermatch"
-  local ok,r=pcall(row,...);CoD.PlaylistCategoryFilter=f;if not ok then error(r,0)end;return r
+  if uncIcons then
+   local ok,err=pcall(uncIcons.lobby,r,data)
+   if not ok then Engine.SetDvar("ub_ui_lobby_error","lobby badge: "..tostring(err)) end
+  end
+  return r
  end
+ CoD.PlayerListRow.CreateRow=MM.rows
 end
 local function public(c)
  if not installPublic()then error("Native PublicGameLobby is unavailable")end
@@ -3120,7 +3272,7 @@ if CoD.SelectMapZombie and CoD.SelectMapZombie.BackButton then local original=Co
 -- A lobby asked to open a menu that does not exist raised "function expected instead of nil" in CoDMenu.openMenu
 -- (Cemu, joining a PC matchmaking lobby). Record the name for the support log and stay in the lobby.
 if CoD.Lobby and CoD.Lobby.OpenMenu then local open=CoD.Lobby.OpenMenu;CoD.Lobby.OpenMenu=function(m,e)if e and e.menuName and not LUI.createMenu[e.menuName] then Engine.SetDvar("ub_ui_missing_menu",tostring(e.menuName));return end;return open(m,e)end end
-installPublic();readyRows()
+installPublic();readyRows();CoD.UnboundReadyRows=readyRows
 end
 
 -- M1 Wii U modern main-menu styling
@@ -3786,18 +3938,22 @@ local hidden={}
 local function retain(menu,g)
  if not g then return end
  local rec=hidden[g]
- if not rec then
-  local parent=g:getParent()
-  if not parent then return end
-  rec={parent=parent,next=g:getNextSibling(),previous=g.getPreviousSibling and g:getPreviousSibling(),users=0}
+ local owner=g:getParent()
+ if owner then
+  rec=rec or {users=0}
+  rec.parent=owner;rec.next=g:getNextSibling()
+  rec.previous=g.getPreviousSibling and g:getPreviousSibling()
   hidden[g]=rec
- end
+ elseif not rec then return end
  if not menu.ubGlobeLeases[g] then menu.ubGlobeLeases[g]=true;rec.users=rec.users+1 end
  local parent=g:getParent()
  if parent then parent:removeElement(g) end
 end
 local function suppress(menu)
- Engine.SetDvar("ub_unc_globe","0")
+ if not menu.ubFindGameLoading then Engine.SetDvar("ub_unc_globe","0") end
+ if (menu.ubFindGameLoading or menu.menuName=="UnboundUNCConnecting") and CoD.isZombie and CoD.GameMoonZombie then
+  retain(menu,CoD.GameMoonZombie.gameSun)
+ end
  retain(menu,CoD.globe)
  if CoD.isZombie and CoD.GameGlobeZombie then retain(menu,CoD.GameGlobeZombie.gameGlobe) end
 end
@@ -3809,6 +3965,7 @@ local function release(menu)
   if rec and rec.users==0 then
    hidden[g]=nil
    local current=g==CoD.globe or (CoD.GameGlobeZombie and g==CoD.GameGlobeZombie.gameGlobe)
+   current=current or (CoD.GameMoonZombie and g==CoD.GameMoonZombie.gameSun)
    if current and not g:getParent() and rec.parent:getParent() then
     if rec.next and rec.next:getParent()==rec.parent then g:addElementBefore(rec.next)
     elseif rec.previous and rec.previous:getParent()==rec.parent then g:addElementAfter(rec.previous)
@@ -3818,14 +3975,18 @@ local function release(menu)
  end
  menu.ubGlobeLeases={}
 end
-local function lobbyVisibility(m)
+local function lobbyVisibility(m,loading)
  if not m or m.ubGlobeLeases then return m end
+ m.ubFindGameLoading=loading
  m.ubGlobeLeases={}
  suppress(m)
  local close=m.close
- m.close=function(self,...)release(self);return close(self,...)end
+ m.close=function(self,...)
+  if self.ubGlobeLeases then release(self);self.ubGlobeLeases=nil end
+  return close(self,...)
+ end
  m:registerEventHandler("ub_lobby_globe_check",function(self)
-  if not self.occludedBy then suppress(self) end
+  if self.ubGlobeLeases and not self.occludedBy then suppress(self) end
   return true
  end)
  m:addElement(LUI.UITimer.new(350,"ub_lobby_globe_check",false,m))
@@ -3876,6 +4037,15 @@ for _,key in ipairs({"PrivateLocalGameLobby","UnboundUNCClientLobby","UnboundUNC
   if menu and (menu.ubUNCHost or menu.ubMatchmaking) then lobbyVisibility(menu) end
   if joined(c) then return protect(menu,c) end
   return menu
+ end
+end
+-- M73U. Keep the stock translucent frames. Detach the scene before the
+-- first draw, and restore it after the last overlapping popup closes.
+for _,name in ipairs({"UnboundMMConfig","UnboundMMSearch"}) do
+ local original=LUI.createMenu[name]
+ LUI.createMenu[name]=function(...)
+  local m=original(...)
+  return lobbyVisibility(m,true)
  end
 end
 local open=LUI.createMenu.UnboundUNCConnecting
@@ -5185,6 +5355,7 @@ local function install(root)
  local token,lastAttempt,attemptTicks,replaced
  local function tick(self)
   if CoD.UnboundPlayerActions then pcall(CoD.UnboundPlayerActions) end   -- M60: the stock player popup's kick, once its scripts are there
+  if CoD.UnboundReadyRows then pcall(CoD.UnboundReadyRows) end
   if CoD.UnboundMatchUi then pcall(CoD.UnboundMatchUi) end        -- M54: the match's scoreboard and class menu, once their scripts are there
   local key=read(0,"ub_unc_pg_token")
   if key=="" or key=="0" then token=nil;replaced=nil;return true end

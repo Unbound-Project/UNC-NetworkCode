@@ -1,3 +1,4 @@
+#include "unc_badges.h"
 /* F121: what UNC's profile means to the game (step 3 of UNC_PROGRESSION_PORT_SCOPE_20261129/SCOPE.md).
 
    1. Item locks, for the local player only. The game treats every item as unlocked and free outside a public online
@@ -170,6 +171,7 @@ static void number(const char*name,int*shown,int v){
 static void publish_match(int);
 void unc_progress_frame(void){
  if(!Sys_IsMainThread())return;
+ unc_badge_frame();
  U32 now=Sys_Milliseconds();
  if(last_publish&&now-last_publish<PUBLISH_MS)return;
  last_publish=now?now:1;
@@ -217,6 +219,8 @@ const char*unc_rank_token(void){
 void unc_rank_changed(void){unc_native_userinfo_modified|=2;}
 void unc_sv_set_player_info(int index,const char*text){
  int client=index-PLAYER_INFO,level,p;
+ if(host_clients&&(U32)client<SLOTS)
+  unc_badge_sv_info(client,text&&*text?(const char*)(host_clients+(U32)client*SV_CLIENT+SV_USERINFO):0);
  if(text&&host_clients&&(U32)client<SLOTS&&(session_modes&SYSTEM_LINK)&&!(session_modes&(ONLINE|ZOMBIES))){
   const char*token=native_info_value((const char*)(host_clients+(U32)client*SV_CLIENT+SV_USERINFO),"uncRank");
   if(host_enabled()&&native_local_slot(client))token=unc_rank_token();

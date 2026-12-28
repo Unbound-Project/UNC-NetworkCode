@@ -9,6 +9,7 @@ import tempfile
 
 SRC = Path(__file__).resolve().parent
 EXTRA = {
+    "port_probe": ["port_probe.c", "voice_wire.c"],
     "unc": ["endpoint.c", "mm_catalog.c"],
     "host_index": ["endpoint.c"],
     "ddl_bridge": ["ddl_v30.c", "host_settings_template.c"],
@@ -48,8 +49,14 @@ def main():
         def fixture(path):
             exe = work / (path.stem + (".exe" if os.name == "nt" else ""))
             extra = [SRC / name for name in EXTRA.get(path.stem[5:], [])]
-            run([zig, "cc", "-O2", "-UNDEBUG", path, *extra, "-o", exe])
-            run([exe])
+            targets = [None]
+            if path.stem in ("test_port_probe", "test_unc", "test_host_index", "test_atlas"):
+                targets.extend(["UNC_PPC_PS3", "UNC_PPC_X360"])
+            for target in targets:
+                flags = ["-DUNC_PPC_TARGET=" + target] if target else []
+                run([zig, "cc", "-O2", "-UNDEBUG", *flags, path, *extra, "-o", exe])
+                args = [SRC / "platform-icons/atlas/menu_unc_platforms.ub"] if path.stem == "test_atlas" else []
+                run([exe, *args])
 
         def compile_ppc(path):
             obj = work / (path.name + ".o")

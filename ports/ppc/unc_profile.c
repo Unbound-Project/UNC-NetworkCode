@@ -192,10 +192,11 @@ static int read_all(const char*name){
  f_init(fs_block);f_close(fs_client,fs_block,fd,ALL_ERRORS);
  return n==FS_NOT_FOUND?-1:n;
 }
-static int valid(const U8*b,int n){
- return n==TOTAL&&b[0]=='U'&&b[1]=='N'&&b[2]=='C'&&b[3]=='P'&&get32(b+4)==1&&b[8]==(zombies?'z':'m')&&b[9]==(U8)slot&&
+static int zr_valid_slot(const U8*b,int n,int expected){
+ return n==TOTAL&&b[0]=='U'&&b[1]=='N'&&b[2]=='C'&&b[3]=='P'&&get32(b+4)==1&&b[8]==(zombies?'z':'m')&&b[9]==(U8)expected&&
         get32(b+12)==(U32)version&&get32(b+16)==STATS&&get32(b+20)==crc32(b+HEAD,STATS)&&native_ddl_header_version(b+HEAD)==version;
 }
+static int valid(const U8*b,int n){return zr_valid_slot(b,n,slot);}
 static U32 console_user(void){
  U32 act=0;U32(*id)(void)=0;
  if(OSDynLoad_Acquire("nn_act.rpl",&act)||!act)return 0;
@@ -642,4 +643,36 @@ const char*unc_profile_slot_status(void){
  char*p=put(text,slot==UNLOCK_ALL?"profile=unlockall pref=":"profile=earned pref=");p=dec(p,(U32)preference);
  p=put(p," switches=");p=dec(p,(U32)switches);p=put(p," resets=");dec(p,(U32)resets);
  return text;
+}
+
+/* UI2: read-only views for the Zombies Barracks. No switch, save, init,
+   stats fetch, unlock change or call through UNC's stats-buffer hook. */
+extern const U8*zr_retail_set(int,int,int);
+static int zr_safe(void){
+ return mounted&&loaded&&zombies&&version==50&&native_stats_ddl&&
+        (session_modes&(ONLINE|ZOMBIES))==ZOMBIES&&(U32)owner<4&&
+        Sys_IsMainThread()&&!in_match();
+}
+const U8*zr_earned(void){
+ if(!zr_safe())return 0;
+ if(slot==EARNED)return sets[0];
+ if(other.loaded)return parked;
+ /* Cold start into the sandbox. Read only an existing verified earned image
+    for this user. readback is shared scratch, consumed immediately. */
+ if(!user||!fs_ready())return 0;
+ for(int sd=0;sd<2;++sd){
+  if(!locate(sd,0,EARNED))continue;
+  for(int bank=0;bank<2;++bank){
+   if(bank)put(put(scratch_path,path),".bak");
+   int n=read_all(bank?scratch_path:path);
+   if(zr_valid_slot(readback,n,EARNED))return readback+HEAD;
+  }
+ }
+ return 0;
+}
+const U8*zr_stock(void){
+ if(!zr_safe()||!native_have_stats(owner,0))return 0;
+ const U8*b=zr_retail_set(owner,0,0);
+ if(!b||!b[F_DDL]||!b[F_FETCHED]||native_ddl_header_version(b)!=version)return 0;
+ return b;
 }

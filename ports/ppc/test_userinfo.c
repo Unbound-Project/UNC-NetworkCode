@@ -1,3 +1,4 @@
+#define UNC_BADGES_TEST 1
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -19,7 +20,9 @@ int Sys_IsMainThread(void){return main_thread;}
 U32 Sys_Milliseconds(void){return clock_ms;}
 const char *unc_native_info_string(int local,int mask){(void)local;(void)mask;++opens;return source;}
 void pc_log_write(void){++records;}
+static void record_badge(const char*,const char*);
 void Dvar_SetFromStringByName(const char*k,const char*v){
+    record_badge(k,v);
     if(!strcmp(k,"ub_pc_content_sent"))snprintf(sent_mask,sizeof(sent_mask),"%s",v);
     if(!strcmp(k,"ub_pc_content_info"))snprintf(reason,sizeof(reason),"%s",v);
 }
@@ -40,18 +43,18 @@ int mm_pack_zone_available(const char*s){
 static const char*rank_token;
 const char*unc_rank_token(void){return rank_token;}
 void saved_info(char*info,const char*k,const char*v){
-    assert(!strcmp(k,"availableMapPackFlags") && info!=source);
+    assert((!strcmp(k,"availableMapPackFlags")||!strcmp(k,"plat")||!strcmp(k,"uncRank")) && info!=source);
     size_t len=strlen(info);assert(len+strlen(k)+strlen(v)+3<1024);
     sprintf(info+len,"\\%s\\%s",k,v);
 }
 static void reset(void){active=0;unc_client_info_frame();active=1;}
 static void expect_mask(unsigned value) {
     unsigned before=probes, written=opens; char want[80];
-    sprintf(want,"\\name\\test\\xPGroupMask\\0\\availableMapPackFlags\\%u",value);
+    sprintf(want,"\\name\\test\\xPGroupMask\\0\\availableMapPackFlags\\%u\\plat\\WIIU",value);
     assert(!strcmp(unc_client_info_string(join_local,2),want));
     assert(written+1==(unsigned)opens && probes>=before && !strcmp(source,"\\name\\test\\xPGroupMask\\0"));
 }
-int main(void) {
+static int original_packs(void) {
     /* Clean front end: no live weapon-table or ownership service dependency.
      * A complete installed DLC1 is enough for item 19's retail DLC check. */
     expect_mask(54); assert((54 & 16) && !strcmp(sent_mask,"54"));
@@ -72,7 +75,7 @@ int main(void) {
     stage=3;assert(unc_client_info_string(0,2)==source);stage=2;
     running=1;assert(unc_client_info_string(0,2)==source);running=0;
     main_thread=0;assert(unc_client_info_string(0,2)==source);main_thread=1;
-    session_modes|=16;assert(unc_client_info_string(0,2)==source);session_modes&=~16u;
+    session_modes|=16;assert(!strcmp(unc_client_info_string(0,2),"\\name\\test\\xPGroupMask\\0\\plat\\WIIU"));session_modes&=~16u;
     session_modes|=4;assert(unc_client_info_string(0,2)==source);session_modes&=~4u;
     active=0;assert(unc_client_info_string(0,2)==source);active=1;
     assert(reads==probes && writes==records);
@@ -82,3 +85,5 @@ int main(void) {
     puts("PASS: initial PC MP pack info before precache, native/complete/partial/missing packs, late mount/update dirty bit, cache, buffer headroom, stock/host/ZM isolation");
     return 0;
 }
+
+#include "test_badges.inc"

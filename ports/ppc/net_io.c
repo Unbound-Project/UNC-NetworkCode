@@ -10,8 +10,8 @@
    exactly as before, from the same bytes in the same order. Outside a match, and with the switch off
    (/perf_net 0), every call goes straight to the socket on the caller's thread as it always did.
 
-   Each queue has one writer and one reader. Before the socket is closed or replaced, net_io_pause() stops the
-   thread, waits until it is outside any socket call, and sends anything still queued. */
+   The controlling thread requests a pause and polls for exclusive ownership before reuse.
+   Ordinary pauses preserve RX. Descriptor retirement discards RX after the worker is idle. */
 #include "net_io.h"
 #ifdef NET_IO_TEST
 extern void net_test_sleep(U32 ms);
@@ -33,6 +33,7 @@ static Datagram rx[RING],tx[RING];
 static volatile U32 rx_head,rx_tail,tx_head,tx_tail;
 /* run: the thread may touch the socket. idle: the thread has seen run == 0 and is outside every socket call. */
 static volatile U32 run,idle=1,started;
+static U32 stopping; /* control thread only. No direct I/O before worker acknowledgement. */
 static int io_fd=-1;static NetRecv io_recv;static NetSend io_send;
 volatile U32 net_io_mode=1;
 U32 net_io_stats[6];
@@ -47,6 +48,7 @@ int net_io_step(void){
   ++net_io_stats[ST_TX];__atomic_store_n(&tx_tail,++t,__ATOMIC_RELEASE);did=1;
  }
  for(int k=0;k<8;++k){
+  if(!__atomic_load_n(&run,__ATOMIC_ACQUIRE))break;
   U32 h=rx_head;
   if(h-__atomic_load_n(&rx_tail,__ATOMIC_ACQUIRE)>=RING){++net_io_stats[ST_RX_FULL];break;}
   Datagram*d=&rx[h%RING];d->size=(int)sizeof(NetSock);
@@ -89,26 +91,44 @@ static int start_thread(void){
 #else
 static int start_thread(void){return net_test_start(net_io_thread);}
 #endif
-int net_io_active(void){return run!=0;}
-/* Main thread. Stop the thread's socket use and leave the socket to the caller: nothing is in flight on return. */
+int net_io_active(void){return run||stopping;}
+/* Main thread. Request once. A pending handoff is retried on subsequent pc_get callbacks.
+   The worker checks run again after publishing !idle. Together with both full barriers this
+   excludes a new socket call once we observe idle, even when the worker is waking up. */
 void net_io_pause(void){
- if(!run)return;
- __atomic_store_n(&run,0,__ATOMIC_RELEASE);barrier();++net_io_stats[ST_PAUSES];
- /* A socket call the thread is inside returns within milliseconds; give up after 2 s rather than hang the game. */
- for(int waited=0;!__atomic_load_n(&idle,__ATOMIC_ACQUIRE)&&waited<2000;++waited)sleep_ms(1);
- /* Anything the thread had not sent yet goes out now, in order. */
+ if(run){
+  stopping=1;__atomic_store_n(&run,0,__ATOMIC_RELEASE);barrier();++net_io_stats[ST_PAUSES];
+ }
+ if(!stopping||!__atomic_load_n(&idle,__ATOMIC_ACQUIRE))return;
+ /* The worker is quiescent. Preserve any last queued writes in FIFO order. */
  for(U32 t=tx_tail;t!=tx_head;){
   Datagram*d=&tx[t%RING];
-  if(io_fd>=0&&io_send)io_send(io_fd,d->data,d->n,0x20,&d->sock,(int)sizeof(NetSock));
+  if(io_fd<0||!io_send||io_send(io_fd,d->data,d->n,0x20,&d->sock,(int)sizeof(NetSock))!=d->n)
+   ++net_io_stats[ST_TX_FAILED];
   ++net_io_stats[ST_TX];tx_tail=++t;
  }
+ stopping=0;
+}
+int net_io_retire(int reopening){
+ net_io_pause();
+ /* Only a new connection asking for a replacement immediately after close may wait.
+    A delayed system call leaves the original fd quarantined, never stolen. */
+ if(reopening)for(int i=0;stopping&&i<16;++i){sleep_ms(1);net_io_pause();}
+ if(stopping)return 0;
+ /* Same socket /perf_net toggles keep queued data. A new descriptor or a new
+    session (including OS reuse of an fd number) must start with an empty ring. */
+ __atomic_store_n(&rx_tail,__atomic_load_n(&rx_head,__ATOMIC_ACQUIRE),__ATOMIC_RELEASE);
+ io_fd=-1;io_recv=0;io_send=0;
+ return 1;
 }
 /* Main thread, every frame: on while a UNC match runs on this socket and the switch allows it. */
 void net_io_want(int on,int fd,NetRecv r,NetSend s){
  on=on&&net_io_mode&&fd>=0&&r&&s;
+ /* An fd change retires the previous queue even with /perf_net 0. */
+ if(io_fd>=0&&fd>=0&&fd!=io_fd&&!net_io_retire(0))return;
  if(!on){net_io_pause();return;}
  if(run&&fd==io_fd)return;
- net_io_pause();
+ net_io_pause();if(stopping)return;
  if(!started){if(!start_thread())return;started=1;}
  io_fd=fd;io_recv=r;io_send=s;
  barrier();__atomic_store_n(&run,1,__ATOMIC_RELEASE);
@@ -116,21 +136,26 @@ void net_io_want(int on,int fd,NetRecv r,NetSend s){
 /* Main thread. The next datagram: from the queue while there is one, otherwise from the socket itself when the
    thread is not running. 0 means nothing has arrived. */
 int net_io_recv(int fd,NetRecv direct,U8*out,int cap,NetSock*source,int*source_size){
+ if(io_fd>=0&&io_fd!=fd)return 0;
  U32 t=rx_tail;
  if(t!=__atomic_load_n(&rx_head,__ATOMIC_ACQUIRE)){
-  const Datagram*d=&rx[t%RING];int n=d->n<cap?d->n:cap;
+  const Datagram*d=&rx[t%RING];const int original=d->n;int n=original<cap?original:cap;
   for(int i=0;i<n;++i)out[i]=d->data[i];
   *source=d->sock;*source_size=d->size;
   __atomic_store_n(&rx_tail,t+1,__ATOMIC_RELEASE);
-  return d->n;
+#ifdef NET_TEST_AFTER_RELEASE
+  NET_TEST_AFTER_RELEASE(t);
+#endif
+  return original;
  }
- if(run)return 0;
+ if(run||stopping)return 0;
  return direct(fd,out,cap,0x20,source,source_size);
 }
 /* Main thread. Queue a datagram for the thread, or send it now when the thread is not running. Returns n, as
    sendto does, or -1 when the queue is full and the datagram was dropped. */
 int net_io_send(int fd,NetSend direct,const U8*p,int n,const NetSock*to){
- if(!run)return direct(fd,p,n,0x20,to,(int)sizeof(NetSock));
+ if(io_fd>=0&&io_fd!=fd)return -1;
+ if(!run&&!stopping)return direct(fd,p,n,0x20,to,(int)sizeof(NetSock));
  U32 h=tx_head;
  if(n<0||n>(int)sizeof(tx[0].data)||h-__atomic_load_n(&tx_tail,__ATOMIC_ACQUIRE)>=RING){++net_io_stats[ST_TX_FULL];return -1;}
  Datagram*d=&tx[h%RING];d->sock=*to;d->n=n;

@@ -1,4 +1,5 @@
 /* UNC T6IX1 indexer client. No engine command strings from network data. */
+#include "port_target.h"
 #include "endpoint.h"
 #include "perf_c.h"
 #include "mm_catalog.h"
@@ -11,7 +12,7 @@ extern volatile U32 active,stage;
 extern volatile U32 session_modes;
 extern int pc_socket_open(void),pc_index_send(U32,unsigned short,const char*,int);
 extern void pc_index_poll(void);
-extern int dc_index_resolve(const char*),dc_connect_address(const char*),dc_connect_lobby(const char*);
+extern int dc_index_resolve(const char*),dc_connect_address(const char*),dc_connect_lobby(const char*,U32);
 extern void previous_usb_frame(void);
 extern int dc_join_ui_state(void);extern void dc_join_ui_cancel(void);
 static U32 last_cancel;
@@ -88,10 +89,11 @@ static void publish(void){
 }
 static void send_request(void){
  if(!operation||!ix_ip)return;char b[160];char*p=text(b,operation==1?"T6IX1 list ":"T6IX1 join ");p=text(p,*cookie?cookie:"-");p=text(p," ");
- if(operation==1){p=text(p,"2091 * ");p=text(p,mode());text(p," - wiiu");}
+ if(operation==1){p=text(p,"2091 * ");p=text(p,mode());text(p," - " UNC_DIRECTORY_ID);}
  else{p=text(p,selected);p=text(p,relay?" relay -":" direct -");if(*join_pin){p=text(p," ");text(p,join_pin);}}
  if(pc_index_send(ix_ip,ix_port,b,(int)len(b)))++net_sent;else ++net_failed;last_send=Sys_Milliseconds();++tries;
 }
+static int heat_uint(const char*,U32*);
 static void collect(void){
  count=0;rejected=0;
  for(U32 p=0;p<pages;++p)if(mask&(1u<<p)){
@@ -104,7 +106,7 @@ static void collect(void){
    if(!info(inf,"players",v,sizeof(v))||!num(v,&players)||!info(inf,"max",v,sizeof(v))||!num(v,&max)||max>64||!max||players>max){++rejected;continue;}
    if(!info(inf,"state",r.state,sizeof(r.state))||(!eq(r.state,"match")&&!eq(r.state,"lobby")))continue;
    r.lock=info(inf,"lock",v,sizeof(v))&&eq(v,"1");r.modded=info(inf,"modded",v,sizeof(v))&&eq(v,"1");
-   if(info(inf,"netfieldchk",v,sizeof(v)))num(v,&r.netfieldchk);
+   if(info(inf,"netfieldchk",v,sizeof(v)))heat_uint(v,&r.netfieldchk);
    copy(r.id,id,sizeof(r.id));info(inf,"hostname",r.name,49);if(!*r.name)copy(r.name,"Unnamed server",sizeof(r.name));
    text(r.name+len(r.name),eq(r.state,"lobby")?" [lobby]":" [match]");info(inf,"mapname",r.map,sizeof(r.map));info(inf,"gametype",r.mode,sizeof(r.mode));info(inf,"phase",r.phase,sizeof(r.phase));info(inf,"plat",r.plat,sizeof(r.plat));info(inf,"mod",r.mod,sizeof(r.mod));r.players=players;r.max=max;
    info(inf,"zmloc",r.zmloc,sizeof(r.zmloc));info(inf,"zmgroup",r.zmgroup,sizeof(r.zmgroup));info(inf,"mm",r.mm,sizeof(r.mm));info(inf,"mmrev",r.mmrev,sizeof(r.mmrev));
@@ -172,14 +174,24 @@ int unc_follow_listing(const char*id){
  if(!moved_ip||!id||!id_ok(id))return 0;
  copy(moved_id,id,sizeof(moved_id));unc_follow_note("listing named");return 1;
 }
-/* A whole server list while the new host's listing is looked for: the row that carries its address, once it is a lobby. */
+/* An announcement can precede the successor's next heartbeat. Never use the departing
+   host's row for playlist hints, the Zombies location, recent servers or the lobby name. */
+static void follow_bind_moved(const char*id,U32 row){
+ copy(follow_id,id,sizeof(follow_id));copy(selected,id,sizeof(selected));
+ join_row=row;join_epoch=epoch;follow_seek=0;
+ Dvar_SetFromStringByName("ub_unc_join_name",row<count?rows[row].name:"");
+}
+/* Whole lists only. A stale match row can precede the reopened lobby. If two distinct
+   lobbies claim this exact endpoint, wait for the next list instead of guessing. */
 static void follow_seek_list(void){
  if(!following||!follow_seek)return;
- for(U32 i=0;i<count;++i)if(rows[i].ip==moved_ip&&rows[i].port==moved_port){
-  if(!eq(rows[i].state,"lobby"))return;                     /* still listed in its match: the list is asked for again */
-  copy(follow_id,rows[i].id,sizeof(follow_id));copy(selected,rows[i].id,sizeof(selected));join_row=i;join_epoch=epoch;
-  follow_seek=0;follow_next=Sys_Milliseconds();unc_follow_note("found listing");return;
+ U32 hit=~0u;
+ for(U32 i=0;i<count;++i)if(rows[i].ip==moved_ip&&rows[i].port==moved_port&&eq(rows[i].state,"lobby")){
+  if(hit!=~0u)return;
+  hit=i;
  }
+ if(hit==~0u)return;
+ follow_bind_moved(rows[hit].id,hit);follow_next=Sys_Milliseconds();unc_follow_note("found listing");
 }
 /* A lobby join started from the browser retries the same way. The native party join gives up after
    about 4 s and 10 unanswered packets, where a PC client keeps trying and then goes through the relay:
@@ -200,7 +212,11 @@ void unc_disconnect_reason(const char*reason){
   unc_follow_note(follow_relay?"end follow relay":"end follow direct");
   if(moved_ip){
    /* F130: the match ended on another host than the one joined: its listing, named by it or to be found in the list */
-   if(*moved_id){copy(follow_id,moved_id,sizeof(follow_id));copy(selected,moved_id,sizeof(selected));unc_follow_note("moved listing");}
+   if(*moved_id){
+    U32 row=~0u;
+    for(U32 i=0;i<count;++i)if(eq(rows[i].id,moved_id)){row=i;break;}
+    follow_bind_moved(moved_id,row);unc_follow_note("moved listing");
+   }
    else{follow_seek=1;seek_asks=0;unc_follow_note("moved seek");}
   }
  }else{
@@ -251,6 +267,15 @@ static void take(char*b){
  if(len(b)>15&&b[6]=='p'&&b[7]=='l'&&b[8]=='a'&&b[9]=='y'){mm_take(b);return;}
  if(len(b)>10&&b[6]=='e'&&b[7]=='r'&&b[8]=='r'&&b[9]==' '){
   char*code=b+10;char*p=code;while(*p&&*p!=' ')++p;if(*p)*p++=0;
+  /* An advertised successor can relist between uncmigl and EXE_MATCHENDED. Only
+     noserver invalidates its id. All refusals (PIN included) keep their old handling.
+     Preserve the original deadlines, route retry budget and exact successor address. */
+  if(operation==2&&following&&follow_waiting&&!follow_retry&&moved_ip&&!follow_seek&&
+     eq(selected,follow_id)&&eq(code,"noserver")){
+   operation=0;follow_waiting=follow_asked=0;moved_id[0]=0;follow_seek=1;seek_asks=0;
+   follow_next=Sys_Milliseconds()+2000;unc_follow_note("moved relisted");
+   status("Match finished. Looking for the new host's UNC lobby...");return;
+  }
   int joining=operation==2;if(operation){operation=0;connecting=0;status(*p?p:"UNC request refused");setnum("ub_pb_scan_errors",1);}
   if(joining&&follow_waiting){char note[40];copy(text(note,"refused "),code,24);unc_follow_note(note);forget_follow();return;}
   if(joining){Dvar_SetFromStringByName("ub_pb_pin_error",code);join_pin[0]=0;Dvar_SetFromStringByName("ub_pb_join_pin","");
@@ -311,18 +336,36 @@ void unc_resolved(const Endpoint*e,const U8*ip,const char*error){
 int unc_retry(void){
  if(!enabled||!connecting||relay)return 0;relay=1;connecting=0;operation=2;started=Sys_Milliseconds();tries=0;send_request();status("UNC: direct host unreachable; requesting relay...");return 1;
 }
+/* The browser and the host have different sockets. Poll active requests at
+   frame rate. Retain a 1 Hz late-reply drain on a quiet browser socket. A heatmap or
+   count reply can remain pending indefinitely after its menu has been dismissed.
+   Queue dispatch, timeout processing, matchmaking and follow always run below. */
+static int need_index_poll(int browser,U32 now){
+ static U32 last;
+ static int seen;
+ if(active)return 0; /* pc_get owns the active session, including lobby and migration */
+ int busy=browser||operation||resolving||connecting||ping_running||
+          following||follow_waiting||follow_joining||mm_join_wait||
+          mm_catalog.waiting||mm_searching||mm_checking||
+          (heat_waiting&&now-heat_sent<6000u)||(online_waiting&&now-online_sent<6000u);
+ if(!busy&&seen&&now-last<1000u)return 0;
+ seen=1;last=now;return 1;
+}
 void unc_frame(void){
  /* UNC-only browser. The linker chains the original USB frame directly;
     the Protarium browser frame and its five auxiliary hooks are disconnected. */
  PERF_BEGIN(native);previous_usb_frame();PERF_END(native,PS_FC_NATIVE);
+ {extern void remote_pointer_frame(void);remote_pointer_frame();}
+ {extern void atlas_frame(void);atlas_frame();}
  globe_frame();
  const char*c=get("ub_unc");if(!*c||eq(c,"0")||eq(c,"10.0.0.161:20800")||eq(c,"connect.unc-bo2.fun:20801")){Dvar_SetFromStringByName("ub_unc","129.80.133.88:20800");c=get("ub_unc");}
  U32 browser=value("ub_pb_active")||value("ub_unc_front_active")||value("ub_mm_active");enabled=1;
- if(!eq(c,config)){forget_follow();if(active||resolving){status("Leave the PC session before changing UNC address");return;}copy(config,c,sizeof(config));ping_reset();heat_reset();online_reset();mm_catalog.count=0;mm_catalog.waiting=0;mm_catalog.revision[0]=0;mm_join_wait=0;ix_ip=0;cookie[0]=0;count=0;mask=0;pages=0;++epoch;opened=0;}
+ if(!eq(c,config)){mm_badge_reset();forget_follow();if(active||resolving){status("Leave the PC session before changing UNC address");return;}copy(config,c,sizeof(config));ping_reset();heat_reset();online_reset();mm_catalog.count=0;mm_catalog.waiting=0;mm_catalog.revision[0]=0;mm_join_wait=0;ix_ip=0;cookie[0]=0;count=0;mask=0;pages=0;++epoch;opened=0;}
  if(!browser&&(operation==1||(operation==2&&!relay)))operation=0;
  U32 cancel_request=value("ub_pb_join_cancel");
- if(cancel_request!=last_cancel){forget_follow();last_cancel=cancel_request;last_join=value("ub_pb_join_request");mm_join_wait=0;mm_catalog.waiting=0;operation=0;connecting=0;join_pin[0]=0;Dvar_SetFromStringByName("ub_pb_join_pin","");dc_join_ui_cancel();status("UNC: join cancelled");}
- pc_index_poll();U32 h=__atomic_load_n(&head,__ATOMIC_ACQUIRE),t=__atomic_load_n(&tail,__ATOMIC_RELAXED);
+ if(cancel_request!=last_cancel){mm_badge_reset();forget_follow();last_cancel=cancel_request;last_join=value("ub_pb_join_request");mm_join_wait=0;mm_catalog.waiting=0;operation=0;connecting=0;join_pin[0]=0;Dvar_SetFromStringByName("ub_pb_join_pin","");dc_join_ui_cancel();status("UNC: join cancelled");}
+ if(need_index_poll(browser,Sys_Milliseconds()))pc_index_poll();
+ U32 h=__atomic_load_n(&head,__ATOMIC_ACQUIRE),t=__atomic_load_n(&tail,__ATOMIC_RELAXED);
  while(t!=h){Packet*q=&queue[t%32];if(q->ip==ix_ip&&q->port==ix_port)take(q->data);else {char*w[5];int n=words(q->data,w,5);ping_take(q->ip,q->port,w,n);}++t;__atomic_store_n(&tail,t,__ATOMIC_RELEASE);}
  mm_tick();mm_search_tick();
  if(value("ub_unc_front_active")){heat_tick();online_tick();}

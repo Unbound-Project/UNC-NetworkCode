@@ -30,6 +30,7 @@
    Run against a Windows host on 2026-11-30 (F132 with the menu M60T, in Cemu): a Multiplayer match and a Zombies match;
    the owner: "migration fully worked". Not in the notes: a run on a Wii U console. (Until F147 this header still said
    that none of it had run against a Windows build; that was written at F127 to F129 and was stale.) */
+#include "port_target.h"
 #include "unc_migrate.h"
 typedef struct {U32 ip;unsigned short port,tag;U32 type,netid;unsigned short protocol,tag2;} Adr;
 enum{UI_STRIDE=0x464,UI_STATE=8,UI_MIGRATION=0x10,STATE_ACTIVE=10,MIGRATION_LIMBO=2,MIGRATION_MENU=0x16,TRAFFIC_MS=3000,HOLD_MS=60000};
@@ -57,6 +58,7 @@ static int in_match(void){return active&&stage==2&&(U32)join_local<4;}
 static U32 ui(int local,U32 at){return *(volatile U32*)(client_ui+(U32)local*UI_STRIDE+at);}
 static void set_ui(int local,U32 at,U32 v){*(volatile U32*)(client_ui+(U32)local*UI_STRIDE+at)=v;}
 static int mode(void){
+ if(!UNC_WIIU_FOLLOWER)return 0;
  if(!active||peer.type!=3||!mig_private_ip(peer.ip)||!peer.port||unc_join_relayed())return 0;
  void*d=Dvar_FindVar("ub_unc_migration");
  if(!d)return 2;

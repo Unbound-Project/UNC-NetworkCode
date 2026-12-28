@@ -7,9 +7,14 @@ extern int host_animation_id(U32,U32*);
 extern void saved_host_field_internal(const void*,HostMsg*,int,const U8*,const U8*,const Field*,int,const int*,const int*);
 static int nameeq(const char*a,const char*b){while(*a&&*a==*b){++a;++b;}return *a==*b;}
 void host_field_internal(const void*si,HostMsg*m,int time,const U8*from,const U8*to,const Field*f,int n,const int*a,const int*b){
- int scoped=host_scope();
- int event=scoped&&f->bits==-94&&(f->size==1||f->size==4);
- int etype=scoped&&f->offset==216&&f->size==2&&nameeq(f->name,"eType");
+ /* Ordinary fields are passed through without the host thread lookup and up to
+    eight owner-acquire loads. Check names only after shape and ownership match. */
+ int event=f&&f->bits==-94&&(f->size==1||f->size==4);
+ int half=f&&f->size==2&&(f->offset==216||f->offset==218);
+ if(!(event||half)||!host_scope()){
+  saved_host_field_internal(si,m,time,from,to,f,n,a,b);return;
+ }
+ int etype=half&&f->offset==216&&nameeq(f->name,"eType");
  if(event||etype){
   if(!a||!b){*(U32*)m=1;return;}
   U32 old=0,next=0;
@@ -17,7 +22,7 @@ void host_field_internal(const void*si,HostMsg*m,int time,const U8*from,const U8
   else{*(unsigned short*)&old=(unsigned short)event_type_to_pc(*(const unsigned short*)a);*(unsigned short*)&next=(unsigned short)event_type_to_pc(*(const unsigned short*)b);}
   saved_host_field_internal(si,m,time,from,to,f,n,(const int*)&old,(const int*)&next);return;
  }
- int body=scoped&&f->size==2&&((f->offset==216&&nameeq(f->name,"legsAnim"))||(f->offset==218&&nameeq(f->name,"torsoAnim")));
+ int body=half&&((f->offset==216&&nameeq(f->name,"legsAnim"))||(f->offset==218&&nameeq(f->name,"torsoAnim")));
  if(!body){saved_host_field_internal(si,m,time,from,to,f,n,a,b);return;}
  U32 old=0,next=0,x,y;
  /* The caller supplies selected field-value pointers, including its zero
@@ -29,7 +34,9 @@ void host_field_internal(const void*si,HostMsg*m,int time,const U8*from,const U8
 }
 /* Both wire layouts encode un1 at byte 246. Leave it and byte 247 intact. */
 static int entity(const U8*s,U8*d){
- if(!s)return 1;for(int i=0;i<256;++i)d[i]=s[i];
+ if(!s)return 1;
+ /* The destination is always an independent 256-byte native-layout scratch record. */
+ __builtin_memcpy(d,s,256);
  unsigned short type=*(const unsigned short*)(s+216);
  *(unsigned short*)(d+216)=(unsigned short)event_type_to_pc(type);
  if(type==1||type==2){

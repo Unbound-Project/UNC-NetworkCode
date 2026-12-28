@@ -20,7 +20,7 @@ def check(tree, selected, checker):
     stage.add_examples(tree, selected)
     lua, native, ppc = [(tree / path).read_text(encoding="utf-8") for path in files]
     combined = lua + native + ppc
-    for marker in ("UNC example:", "demo_recordPrivateMatch", "ub_tilt_lean", "ub_perf_mode"):
+    for marker in ("UNC example:", "demo_recordPrivateMatch", "ub_tilt_lean", "ub_perf_mode", "ub_theater_record", "UnboundRecordHost"):
         assert marker not in combined, marker
     for source in (lua, ppc):
         assert "UNC SERVER BROWSER" in source and "UNC MATCHMAKING LOBBY" in source
@@ -29,7 +29,7 @@ def check(tree, selected, checker):
     for group, needles in {
         "achievements": ["LUI.createMenu.UNCAchievements", "UNC_ClaimAchievementTokens", 'uncRead("ach_mp")'],
         "player-cards": ["IX.setupEmblemBackgrounds =", "IX.cardCallingCard =", "EmblemSet_DiagLookup("],
-        "leaderboards": ["IX.recordLeaderboard =", "UNC_LeaderboardFileRead", "UnboundZombieBests"],
+        "leaderboards": ["IX.recordLeaderboard =", "UNC_LeaderboardFileRead", "local function openZombieBarracks", "frontButton(m,\"BARRACKS\",openZombieBarracks)"],
         "globe": ["IX.attachHeatmap = function", "LUI_RasterizeUNCHeatmap("],
         "kennel": ["Content_KennelReady()"],
     }.items():

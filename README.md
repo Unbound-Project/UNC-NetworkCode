@@ -67,7 +67,7 @@ You'll need a T6 engine checkout, game content, your platform's build tools and 
 | Host migration | [Frame loop](client/Game/Client/Executable/modules/com_frame_pc), [checkpoints](client/Engine/Include) and [host code](client/Game/Server/Modules) |
 | Project Kennel | [Build instructions and assets](project-kennel) and [menu code](client/ui/t6/kennel.lua) |
 | Voice | [Device and packet code](client/Game/Client/Executable/modules/snd_pc) and [codec](vendor/unc_voice/codec) |
-| PowerPC (PPC) | [Platform example and porting notes](ports/ppc/README.md) |
+| PowerPC (PPC) | [PL1UB6 + M76U source](ports/ppc/README.md) · [PS3 and Xbox 360 port helper](ports/ppc/PORTING.md) |
 
 ### What ships with a port
 
@@ -97,6 +97,8 @@ The staging command generates the browser code. To include engine reference file
 ## License
 
 The [UNC NetworkCode License](LICENSE) allows you to use, modify and distribute the original UNC code for UNC integrations. That includes private compatibility testing and ports that also support LAN play. Using the code for a separate network requires permission from the relevant rights holders.
+
+Separate GPLv3 or other independently licensed components can ship alongside UNC. Keep both licenses with the project and release, and identify what each covers. See [section 3a](LICENSE) before combining code into one program.
 
 Keep the license and credits with your release. Follow the [in-game and project page credit rules](integration/HANDOFF.md#integration-rules) and check the [third-party notices](THIRD_PARTY.md) before packaging content.
 

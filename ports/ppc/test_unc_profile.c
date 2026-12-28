@@ -54,7 +54,9 @@ static char messages[256];
 void native_game_message(int local,const char*text){char b[128];snprintf(b,sizeof b,"%d:%s;",local,text);strcat(messages,b);}
 const char*native_va(const char*f,...){static char b[256];va_list a;va_start(a,f);vsnprintf(b,sizeof b,f,a);va_end(a);return b;}
 int native_have_all_stats(int c){(void)c;++game_have_calls;return 0;}
-int native_have_stats(int c,int l){(void)c;(void)l;++game_have_calls;return 0;}
+static int zr_fetched;static U8 zr_stock_set[SET];
+const U8*zr_retail_set(int c,int l,int v){assert(c==owner&&!l&&!v);return zr_stock_set;}
+int native_have_stats(int c,int l){(void)c;(void)l;++game_have_calls;return zr_fetched;}
 /* the definition's reset: the version in the first two bytes, then a pattern */
 void native_ddl_reset(U8*b,int n,void*def){assert(def==&definition_object&&n==STATS);for(int i=0;i<n;++i)b[i]=(U8)(i*7+3);b[0]=(U8)definition_version;b[1]=(U8)(definition_version>>8);}
 int native_ddl_header_version(const U8*b){return b[0]|b[1]<<8;}
@@ -256,6 +258,28 @@ int main(void){
  wipe();boot();session_modes=2|16;definition_version=50;strcpy(home_text,"1");tick(1000);tick(1000);
  assert(mounted&&zombies&&version==50&&!strcmp(commands,"exec zm/stats_init.cfg;")&&saves==1&&find("/vol/content/unbound/profiles/80000001/zm-earned-v50.ddl")&&
         find("/vol/content/unbound/profiles/80000001/zm-earned-v50.ddl")->data[8]=='z');
+  /* UI2. Cold sandbox, parked, corrupt, wrong version, fetched and unfetched native.
+    Neither display path may create a set or alter the mounted profile. */
+ {
+  int before=writes;
+  assert(zr_earned()==sets[0]&&!zr_stock());
+  zr_stock_set[0]=50;zr_stock_set[F_DDL]=1;zr_stock_set[F_FETCHED]=1;
+  assert(!zr_stock());zr_fetched=1;assert(zr_stock()==zr_stock_set);
+  zr_stock_set[F_DDL]=0;assert(!zr_stock());zr_stock_set[F_DDL]=1;
+  zr_stock_set[0]=239;assert(!zr_stock());zr_stock_set[0]=50;
+  session_modes|=4;assert(!zr_stock()&&!zr_earned());session_modes&=~4u;
+  set_match(1);assert(!zr_stock()&&!zr_earned());set_match(0);
+  zr_fetched=0;
+  slot=UNLOCK_ALL;other.loaded=1;assert(zr_earned()==parked);
+  other.loaded=0;
+  const U8*old=zr_earned();assert(old&&old!=sets[0]&&old!=parked&&!memcmp(old,sets[0],STATS));
+  File*zfile=find("/vol/content/unbound/profiles/80000001/zm-earned-v50.ddl");
+  zfile->data[9]=1;assert(!zr_earned());zfile->data[9]=0;
+  zfile->data[HEAD+99]^=1;assert(!zr_earned());zfile->data[HEAD+99]^=1;
+  assert(writes==before&&slot==UNLOCK_ALL&&!other.loaded);slot=EARNED;
+  puts("PASS: UI2 Zombies history, cold sandbox, parked, fetched-only stock fallback and read-only checks");
+ }
+
  /* a Multiplayer file is not a Zombies profile, whatever it is called */
  {File*f=find("/vol/content/unbound/profiles/80000001/zm-earned-v50.ddl");f->data[8]='m';boot();session_modes=2|16;strcpy(home_text,"1");tick(1000);assert(file_state==FILE_DAMAGED&&!writable);}
  definition_version=239;

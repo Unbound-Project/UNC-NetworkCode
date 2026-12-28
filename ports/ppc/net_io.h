@@ -10,6 +10,7 @@ typedef int (*NetRecv)(int,void*,int,int,void*,int*);
 typedef int (*NetSend)(int,const void*,int,int,const void*,int);
 void net_io_want(int on,int fd,NetRecv r,NetSend s);
 void net_io_pause(void);
+int net_io_retire(int reopening);  /* 1 only after exclusive ownership and RX retirement */
 int net_io_active(void);
 int net_io_recv(int fd,NetRecv direct,U8*out,int cap,NetSock*source,int*source_size);
 int net_io_send(int fd,NetSend direct,const U8*p,int n,const NetSock*to);

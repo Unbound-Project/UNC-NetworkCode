@@ -5,10 +5,16 @@
 #include <stdio.h>
 #include <string.h>
 #define NET_IO_TEST 1
+static int simulate_reuse;
+#define NET_TEST_AFTER_RELEASE(t) do { if(simulate_reuse)rx[(t)%RING].n=113; } while(0)
 #include "net_io.c"
 static int sleeps,starts,start_ok=1,in_thread;
 static void(*thread_entry)(int,void*);
-void net_test_sleep(U32 ms){assert(ms==1||ms==5);++sleeps;}
+static int ack_on_sleep;
+void net_test_sleep(U32 ms){
+ assert(ms==1||ms==5);++sleeps;
+ if(ms==1&&ack_on_sleep>0&&!--ack_on_sleep)idle=1;
+}
 int net_test_start(void(*entry)(int,void*)){++starts;thread_entry=entry;return start_ok;}
 /* The socket: a list of datagrams waiting to be read and a log of what was sent, with the thread that called. */
 static U8 wire_in[80][64];static int wire_in_n[80],wire_in_count,wire_in_next;
@@ -21,9 +27,9 @@ static int recv_stub(int fd,void*b,int cap,int flags,void*from,int*size){
  int n=wire_in_n[wire_in_next];memcpy(b,wire_in[wire_in_next],(size_t)n);NetSock*s=from;memset(s,0,sizeof(*s));
  s->family=2;s->port=(unsigned short)(1000+wire_in_next);s->address[0]=10;s->address[3]=(U8)wire_in_next;++wire_in_next;return n;
 }
-static int send_fail;
+static int send_fail,test_send_fd=5;
 static int send_stub(int fd,const void*b,int n,int flags,const void*to,int size){
- assert(fd==5&&flags==0x20&&size==(int)sizeof(NetSock)&&n<=64&&wire_out_count<80);
+ assert(fd==test_send_fd&&flags==0x20&&size==(int)sizeof(NetSock)&&n<=64&&wire_out_count<80);
  if(in_thread)++send_calls_thread;else ++send_calls_main;
  memcpy(wire_out[wire_out_count],b,(size_t)n);wire_out_n[wire_out_count]=n;wire_out_port[wire_out_count]=((const NetSock*)to)->port;++wire_out_count;
  return send_fail?-1:n;
@@ -92,6 +98,54 @@ int main(void){
  /* Wanting it off, or turning the switch off, pauses. */
  net_io_want(1,5,recv_stub,send_stub);net_io_want(0,5,recv_stub,send_stub);assert(!net_io_active());
  net_io_want(1,5,recv_stub,send_stub);net_io_mode=0;net_io_want(1,5,recv_stub,send_stub);assert(!net_io_active());net_io_mode=1;
+ /* Force immediate producer reuse after the release store. Return the length of the
+    packet copied into caller storage, even when that storage is smaller. */
+ net_io_want(1,5,recv_stub,send_stub);
+ arrive("cafe123");thread_round();simulate_reuse=1;
+ int z=(int)sizeof(from);
+ memset(b,0,sizeof(b));
+ assert(net_io_recv(5,recv_stub,(U8*)b,4,&from,&z)==7&&!memcmp(b,"cafe",4)&&!b[4]);
+ simulate_reuse=0;
+ /* A blocked worker still owns the descriptor. Until acknowledgement, do not wait
+    on the main thread, send directly, publish a replacement, or reuse queue slots. */
+ arrive("old-host");thread_round();
+ assert(!idle&&rx_head!=rx_tail);
+ assert(send("final",7)==5);
+ int main_reads=recv_calls_main,main_writes=send_calls_main,waits=sleeps;
+ assert(!net_io_retire(0)&&stopping&&net_io_active());
+ net_io_want(1,6,recv_stub,send_stub);
+ assert(!run&&io_fd==5&&stopping&&sleeps==waits);
+ assert(!net_io_recv(6,recv_stub,(U8*)b,64,&from,&z));
+ assert(net_io_send(6,send_stub,(const U8*)"early",5,&from)==-1);
+ assert(!net_io_retire(0)&&send_calls_main==main_writes&&recv_calls_main==main_reads);
+ thread_round();assert(idle);
+ assert(net_io_retire(0)&&!net_io_active()&&io_fd==-1&&rx_head==rx_tail);
+ assert(send_calls_main==main_writes+1&&tx_head==tx_tail&&wire_out_port[wire_out_count-1]==7);
+ assert(net_io_retire(0)&&send_calls_main==main_writes+1);
+ /* OS reuse of the very same fd must not leak the last datagram into the next match. */
+ net_io_want(1,5,recv_stub,send_stub);assert(recv(b,&from)==0);
+ arrive("fresh");thread_round();assert(recv(b,&from)==5&&!strcmp(b,"fresh"));
+ /* During an ordinary pause, same-session packets still queue until the owner yields. */
+ net_io_pause();assert(stopping&&send("order",12)==5&&recv(b,&from)==0);
+ assert(send_calls_main==main_writes+1&&recv_calls_main==main_reads);
+ thread_round();net_io_pause();assert(!stopping&&send_calls_main==main_writes+2&&wire_out_port[wire_out_count-1]==12);
+ /* Reopen before the worker has observed stop. Give it a short handoff window,
+    preserve ownership on timeout, then allow a different fd even in direct mode. */
+ net_io_want(1,5,recv_stub,send_stub);arrive("stale");thread_round();
+ assert(!net_io_retire(0)&&stopping);
+ waits=sleeps;
+ assert(!net_io_retire(1)&&sleeps==waits+16&&stopping&&io_fd==5);
+ ack_on_sleep=2;
+ assert(net_io_retire(1)&&sleeps==waits+18&&rx_tail==rx_head&&io_fd==-1);
+ net_io_want(1,5,recv_stub,send_stub);arrive("last");thread_round();
+ net_io_want(0,5,recv_stub,send_stub);thread_round();
+ net_io_want(0,5,recv_stub,send_stub);assert(rx_head!=rx_tail&&!stopping);
+ net_io_mode=0;net_io_want(1,6,recv_stub,send_stub);
+ assert(!net_io_active()&&rx_head==rx_tail&&io_fd==-1);
+ test_send_fd=6;assert(net_io_send(6,send_stub,(const U8*)"off",3,&from)==3);
+ test_send_fd=5;net_io_mode=1;
+ puts("PASS: RX slot reuse, deferred ownership, FIFO, reconnect and session retirement");
+
  puts("PASS: F93 network thread: direct when off, queued in order when on with no socket call on the main thread, eight reads a round, "
       "full queues counted, failed sends counted, pause flushes in order and returns the socket, queued datagrams delivered first");
  return 0;

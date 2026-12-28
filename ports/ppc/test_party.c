@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "party.c"
+U32 selected_schema_crc;
 void mm_party_ui(U8*p){(void)p;}
 volatile U32 active,stage;Adr peer;int join_local;U8 native_lobby[0xb300],prober[0x2000];void*native_prober=prober;
 static int scope,stock,fields,reads,ready,host,timeout;static int widths[64],offsets[64];static U32 now;
@@ -81,7 +82,14 @@ int main(void){test_channel_setup();test_host_source();
  pc_party_enabled=0;assert(pc_party_connection_status(&peer)==3);pc_party_enabled=1;
 
  session[8+10]=0;assert(pc_party_address(&a,session+8)&&a.tag==0);session[8+4]=2;assert(!pc_party_address(&a,session+8));
- pc_party_handshake(prober);assert(!scope);pc_party_pump(prober,2);pc_party_frame(native_lobby,0,16);assert(!scope);
+ pc_party_handshake(prober);assert(!scope);
+ for(int variant=0;variant<3;++variant){
+  selected_schema_crc=variant==0?pc_schema_crc:variant==1?pc_schema_cold_crc:123u;
+  pc_party_handshake(prober);assert(!scope);
+  U32 expected=variant==0?pc_schema_crc:pc_schema_cold_crc;
+  for(int i=0;i<4;++i)assert(wire[15+i]==(U8)(expected>>(i*8)));
+ }
+ selected_schema_crc=0;pc_party_pump(prober,2);pc_party_frame(native_lobby,0,16);assert(!scope);
  scope=1;set(native_lobby,0x9408,0);U8*hostmember=native_lobby+0x208;
  hosting_wire=host_unlock=1;set(hostmember,0x114,0x42);
  pc_party_writefield(hostmember,&m,native_party_fields+30);assert(sent_flags==0xc2&&get(hostmember,0x114)==0x42);

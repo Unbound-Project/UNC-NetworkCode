@@ -11,6 +11,8 @@ static int index_packets,keep_socket;
 int unc_receive(unsigned int ip,unsigned short p,const unsigned char*b,unsigned int n){(void)ip;(void)p;if(n>=6&&!memcmp(b,"T6IX1 ",6)){++index_packets;return 1;}return 0;}
 int unc_socket_keep(void){return keep_socket;}
 static int migrate_packets;int unc_migrate_receive(unsigned int ip,unsigned int p,const unsigned char*b,unsigned int n){(void)ip;(void)p;if(n>=4&&(!memcmp(b,"UMS1",4)||!memcmp(b,"UMR1",4))){++migrate_packets;return 1;}return 0;}   /* F127 */
+static int defer_retire;
+#define NET_TEST_RETIRE(reopening) ((void)(reopening),!defer_retire)
 #include "transport.c"
 volatile U32 active,stage,tx,rx,bad_packets;Adr peer;int join_local;
 int unc_is_index(U32 ip){return ip==0x7f000009;}
@@ -86,6 +88,18 @@ int main(void){
  for(int i=0;i<60;++i){clock_ms+=16;pc_index_poll();}
  assert(ix_empty==(unsigned)before_empty+60&&socket_writes==before_writes+11);
  clock_ms+=1000;pc_index_poll();assert(socket_writes==before_writes+22);
- fd=6;keep_socket=0;pc_socket_close();assert(fd==-1&&closed==2);
+ fd=6;keep_socket=0;pc_last_game_packet=123;defer_retire=1;
+ pc_socket_close();
+ assert(fd==6&&closed==1&&retired&&pending_close&&!pc_last_game_packet);
+ assert(!pc_socket_open()&&fd==6&&closed==1);
+ assert(!pc_index_send(peer.ip,peer.port,raw,(int)strlen(raw)));
+ assert(!pc_raw_send(peer.ip,peer.port,(const U8*)raw,(int)strlen(raw)));
+ int before_poll=(int)ix_empty;pc_index_poll();assert((int)ix_empty==before_poll);
+ message(&msg,buffer);pc_get(&from,&msg);assert(fd==6&&closed==1);
+ defer_retire=0;pc_get(&from,&msg);
+ assert(fd==-1&&closed==2&&!pending_close&&!retired);
+ pc_get(&from,&msg);assert(closed==2);
+ puts("PASS: busy socket stays quarantined until acknowledged, then closed once");
+
  puts("PASS: UDP framing, checksum rejection, inactive fallback, UNC raw dispatch and polling, same-fd reuse/retention, stale-marker cleanup, socket close");return 0;
 }

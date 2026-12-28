@@ -1,3 +1,4 @@
+#include "unc_badges.h"
 #include "host_runtime.h"
 #include "host_usercmd.h"
 extern void aim_command(U32,U32,const U8*);
@@ -132,6 +133,7 @@ void host_packet(const HostAdr*a,HostMsg*m){
 void host_gamestate(U8*c){
  int pc=host_enabled()&&host_remote((HostAdr*)(c+0x28));int e=pc?enter():0;
  if(pc&&!e)return;if(pc){host_stats_ensure(c);++gamestates;Probe*p=probe_current();if(p)p->gamestate=1;}U32 n=pc?0:host_scope_pause();saved_host_gamestate(c);host_scope_resume(n);host_scope_leave(e);
+ if(host_enabled())unc_badge_sv_gamestate();
 }
 void host_snapshot(U8*c,HostMsg*m,int a,int b){
  int pc=host_enabled()&&host_remote((HostAdr*)(c+0x28));int e=pc?enter():0;

@@ -15,7 +15,7 @@ The connect field `uncMigCap` carries **protocol.family.role**. It's independent
 | Example | What the host can count on |
 | --- | --- |
 | `2.1.3` | Family 1 peer that can restore a compatible checkpoint and host, subject to admission and direct reachability |
-| `2.2.2` | Wii U F148 follower and voter on a private direct route. It cannot take over the match. |
+| `2.2.2` | Wii U PL1UB6 follower and voter on a private direct route. It cannot take over the match. |
 | Missing, invalid or mismatched identity | Keep the player out of the election. Never invent a capability for them. |
 
 Check [admission](../client/Game/Server/Modules/unc_migration_admission.inc) against the actual connection and admitted XUID. A relayed peer cannot be the direct successor. Family 1 supports direct peers on separate networks when reachable. A good ping to the directory says nothing about whether C can reach B.

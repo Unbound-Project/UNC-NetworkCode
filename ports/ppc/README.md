@@ -9,7 +9,21 @@ The Wii U was the first platform UNC was built for. This example comes from the 
 Start with the directory client and a single lobby. That gives you a working connection before you tackle the parts that depend on how your game stores a player, a party or a snapshot.
 
 > [!NOTE]
-> The source here follows the **F148 network code and M70T menu** used by the **F151R2** Wii U test candidate. F149 through F151 added converted-map and script support. Those additions are outside this example. F151R2 was checked offline. This folder contains source for porting, not an installable RPL.
+> This example follows the **PL1UB6 RPL and M76U menu** from the US v128 Wii U tester. It contains the UNC source, selected test data and menu artwork. You supply the game, engine bindings and build tools.
+
+**Bringing up a PS3 or Xbox 360 port?** Start with the [seventh-generation port helper](PORTING.md). Select your platform once and run the offline check before you bind the game socket.
+
+## What changed in PL1UB6 and M76U
+
+| Area | What to try |
+| --- | --- |
+| Find Game | [Search](mm_search.inc) checks the playlist rules and ranks compatible listings using recent pings. Change the rules during a join and confirm the client stops before connecting. |
+| Join and reconnect | [Lobby joins](direct.c) use the listing's supported schema hint. Rejoin a busy match and make sure old [queued packets](net_io.c) stay out of the new session. |
+| Lobby return | After a handoff, [the follower](unc.c) looks for the successor's listing. Try a delayed heartbeat and make sure it never sends you back to the departing host. |
+| Progress | Check [profile recovery](unc_profile.c), the public matchmaking [Unlock All rule](unc_policy.c) and [Zombies results](unc_award.c). The optional Zombies Barracks reads local results. |
+| Menus | [M76U](browser.lua) moves the server counter clear of the rows and hides the globe in Find Game. [Platform badges](platform-icons/README.md) use one shared texture. |
+
+The port keeps UNC labels visible and leaves achievements and Zombies Barracks selectable at staging time. Console controls, recording shortcuts and performance settings stay in the game project.
 
 ## Where to start
 
@@ -31,7 +45,7 @@ Keep platform identification in every build. Icons are required for release and 
 
 **Replace the Wii U bindings.** Supply your own socket calls, clock, thread scheduling, storage, controller input and renderer. Resolve the native game functions for your build. The Wii U addresses, structure offsets, register conventions and [award hook](unc_award.S) belong to that build. Check the platform's calling convention before writing any assembly.
 
-**Use your platform's identity.** This example sends `wiiu`. Use your own platform ID in the guest list request in [unc.c](unc.c) and the host heartbeat in [host_index.c](host_index.c). Send that same ID in any presence messages. Follow [platform registration](../../integration/HANDOFF.md#register-your-platform) and send tonytrawl your ID on Discord so the player and server counts are labeled correctly. To be featured on the UNC site, include your project name, website, public Discord invite and GitHub repository.
+**Use your platform's identity.** [port_target.h](port_target.h) selects the guest list request in [unc.c](unc.c), host heartbeat in [host_index.c](host_index.c) and player tag in [unc_badges.c](unc_badges.c). The default is `wiiu`. Send the directory ID in presence messages. Follow [platform registration](../../integration/HANDOFF.md#register-your-platform) and send tonytrawl your ID on Discord so the player and server counts are labeled correctly. To be featured on the UNC site, include your project name, website, public Discord invite and GitHub repository.
 
 **Advertise only tested migration support.** The [connect handler](codec.c) sends `2.2.2` when eligible. It can vote and follow a Windows host on a private direct connection. Sharing a CPU family does not guarantee that two games can restore the same checkpoint. Leave the capability out until your adapter works. [unc_checkpoint.c](unc_checkpoint.c) is an offline experiment and is not wired into the Wii U follower.
 

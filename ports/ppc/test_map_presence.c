@@ -150,3 +150,5 @@ int main(void){
  puts("PASS: absent maps are marked with the reserved pack and nothing else changes; the game's own maps, an untrusted control, a failure that is not 'not found', an empty result and the Custom Maps pin's row each keep their rule; IsMapValid and DoesPartyHaveDLCForMap follow the marks");
  return 0;
 }
+
+void atlas_detach(void){}

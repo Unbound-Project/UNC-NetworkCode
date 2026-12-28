@@ -8,12 +8,16 @@
 #define NET_RECV(b,cap,s,z) net_io_recv(fd,(NetRecv)read_packet,b,cap,(NetSock*)(s),z)
 #define NET_SEND(p,n,to) net_io_send(fd,(NetSend)send_packet,p,n,(const NetSock*)(to))
 #define NET_WANT(on) net_io_want(on,fd,(NetRecv)read_packet,(NetSend)send_packet)
-#define NET_PAUSE() net_io_pause()
+#define NET_RETIRE(reopening) net_io_retire(reopening)
 #else
 #define NET_RECV(b,cap,s,z) read_packet(fd,b,cap,0x20,s,z)
 #define NET_SEND(p,n,to) send_packet(fd,p,n,0x20,to,sizeof(Sock))
 #define NET_WANT(on) ((void)0)
-#define NET_PAUSE() ((void)0)
+#ifdef NET_TEST_RETIRE
+#define NET_RETIRE(reopening) NET_TEST_RETIRE(reopening)
+#else
+#define NET_RETIRE(reopening) ((void)(reopening),1)
+#endif
 #endif
 
 extern int pc_voice_receive(const HostAdr*,const U8*,U32);
@@ -68,12 +72,29 @@ static int sym(const char*n,void*p){return !OSDynLoad_FindExport(net,0,n,p);}
 static U32 load(const void*p,int o){return *(const U32*)((const U8*)p+o);}
 static void store(void*p,int o,U32 v){*(U32*)((U8*)p+o)=v;}
 static U32 framed=1;
+U32 pc_last_game_packet;
+static int pending_close,keep_retired;
+/* Keep the descriptor and its library alive during a blocked system call.
+   This owner is also polled from pc_get when there is no browser traffic. */
+static int finish_socket_close(int reopening){
+ if(!pending_close)return 1;
+ if(!NET_RETIRE(reopening))return 0;
+ pending_close=0;
+ if(!keep_retired){
+  if(fd>=0&&close_socket)close_socket(fd);
+  fd=-1;retired=0;
+  if(net)OSDynLoad_Release(net);
+  net=0;
+ }
+ return 1;
+}
 int pc_socket_open(void){
+ if(!finish_socket_close(!active))return 0;
  if(fd>=0){
   if(!retired||active)return 1;
   /* Bind the replacement while the old socket is still open, so the OS
      cannot immediately assign its source port to the new attempt. */
-  NET_PAUSE();int next=open_socket(2,2,17);if(next<0)return 0;
+  int next=open_socket(2,2,17);if(next<0)return 0;
  socket_room(next);
   Sock local={0};local.family=2;
   if(bind_socket(next,&local,sizeof(local))<0){close_socket(next);return 0;}
@@ -89,15 +110,19 @@ int pc_socket_open(void){
  ix_diag.published=0;return 1;
  fail:if(fd>=0&&close_socket)close_socket(fd);fd=-1;if(net)OSDynLoad_Release(net);net=0;return 0;
 }
-void pc_socket_close(void){NET_PAUSE();pc_voice_reset();if(unc_socket_keep()){retired=1;return;}retired=0;if(fd>=0&&close_socket)close_socket(fd);fd=-1;if(net)OSDynLoad_Release(net);net=0;}
+void pc_socket_close(void){
+ pc_voice_reset();pc_last_game_packet=0;
+ keep_retired=unc_socket_keep();retired=1;pending_close=1;
+ (void)finish_socket_close(0);
+}
 int pc_index_send(U32 ip,unsigned short port,const char*b,int n){
- if(retired&&!pc_socket_open())return 0;
+ if(retired&&(!pc_socket_open()||retired))return 0;
  if(fd<0||n<6||n>1400)return 0;Sock to={0};to.family=2;to.port=port;for(int i=0;i<4;++i)to.address[i]=(U8)(ip>>(24-8*i));
- return send_packet(fd,b,n,0x20,&to,sizeof(to))==n;
+ return NET_SEND((const U8*)b,n,&to)==n;
 }
 /* F127: a datagram as it is, to any address, on the socket the match uses (the host-migration follower's Hello, Echo,
    Reach, Vote and probes go to the other players, not to the host alone). No frame: the Windows build reads these raw. */
-U32 pc_last_game_packet;              /* when the last game packet of the host arrived (Sys_Milliseconds) */
+/* pc_last_game_packet is also cleared on session retirement. */
 int pc_raw_send(U32 ip,U32 port,const U8*b,int n){
  if(fd<0||retired||!b||n<1||n>1400||!ip||!port||port>65535)return 0;
  Sock to={0};to.family=2;to.port=(unsigned short)port;for(int i=0;i<4;++i)to.address[i]=(U8)(ip>>(24-8*i));
@@ -107,7 +132,10 @@ int pc_raw_send(U32 ip,U32 port,const U8*b,int n){
  * one byte to reject oversize packets without treating truncation as valid.
  * Hardware F43 rejected the former 1601-byte read with EMSGSIZE. */
 void pc_index_poll(void){
- if(active||fd<0)return;
+ if(active||fd<0||retired)return;
+#ifdef UB_NET_IO
+ if(net_io_active())return;
+#endif
  int new_event=0;
  for(int i=0;i<16;++i){U8 b[1401];Sock s={0};int z=sizeof(s);int n=read_packet(fd,b,sizeof(b),0x20,&s,&z);
   ix_diag.result=n;ix_diag.error=n<0&&socket_error?socket_error():0;
@@ -123,7 +151,7 @@ void pc_index_poll(void){
 int dc_send(int from,int n,const void*data,const Adr*to){
  if(host_remote((const HostAdr*)to))return host_socket_send(from,n,data,(const HostAdr*)to);
  if(!active||to->type!=3||to->tag!=0x5542||to->tag2!=0x4443||to->ip!=peer.ip||to->port!=peer.port)return saved_send(from,n,data,to);
- if(fd<0||from<0||from>=5||to->netid>=5||n<0||n>1259)return 0;
+ if(retired||fd<0||from<0||from>=5||to->netid>=5||n<0||n>1259)return 0;
  U8 buffer[1264];const U8*p=data;U32 size=(U32)n;
  if(stage==2&&n>=15&&!(p[3]&0x80)&&(tx<20||!(tx&63))){
   wire_number("ub_join_wire_qport",(U32)p[4]|(U32)p[5]<<8);wire_number("ub_join_wire_serverid",p[6]);
@@ -149,9 +177,10 @@ static void rejected(U32 why,U32 ip,U32 port,const U8*b,int n){
  pc_reject[6]=n>=4?(U32)b[0]<<24|(U32)b[1]<<16|(U32)b[2]<<8|b[3]:0;pc_reject[7]=why+1;
 }
 int pc_get(Adr*from,Msg*msg){
- NET_WANT(active&&stage==2&&fd>=0);
+ if(pending_close)(void)finish_socket_close(0);
+ NET_WANT(active&&stage==2&&fd>=0&&!retired);
  if(host_socket_get((HostAdr*)from,(HostMsg*)msg))return 1;
- if(active&&fd>=0){
+ if(active&&fd>=0&&!retired){
   U8*data=*(U8**)(msg->bytes+8);U32 cap=load(msg,0x10);PERF_BEGIN(ours);
   /* Match the current PC receiver's bounded drain: index replies and rejected
      packets must not stop a queued game packet after only four datagrams. */

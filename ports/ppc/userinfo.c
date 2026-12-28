@@ -1,3 +1,4 @@
+#include "unc_badges.h"
 /* Advertise available content in the PC connect and userinfo messages. The
  * flags describe map packs. A weapon item number is not a content-pack bit. */
 #include "endpoint.h"
@@ -93,7 +94,7 @@ static int eligible(int local) {
  * Build in private scratch, without changing the stock buffer. Reserve space
  * for the extra connect fields the retail caller appends immediately after
  * this call. Re-running the native info builder must be possible unchanged. */
-const char *unc_client_info_string(int local,int mask) {
+static const char *ranked_info_string(int local,int mask) {
     const char *original = unc_native_info_string(local,mask);
     if (mask!=2 || !eligible(local) || !original || !*original) return original;
     U32 len=0;
@@ -119,10 +120,14 @@ const char *unc_client_info_string(int local,int mask) {
     return scratch;
 }
 
+const char *unc_client_info_string(int local,int mask) {
+    return unc_badge_userinfo(local,mask,ranked_info_string(local,mask));
+}
+
 void unc_client_info_frame(void) {
     if (!packs.initialized && !packs.transmitted && !packs.no_room) return;
     /* Called by the main frame only. A new stage/attempt gets a fresh file
-     * census. Normal online, local, host, and Zombies never alter userinfo. */
+     * census. Normal online, local, host, and Zombies never add pack/rank fields. */
     if (!eligible(join_local)) {
         packs.initialized=packs.checked_after_load=packs.transmitted=packs.no_room=0;
         packs.native=packs.installed=packs.sent=0;

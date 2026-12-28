@@ -1,3 +1,4 @@
+#include "unc_badges.h"
 /* Main-thread catalog and authoritative join gate. Included by unc.c.
  * The menu cache is independent of the frozen session snapshot. */
 static MMCatalog mm_catalog;
@@ -6,11 +7,14 @@ static char mm_session_revision[17],mm_target[32],mm_kind[7],mm_join_id[16],mm_j
 static U32 mm_request_seen,mm_last_page=~0u,mm_last_send,mm_started,mm_tries,mm_join_started;
 static int mm_join_wait;
 static U32 mm_session_generation;
+static int mm_host_selected;
 const MMPlaylist*unc_mm_pool(void){return &mm_session;}
 U32 unc_mm_generation(void){return mm_session_generation;}
 static void mm_connect_ready(void);
 static void mm_set_session(const MMPlaylist*p,const char*rev){
+ mm_host_selected=0;
  ++mm_session_generation;
+ set_text_changed("ub_mm_host_plat","");
  if(p)mm_session=*p;else {MMPlaylist empty={0};mm_session=empty;}
  copy(mm_session_revision,rev,sizeof(mm_session_revision));
  Dvar_SetFromStringByName("net_matchmaking_playlist",mm_session.id);
@@ -22,6 +26,9 @@ void unc_mm_clear(void){mm_join_wait=0;mm_set_session(0,"");}
 const char*unc_mm_id(void){return eq(get("net_matchmaking_playlist"),mm_session.id)?mm_session.id:"";}
 const char*unc_mm_revision(void){return *unc_mm_id()?mm_session_revision:"";}
 const char*unc_mm_name(void){return *unc_mm_id()?mm_session.name:"";}
+int unc_public_mm_host(void){
+ return mm_host_selected && *unc_mm_id() && !eq(mm_session.id,"zm");
+}
 static void mm_publish(void){
  U32 page=value("ub_mm_page");if(page>3)page=0;mm_last_page=page;
  for(U32 i=0;i<10;++i){U32 index=page*10+i;const MMPlaylist*r=index<(U32)mm_catalog.count?mm_catalog.rows+index:0;char key[32];
@@ -60,11 +67,35 @@ static int mm_pin_fallback(void){
  MMPlaylist f;if(*mm_join_rev||!mm_fallback(&f,mm_join_id))return 0;
  mm_join_wait=0;mm_catalog.waiting=0;setnum("ub_mm_busy",0);mm_set_session(&f,"");return 1;
 }
+/* PC Ix_JoinMatchmaking also validates the optional current mods
+   bit. An old server may omit it. A present bit can only add restrictions. */
+static int mm_join_mods(const char*s){
+ int state=0;
+ if(*s!='\\')return 0;
+ while(*s){
+  const char *key=++s;
+  while(*s&&*s!='\\')++s;
+  if(!*s)return -1;
+  int flag=s-key==4&&key[0]=='m'&&key[1]=='o'&&key[2]=='d'&&key[3]=='s';
+  const char *v=++s;
+  while(*s&&*s!='\\')++s;
+  if(flag){
+   if(state||s-v!=1||(*v!='0'&&*v!='1'))return -1;
+   state=*v=='1'?2:1;
+  }
+ }
+ return state;
+}
 static void mm_join_gate(const char*address,const char*kind,const char*body){
  char id[16],rev[17];int metadata=mm_join_metadata(body,id,rev);
  if(metadata<0){operation=0;status("UNC: invalid matchmaking metadata; join cancelled");return;}
  /* The list may have been refreshed since this server was picked: only use its row while it is still that server. */
  if(!metadata){int same=join_row<count&&eq(rows[join_row].id,selected);copy(id,same?rows[join_row].mm:"",sizeof(id));copy(rev,same?rows[join_row].mmrev:"",sizeof(rev));}
+ int mods=mm_join_mods(body);
+ if(mods==2)pending_block=1;
+ if(mods<0 || (*id&&mods==2) || (mm_checking&&metadata&&!*id)){
+  operation=0;status("UNC: current matchmaking rules changed or could not be verified");return;
+ }
  copy(mm_target,address,sizeof(mm_target));copy(mm_kind,kind,sizeof(mm_kind));copy(mm_join_id,id,sizeof(mm_join_id));copy(mm_join_rev,rev,sizeof(mm_join_rev));
  operation=0;
  if(mm_pin_join()){mm_connect_ready();return;}
@@ -76,8 +107,13 @@ static void mm_connect_ready(void){
  dc_zm_location_hint(join_row<count&&eq(rows[join_row].id,selected)?rows[join_row].zmloc:"");
  Dvar_SetFromStringByName("ub_unc_join_kind",mm_kind);Dvar_SetFromStringByName("ub_unc_join_target",mm_target);
  if(join_row<count&&eq(rows[join_row].id,selected))Dvar_SetFromStringByName("ub_unc_join_name",rows[join_row].name);
- if(eq(mm_kind,"lobby")?dc_connect_lobby(mm_target):dc_connect_address(mm_target)){
+ /* A stale or absent row is not a checksum hint. The ordinary
+     getinfo check still selects and verifies the CRC for a running match. */
+  U32 hint=join_epoch==epoch&&join_row<count&&eq(rows[join_row].id,selected)?rows[join_row].netfieldchk:0;
+  if(eq(mm_kind,"lobby")?dc_connect_lobby(mm_target,hint):dc_connect_address(mm_target)){
   route_relay=relay=pending_relay;unc_policy_leave();unc_award_join(pending_block);
+  if(eq(mm_kind,"lobby")&&join_epoch==epoch&&join_row<count&&eq(rows[join_row].id,selected))
+   unc_badge_select(rows[join_row].plat);
   Dvar_SetFromStringByName("ub_unc_join_origin","1");if(join_row<count&&eq(rows[join_row].id,selected))remember(&rows[join_row]);
   if(!follow_joining)follow_log_start(eq(mm_kind,"lobby")?relay?"join lobby relay":"join lobby direct":relay?"join match relay":"join match direct");
   if(eq(mm_kind,"match")&&id_ok(selected)){

@@ -48,6 +48,23 @@ which network they are using. You may choose the layout, style and controls.
 You may use the UNC name to describe the connection. Do not imply official
 endorsement or present your project as the operator of UNC.
 
+3a. Projects with more than one license
+
+You may include the Materials alongside separate, independent components
+under the GNU GPL version 3 or other licenses, including other copyleft
+licenses. Keep this UNC license and the required notices alongside the
+other licenses in the project and its distributions. Identify which files
+or components each license covers. Comply with each applicable license.
+
+The UNC terms apply only to the Materials and your changes to them. They
+do not restrict anyone's rights in the independently licensed components.
+The source publication statement in section 3 applies only to this license.
+
+Keeping both licenses does not by itself authorize distribution of a single
+combined program. If another license requires the whole program to be
+distributed under terms that conflict with this license, obtain permission
+from the relevant rights holders before distributing that combination.
+
 4. Contributions
 
 You retain ownership of your contributions. When you intentionally submit
