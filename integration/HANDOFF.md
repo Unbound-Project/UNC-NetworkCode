@@ -4,6 +4,8 @@
 
 # Bringing a port onto UNC
 
+**Porting to PS3 or Xbox 360?** Start with the [PowerPC porting helper](../ports/ppc/PORTING.md) to set your platform ID and check byte order and data sizes offline. The [PPC source and examples](../ports/ppc/README.md) show how the Wii U connects to UNC and which engine calls to replace on your console.
+
 Start with two test profiles and a private directory. Get one player into a lobby with another before you work on progression or migration. Keep your test build off the public list until you can leave, rejoin and finish a round cleanly.
 
 **A faulty client can get a player or an entire project banned from UNC.** Stop testing on the live network if you see duplicate registrations, repeated joins, false player counts or unexpected XP. Save a redacted log and reproduce the problem privately.
